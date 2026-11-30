@@ -68,6 +68,7 @@ Define the score before building, so every later pass is judged by the same rule
 - **The views:** the score views, with their solved cameras, and at least two check views that the score never uses, because a model tuned only on score views overfits them.
 - **The measures:** shape, materials and lines per view, each from 0 to 100, plus the overall score as their mean. Close views of surfaces can add a fourth measure, **texture**, as a ruler step. [scoring.md](references/scoring.md) defines each measure and how to render a fair comparison.
 - **The craft checklist:** the details a benchmark-quality model of this subject shows, each counted present or missing at every checkpoint.
+- **The visual gate:** written checks for the subject's class, passed on review shots from fixed angles, because a score alone never says a model is good.
 - **The targets** per measure, set from the quality level, and the **plateau rule**: when the overall score rises less than 1 point across three scored passes, stop and diagnose before the next pass.
 
 Score the references against themselves first. Each must score 100, or the measuring is broken.
@@ -146,7 +147,7 @@ Each lesson came from a real build; the reason beside it is what makes it genera
 - [glossary.md](references/glossary.md): the 3D words this skill uses, each defined once.
 - [flows.md](references/flows.md): the four ways a model starts, and what each changes in References and Blockout.
 - [references-and-cameras.md](references/references-and-cameras.md): finding, rating and capturing references, the manifest, solving each reference's camera, and facts.
-- [scoring.md](references/scoring.md): the measures, the fair comparison render, the ruler, the noise band, the keep rule, diagnosis maps, the ceiling, the craft checklist and the plateau rule.
+- [scoring.md](references/scoring.md): the measures, the fair comparison render, the ruler, the noise band, the keep rule, diagnosis maps, the ceiling, the craft checklist, the visual gate and the plateau rule.
 - [construction.md](references/construction.md): the techniques that build parts, base models, assembly and repetition.
 - [materials-and-textures.md](references/materials-and-textures.md): geometry over wallpaper, the material library, atlases, traced material maps, decals and baking.
 - [night-readiness.md](references/night-readiness.md): fixtures, glazing, measured light colour and power, the night ruler and lights in WebGL.

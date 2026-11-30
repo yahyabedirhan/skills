@@ -123,4 +123,6 @@ Use them the same way every time, and explain one to the user the first time it 
 
 **Craft checklist**: the details a benchmark-quality model of the subject shows, each counted present or missing.
 
+**Visual gate**: written checks for the subject's class, passed on review shots from fixed angles before a model is sealed or placed.
+
 **Journal**: the HTML page that tells how the model was built.

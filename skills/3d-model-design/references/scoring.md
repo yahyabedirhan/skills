@@ -109,6 +109,15 @@ Study the quality benchmark and list the details it shows for its subject, trans
 At each checkpoint, count each detail present or missing, and put the benchmark and the model side by side in the same kind of view.
 Report the checklist as present out of listed, beside the score.
 
+## The visual gate
+
+A silhouette score rewards a smooth blob in the right outline: a car blockout with fins at the arches, no wheels and stepped glass scored shape 94.93.
+So never call a model good, seal it as a delivery or place it in a world on its score alone.
+
+- **Write the gate for the subject's class before the passes,** as checks a person can see: for a car, round wheels in the arches, flush glass, clean surfaces, and lamps and grille as geometry.
+- **Shoot review shots from fixed angles** at every checkpoint, and pass every check of the gate on them before a seal.
+- **Add lines and close views to the ruler before you trust shape,** because shape alone cannot see the details the gate names.
+
 ## Targets and stopping
 
 Set targets from the quality level in the brief. A hero model, for example, aims for shape 95 or more and overall 80 or more on its score views.
