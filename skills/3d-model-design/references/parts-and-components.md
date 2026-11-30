@@ -43,6 +43,10 @@ A part ruler scores one part inside its own **part mask**, in the object's views
 
 Score the reference against itself inside the part mask first. It must return 100, or the mask is broken.
 
+- **Fix the reference's half of the mask, and let the model's half move.** Take the reference side from measured facts, such as the part's seed boxes, so the ruler stays one ruler across passes; take the model side from the part render, so a part that grows past its seeds pays for it.
+- **Count a view for a part only where the part render shows the part's own pixels.** A part's seed volume can project behind another building, and a seed-only mask then scores the building in front as the part.
+- **Judge a part pass inside the part mask.** One pass on two pavilions moved its whole object by −0.39, close to the noise; inside the pavilions' mask it moved by −1.89, which no reading of noise can hide.
+
 ### The keep rule for a part pass
 
 Keep a part pass when both hold:
