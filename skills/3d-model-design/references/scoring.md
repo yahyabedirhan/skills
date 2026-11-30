@@ -28,6 +28,35 @@ The view's score is the mean of the three; the overall score is the mean over vi
 A semantic similarity, such as the cosine of DINOv2 features, can break ties between two passes with near-equal scores, but it is never the gate, because it rewards looking similar in kind, not being right.
 
 Score each reference against itself once: every measure must return 100. Anything less means the classifier or the mask is broken.
+Weight each class by its share of the reference, so a large wall counts more than a small lamp.
+Average only the measures a view uses, and leave an unused measure empty rather than zero.
+
+## The ruler
+
+The ruler is everything that turns a model into a score: the views, their cameras, masks and seeds, the score light and the measure code.
+The ruler never moves with the model, because a score from a moved ruler cannot be compared with the one before it.
+
+- **Freeze the ruler before the passes:** the masks, the seeds, the keypoints and the light. Never derive the light or a mask from a fact the passes test.
+- **Change the ruler only in a ruler step:** one change to masks, views, light or seeds, recorded as its own checkpoint. Rescore the kept model on the new ruler before the next pass, so the next pass has a fair baseline. Write a new camera into the manifest only with its ruler step.
+- **Put the ruler's identity in every score:** a hash of its masks, cameras and light, so a score from another ruler is never compared by mistake.
+- **Calibrate the ruler with shifted copies of each reference,** such as 2, 4 and 8 px shifts. A small subject lost 12 points at 8 px where a large one lost 5, so set targets per object, not one target for all.
+- **Have an independent agent rescore from the written method** once the ruler is frozen. One such rescore found 3 faults in a ruler that its author trusted.
+
+## The noise band
+
+Rescore an unchanged model on the current ruler and scene, and record the spread of each view's score as its **noise band**.
+Measure the band again whenever the ruler changes or a view joins the score, because a view with no band turns every small change into a verdict: two good passes were reverted for a fall of 0.08 on a view with no band.
+GPU renders differ on a few pixels between runs, so allow a small share of pixels to differ, or render the score on the CPU.
+A pass that changes the score by exactly 0.00 never reached the comparison: check that the build read the changed input, and never edit inputs while a checkpoint waits in a queue.
+
+## The keep rule
+
+Write the keep rule before the pass is scored, because a rule chosen after the score is a choice by the result.
+
+- **The usual rule:** keep the pass when the overall score rises by more than the noise band and no check view falls by more than its band.
+- **The craft exception:** keep a sourced craft detail that the score views cannot resolve, such as joints below the views' pixel size, when it costs at most a small amount fixed in advance, such as 0.2 overall, and no check view falls by more than the same amount. Declare the exception in the pass's notes before scoring.
+- **Store each verdict as data:** the scores, the baseline, the ruler's identity, the rule used and the time. Never rescore a checkpoint in place, so the history stays a true record.
+- **Stop tuning when every try loses the same check view,** because the passes then fit the score views at the check view's cost.
 
 ## Diagnosis maps
 

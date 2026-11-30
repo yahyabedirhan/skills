@@ -70,6 +70,7 @@ Define the score before building, so every later pass is judged by the same rule
 - **The targets** per measure, set from the quality level, and the **plateau rule**: when the overall score rises less than 1 point across three scored passes, stop and diagnose before the next pass.
 
 Score the references against themselves first. Each must score 100, or the measuring is broken.
+Then freeze the **ruler**, rescore the unchanged blockout to measure each view's noise band, and write the keep rule; [scoring.md](references/scoring.md) > 'The ruler' says how.
 
 ### Plan
 
@@ -91,7 +92,8 @@ Raise the score one **pass** at a time.
 A pass names its one cause, such as "the roof edge is 2 m too low in the side view", changes only what that cause needs, rebuilds, and scores every view.
 
 - **Before each pass:** read the **diagnosis maps** from the last score, find the largest loss, and name its cause.
-- **After each pass:** keep the change only if the overall score rose and no check view got worse; otherwise revert it and record why.
+- **After each pass:** keep the change by the keep rule written before scoring: the overall score rose by more than its **noise band** and no check view fell by more than its band. Otherwise revert it and record why.
+- **When the ruler must change,** such as a new view or a better mask, make it a **ruler step** of its own and rescore the kept model on it, because a pass scored on a moved ruler proves nothing.
 - **Every few passes:** render the check views and the benchmark side by side, because the score can rise while the model gets worse where no score view looks.
 - **At a plateau:** stop and diagnose. Compute the **ceiling** of each measure, find which loss is structural and which is fixable, and either change the technique or report to the user that the measure has reached what this approach can give.
 - [materials-and-textures.md](references/materials-and-textures.md) covers material passes.
@@ -140,7 +142,7 @@ Each lesson came from a real build; the reason beside it is what makes it genera
 - [glossary.md](references/glossary.md): the 3D words this skill uses, each defined once.
 - [flows.md](references/flows.md): the four ways a model starts, and what each changes in References and Blockout.
 - [references-and-cameras.md](references/references-and-cameras.md): finding and capturing references, the manifest, and solving each reference's camera.
-- [scoring.md](references/scoring.md): the measures, the fair comparison render, diagnosis maps, the ceiling, the craft checklist and the plateau rule.
+- [scoring.md](references/scoring.md): the measures, the fair comparison render, the ruler, the noise band, the keep rule, diagnosis maps, the ceiling, the craft checklist and the plateau rule.
 - [construction.md](references/construction.md): the techniques that build parts, and when each fits.
 - [materials-and-textures.md](references/materials-and-textures.md): PBR materials, atlases, traced material maps, decals and baking.
 - [webgl-delivery.md](references/webgl-delivery.md): GLB export, budgets, instancing, levels of detail and progressive quality.

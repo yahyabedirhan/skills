@@ -101,6 +101,12 @@ Use them the same way every time, and explain one to the user the first time it 
 
 **Plateau**: three scored passes that together raise the overall score by less than 1 point.
 
+**Ruler**: everything that turns a model into a score: the views, cameras, masks, seeds, score light and measure code. A **ruler step** changes one of them and rescores the kept model.
+
+**Noise band**: how far a view's score moves when an unchanged model is scored again on the same ruler.
+
+**Keep rule**: the rule, written before a pass is scored, that decides whether the pass stays or is reverted.
+
 **Craft checklist**: the details a benchmark-quality model of the subject shows, each counted present or missing.
 
 **Journal**: the HTML page that tells how the model was built.
