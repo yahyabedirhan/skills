@@ -56,7 +56,7 @@ Tools are named `<server>_<tool>`, and that name is also the tool's `permission`
 
 #### Personal permissions
 
-A personal permission, as the section `../workstation.md` > `setup/permissions.json` defines it, becomes `permission` patterns the way a table row of its kind does above, each marked `personal`. An `allow` row's patterns get `allow`, written with the other allow entries first, so the table's ask and deny entries after them win and a personal `allow` never loosens a table row.
+A personal permission, as the section `../setup-source.md` > `setup/permissions.json` defines it, becomes `permission` patterns the way a table row of its kind does above, each marked `personal`. An `allow` row's patterns get `allow`, written with the other allow entries first, so the table's ask and deny entries after them win and a personal `allow` never loosens a table row.
 
 - **Worked example,** an `allow` command row on `<program>` with subcommand `<word>`: `"bash": {"<program> <word> *": "allow", "/bin/<program> <word> *": "allow", "/usr/bin/<program> <word> *": "allow", …}`, before the deny patterns.
 - **Its tool exists** for a command row when one of its programs is on `PATH`, for a file row always, and for an MCP-tool row when its `server` regex matches a server in the `mcp` key; otherwise the row is `n/a` here. A matching MCP-tool row is still a `gap`, as above: an `allow` row then leaves the tools to opencode's own defaults.
@@ -71,15 +71,15 @@ set-up-machine declares no sandbox setting for opencode, so the verifier's `sand
 
 ### Plugins
 
-A `gap`: set-up-machine doesn't deliver `plugins` entries, which the section `../workstation.md` > `setup/installs.json` defines, to opencode, so an entry that lists `opencode` makes the verifier's `plugins` cell a `gap`.
+A `gap`: set-up-machine doesn't deliver `plugins` entries, which the section `../setup-source.md` > `setup/installs.json` defines, to opencode, so an entry that lists `opencode` makes the verifier's `plugins` cell a `gap`.
 
 ### Skills
 
-opencode reads skills from `~/.config/opencode/skills`, `~/.claude/skills` and `~/.agents/skills` ([skills](https://opencode.ai/docs/skills/)). Skills installed into `~/.agents/skills` reach it with no extra install. Install each skill as the item `../workstation.md` > `setup/installs.json` > **A skill** says.
+opencode reads skills from `~/.config/opencode/skills`, `~/.claude/skills` and `~/.agents/skills` ([skills](https://opencode.ai/docs/skills/)). Skills installed into `~/.agents/skills` reach it with no extra install. Install each skill as the item `../setup-source.md` > 'Install checks' > **A skill** says.
 
 ### Config
 
-When `setup/harnesses.json` names an opencode `config`, as `../workstation.md` > 'Declared config' describes, merge each key it sets, such as `model` (`<provider>/<model>`), into the global config file 'Permissions' names: the last of `config.json`, `opencode.json` and `opencode.jsonc` that exists, else a new `opencode.json`. In an `opencode.jsonc`, change only the declared keys' lines and keep its comments. Keep every other key. Mark each key `present, personal` or `updated, personal`.
+When `setup/harnesses.json` names an opencode `config`, as `../setup-source.md` > 'Declared config' describes, merge each key it sets, such as `model` (`<provider>/<model>`), into the global config file 'Permissions' names: the last of `config.json`, `opencode.json` and `opencode.jsonc` that exists, else a new `opencode.json`. In an `opencode.jsonc`, change only the declared keys' lines and keep its comments. Keep every other key. Mark each key `present, personal` or `updated, personal`.
 
 - **Activation:** a new session reads it. A project's `opencode.json` and the `--model` flag override it.
 - **Variant:** declare `agent` > `build` > `variant` beside `model`, set to the reasoning effort the model's options name, such as `high`.

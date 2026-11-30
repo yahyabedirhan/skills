@@ -43,7 +43,7 @@ Present when `/run/cursor/api.sock` is a socket. That is the VM, so a `--home` f
 
 The process scans these folders when it starts: `~/.cursor/skills`, `~/.agents/skills`, `<repo>/.cursor/skills`, `<repo>/.agents/skills`, plus built-in skills and plugins. A folder created after the process has started is not a slash command until the next start. Reading the skill file still works.
 
-Install each skill as the item `../workstation.md` > `setup/installs.json` > **A skill** says, into `~/.agents/skills`. Also link each installed skill into `~/.cursor/skills`, so both startup folders hold it. Cursor does not copy `~/.agents/skills` onto a cloud VM by itself, as `index.md` > 'Skills' describes.
+Install each skill as the item `../setup-source.md` > 'Install checks' > **A skill** says, into `~/.agents/skills`. Also link each installed skill into `~/.cursor/skills`, so both startup folders hold it. Cursor does not copy `~/.agents/skills` onto a cloud VM by itself, as `index.md` > 'Skills' describes.
 
 - **Audit:** each listed skill has a `SKILL.md` in one of the four folders above.
 

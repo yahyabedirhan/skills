@@ -73,29 +73,29 @@ On a machine the variable is unset, so the user-level hook stays the only one, a
 
 ### Environment setup
 
-The cloud environment's setup script, which `<workstation-repo>` renders, sets the session up. It runs as root before Claude Code launches, on every repo, and the environment caches the disk it leaves as a snapshot. It writes:
+The cloud environment's setup script, which the source that holds the cloud setup renders, sets the session up. It runs as root before Claude Code launches, on every repo, and the environment caches the disk it leaves as a snapshot. It writes:
   - the same files the agent writes in 'Instructions';
   - `~/.claude/rules/cloud-instructions.md`, from the cloud `instructions` file;
   - a match-all `PreToolUse` hook in `~/.claude/settings.json`;
   - `~/.local/share/agents/environment-setup.json`, the marker that tells the two routes apart, last.
 
 - **Hooks in `~/.claude/settings.json`:** the docs say a cloud session runs hooks only from the repo and server-managed settings ([settings in cloud sessions](https://code.claude.com/docs/en/settings#settings-in-cloud-sessions)). A test on 2026-10-18 showed otherwise: in a session on another repo, a match-all `PreToolUse` hook written there mid-session refused `rm -rf x` at once.
-- **Re-setup:** when that marker exists, `<workstation-repo>`'s cloud instructions name the command that applies the setup again. Run it instead of writing the files by hand. It changes only the current VM, so read the new instructions and rule files for the rest of the session; new sessions start from the environment's snapshot.
+- **Re-setup:** when that marker exists, that source's cloud instructions name the command that applies the setup again. Run it instead of writing the files by hand. It changes only the current VM, so read the new instructions and rule files for the rest of the session; new sessions start from the environment's snapshot.
 - **Audit:** with the marker, the instructions cell checks the `~/.claude/CLAUDE.md` link, memory off, `harness-instructions.md` and `cloud-instructions.md` against their sources, and not the repo's hook or cloud section. The guardrails cell checks the match-all group in `~/.claude/settings.json`.
 
 ### Bootstrap
 
-A setup script runs before Claude Code starts, so it can clone only public repos: a private `<workstation-repo>` is reachable only after the agent attaches it with `add_repo`. The bootstrap splits the work at that point. The setup script runs `scripts/cloud_bootstrap.py` from this skill's public repo, and the agent does the rest:
+A setup script runs before Claude Code starts, so it can clone only public repos: a private source is reachable only after the agent attaches it with `add_repo`. The bootstrap splits the work at that point. The setup script runs `scripts/cloud_bootstrap.py` from this skill's public repo, and the agent does the rest:
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/<owner>/<skills-repo>/main/skills/set-up-machine/scripts/cloud_bootstrap.py | python3 - <workstation-repo> <setup-command> <dotfiles-repo>
+curl -fsSL https://raw.githubusercontent.com/<owner>/<skills-repo>/main/skills/set-up-machine/scripts/cloud_bootstrap.py | python3 - <setup-repo> <setup-command> [<source-repo> ...]
 ```
 
-- **Arguments:** the first is the repo whose setup command sets the session up: `<workstation-repo>`, or `<dotfiles-repo>` on a machine with no workstation repo. The last, `<dotfiles-repo>`, is given only beside a workstation repo, and is left out when there is no dotfiles repo.
+- **Arguments:** `<setup-repo>` is the source whose setup command sets the session up. Each `<source-repo>` after the command is another source in the source list, in list order; leave them out when there is no other source.
 
 - **Before Claude Code starts:** the script writes `~/.claude/CLAUDE.md` with the bootstrap steps, and adds one allow rule to `~/.claude/settings.json` for `bash <clone>/<setup-command> <clone>`. It holds nothing personal: the repo and the command are its arguments.
-- **At session start:** the agent attaches `<dotfiles-repo>`, when given, and clones it to `/home/user/<repo>`. Then it attaches `<workstation-repo>`, clones it the same way and runs the setup command. When the command reports a repo it can't reach, such as a private skill source, the agent attaches that repo and runs the command once more.
-- **When the dotfiles repo can't be attached or cloned:** the agent goes on with the workstation repo alone and names it as a gap in its report. `verify.py` fails the `setup` line for the missing clone, and the `instructions` cell names it as a `gap`.
+- **At session start:** the agent attaches each `<source-repo>` and clones it to `/home/user/<repo>`. Then it attaches `<setup-repo>`, clones it the same way and runs the setup command. When the command reports a repo it can't reach, such as a private skill source, the agent attaches that repo and runs the command once more.
+- **When a source can't be attached or cloned:** the agent goes on without it and names it as a gap in its report. `verify.py` fails the `setup` line for the missing clone, and the `instructions` cell names it as a `gap`.
 - **Why the allow rule:** in auto mode, the auto mode check refused the setup command in one of two test sessions, as code from an outside source.
 - **Gap:** the guard starts when the setup command has written the hook, not with the session's first command.
 

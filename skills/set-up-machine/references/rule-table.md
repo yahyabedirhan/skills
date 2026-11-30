@@ -39,3 +39,17 @@ A harness that matches a command's text catches only the spellings it lists, so 
 - **Flags:** a one-letter name is a short flag (`-r`), a longer one a long flag (`--recursive`). Every order of the groups, every spelling in each group, as separate words; and, when every group has a one-letter name, the one-letter names clustered in every order (`-rf`, `-fr`, `-Rf`, `-fR`).
 - **Order:** program, then subcommand words, then flags, then operands (`git push --force`, `chmod -R 777`).
 - **`find`'s options** (`-delete`) are one-dash words written after the path, so no prefix entry catches them: a command row on `find` gets no native entry, a gap the hook covers on every harness.
+
+## Personal permissions generation
+
+Turn each personal permission, a row of a source's `setup/permissions.json`, into each harness's entries the way that harness's reference turns a rule-table row, written beside the table's entries in the same files.
+Mark every entry a personal permission produced `personal` in the diff, so the user tells it from the table's and never reads it as `extra`.
+
+- **Scope:** a command row applies where one of its programs is on `PATH`; an MCP-tool row in a harness that lists a tool it matches, by the listing that harness's reference gives; a file row in every harness. Elsewhere it's an `n/a` line naming the missing tool, and nothing is written there.
+- **Rejection guidance:** keep personal permissions' details in the permission file and harness entries. The hook supplies their reasons and alternatives; do not append them to the shared file's rules block.
+- **When the machine holds an `extra` entry that is the person's own choice,** such as an allow for a tool they added by hand: propose it as a personal permission in the `setup/permissions.json` of the source the owner's rules choose, in the same diff, so the next machine gets it too, and name the file in the report.
+- **When a personal permission is removed:** the entries it left behind are `extra`, for the user to remove.
+
+`verify.py` runs each personal permission's samples through the hook with the table's on its `rules` line, and fails the `setup` line for a malformed file or an id two sources use.
+Each harness's `guardrails` cell is `FAIL` when a personal permission lacks its native entry there.
+It skips a row whose tool the harness lacks, an MCP-tool row, whose entries wait for a tool listing, and a kind of command row no native entry can express.

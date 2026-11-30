@@ -35,7 +35,7 @@ Present when `~/.cursor/` holds a file or folder the IDE or CLI writes, such as 
   ```
 
   Refresh it whenever the shared file changes. A `../global-instructions.mdc` without that comment is someone else's: a `gap`, left alone. The verifier checks it, as 'Verification' describes.
-- **Harness instructions:** when a setup source's `setup/harnesses.json` names Cursor's `instructions`, `~/.cursor/rules/harness-instructions.mdc` holds what only Cursor needs. The section `../workstation.md` > `setup/harnesses.json` describes that entry. Write the file exactly like this:
+- **Harness instructions:** when a source's `setup/harnesses.json` names Cursor's `instructions`, `~/.cursor/rules/harness-instructions.mdc` holds what only Cursor needs. The section `../setup-source.md` > `setup/harnesses.json` describes that entry. Write the file exactly like this:
 
   ```markdown
   ---
@@ -46,7 +46,7 @@ Present when `~/.cursor/` holds a file or folder the IDE or CLI writes, such as 
   <the text under its `## Instructions` heading>
   ```
 
-  `<source>` is `dotfiles` or `workstation`, the repo whose `setup/harnesses.json` names the file, and `<path>` is the path it gives, such as `harnesses/cursor/instructions.md`.
+  `<source>` is `the <name> repo`, for the source whose `setup/harnesses.json` names the file, or `the <name> machine record` for its record, and `<path>` is the path it gives, such as `harnesses/cursor/instructions.md`.
 
   Refresh it whenever the source changes, and remove it when the source is gone. One without that comment is someone else's: a `gap`, left alone.
 - Any other `.mdc` there is `extra`: its lines belong in the shared file, or in Cursor's instructions file when only Cursor needs them.
@@ -66,7 +66,7 @@ A native CLI deny: `Permission denied: Command blocked by permissions configurat
 
 ### Plugins
 
-The plugins setup area, from `plugins` in `setup/installs.json`, as the section `../workstation.md` > `setup/installs.json` defines it.
+The plugins setup area, from `plugins` in `setup/installs.json`, as the section `../setup-source.md` > `setup/installs.json` defines it.
 
 - **A bundle:** Cursor's CLI imports Claude Code's installed and enabled plugins, as the item `cli.md` > 'Guardrails' > **Claude Code plugins Cursor imports** describes, and has no install command of its own. So a bundle reaches Cursor only through Claude Code: Installed and enabled in Claude Code proves readiness only, whether or not the entry lists `claude-code`; otherwise report a `FAIL` naming the Claude Code install. Inherit Claude Code's separate freshness checks and selected marketplace and plugin updates, as `../claude-code/index.md` > 'Plugins' describes. Mark it `present` only when those checks pass. Report an inherited unresolved freshness check as `gap`; do not reinstall or update unrelated bundles. Its MCP servers show up as `plugin-<plugin>-<server>`, from the plugin folder's `mcp.json` or `.mcp.json`. The CLI can't sign in an imported server that uses OAuth: `cursor-agent mcp login` knows only servers in an `mcp.json`, and the desktop app keeps its own sign-ins apart from the CLI's, as checked with `cursor-agent` 2026.10.01. When the CLI needs such a server, give Cursor a standalone entry for it instead of the bundle.
 - **A standalone MCP server:** the entry's `server` under its `name` in `mcpServers` of `~/.cursor/mcp.json`, keeping every other key ([MCP](https://cursor.com/docs/context/mcp)). `present` when it matches, `added` when it's missing, `updated` when it differs. A global server needs no approval; one in a project's `.cursor/mcp.json` waits for `cursor-agent mcp enable`.
@@ -74,7 +74,7 @@ The plugins setup area, from `plugins` in `setup/installs.json`, as the section 
 
 ### Skills
 
-Cursor reads user skills from `~/.agents/skills` and `~/.cursor/skills` ([skills](https://cursor.com/docs/skills.md)). Skills installed into `~/.agents/skills` reach it with no extra install. Cursor doesn't copy `~/.agents/skills` to Cloud Agents or remote SSH sessions. A cloud agent is a separate environment, as `cloud.md` describes: its own install puts skills on that VM. Install each skill as the item `../workstation.md` > `setup/installs.json` > **A skill** says.
+Cursor reads user skills from `~/.agents/skills` and `~/.cursor/skills` ([skills](https://cursor.com/docs/skills.md)). Skills installed into `~/.agents/skills` reach it with no extra install. Cursor doesn't copy `~/.agents/skills` to Cloud Agents or remote SSH sessions. A cloud agent is a separate environment, as `cloud.md` describes: its own install puts skills on that VM. Install each skill as the item `../setup-source.md` > 'Install checks' > **A skill** says.
 
 ### Hook wiring
 

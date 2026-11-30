@@ -16,27 +16,27 @@ Present when `~/agent-data/workflows/` exists: the shared skill library on the b
 
 | Source | Scope | Who reads it |
 |---|---|---|
-| the roles and topic texts of `setup/instructions.toml` in the dotfiles repo, then in the workstation repo | user memory | every agent, each turn |
+| the roles and topic texts of each source's `setup/instructions.toml`, in list order | user memory | every agent, each turn |
 | the `instructions` file `setup/harnesses.json` names for `grok-bot` | agent memory, profile tier | this agent, each turn |
 | that file's notes on the agent's job | the profile's title and description | the app and the user |
 
 The lock is `~/.local/state/agents/grok-bot-instructions-lock.json`:
 
 ```json
-{"sha": "<workstation commit>", "dotfiles_sha": "<dotfiles commit>", "date": "<YYYY-MM-DD>",
+{"shas": {"<source name>": "<commit>"}, "date": "<YYYY-MM-DD>",
  "sources": {"setup/instructions.toml": ["<fact as written>"]},
  "agents": {"<agent name>": {"sha": "<commit>", "date": "<YYYY-MM-DD>",
                              "facts": ["<fact as written>"], "profile": "<description as set>"}}}
 ```
 
-`sha` is the workstation repo's commit and `dotfiles_sha` the dotfiles repo's, each for its own `setup/instructions.toml`; a lock with one setup source holds only that source's key.
+`shas` holds each source's commit, by its name in the source list, for its own `setup/instructions.toml`. A file in a machine record has no commit, so the audit names it as a `gap`. A lock without `shas`, from before the source list, is rewritten on the next apply.
 An agent's `sha` is a commit of the repo that holds Grok Bot's instructions file.
 
 The box is shared, so one lock holds user memory and an entry per agent. Each agent applies its own entry: it writes its agent-scope facts and profile, then adds or rewrites only its entry. Facts may be tailored to the agent's job, as long as the entry holds the exact text written. The applied state page has one agent section per entry.
 
 The **applied state page** records what the lock holds, for the user to read:
 
-- **Location:** `harnesses/grok-bot/applied.md` in `<path-to-workstation-repo>`, when it exists.
+- **Location:** `harnesses/grok-bot/applied.md` in the clone of the source that holds Grok Bot's instructions file, when it exists.
 - **Contents:** the lock's commit and date, each exact fact by scope, the profile and the Auto-review rules status.
 - **History:** its git log.
 - **Source commit:** the commit its instructions came from, always earlier than the commit that holds the page.
@@ -47,7 +47,7 @@ You may merge or reword lines into facts. The lock and the applied state page al
 #### First-time apply
 
 1. Write the shared file as every run does; the `setup` line checks it.
-2. Read `setup/instructions.toml` at the latest default branch of `<dotfiles-repo>` and of `<workstation-repo>`, and Grok Bot's instructions file in the repo `setup/harnesses.json` names it from. Note each repo's commit, `git rev-parse HEAD`.
+2. Read `setup/instructions.toml` at the latest default branch of each source, in list order, and Grok Bot's instructions file in the repo `setup/harnesses.json` names it from. Note each repo's commit, `git rev-parse HEAD`.
 3. Turn each role and each instruction line of a topic's `text` in `setup/instructions.toml` into one short fact, and write each with the memory tool in user scope. Comments are notes, not facts.
 4. Turn each line under `## Instructions` of Grok Bot's file into a fact, and write each in agent scope.
 5. Set the profile's title and description from that file's notes.
@@ -60,7 +60,7 @@ You may merge or reword lines into facts. The lock and the applied state page al
 
 Run it when the verifier's instructions cell says stale.
 
-1. Run `git -C <path-to-workstation-repo> diff <lock sha>..HEAD -- setup/instructions.toml <grok-bot instructions path>`, and `git -C <path-to-dotfiles-repo> diff <lock dotfiles_sha>..HEAD -- setup/instructions.toml` when there is a dotfiles repo. Diff Grok Bot's instructions file in the repo that holds it.
+1. For each source, run `git -C <path-to-<name>-repo> diff <the lock's commit for it>..HEAD -- setup/instructions.toml`. Diff Grok Bot's instructions file in the repo that holds it.
 2. Map each changed role or topic line: added is **add**; changed is **rewrite** of the lock's fact for it; removed is **forget** that fact. A changed comment is no fact. User scope for `setup/instructions.toml`, agent scope for Grok Bot's file.
 3. Apply each with the memory tool, finding an old fact by its exact lock text. Or give the user the list and wait until they confirm.
 4. Rewrite the lock: the top commit and user facts for a user-scope change, this agent's entry for an agent-scope change. Every agent reconciles its own entry.
@@ -81,11 +81,11 @@ Grok Bot has no permission lists and no hook. The app decides each call:
 - **Auto-review** checks a shell command, an MCP call, a browser action or a cloud agent before it runs. A block raises an approval card for the user.
 - **Auto-review rules** add the user's own rules to it. Only the user edits them, in Settings > General. Print the paste-ready text with `verify.py --grok-bot-rules`, which turns every row of the rule table and the personal permissions into a Block, Ask the user first or Allow line. Give it to the user to paste whenever a row changes.
 - **Sending a message or email, posting, buying, and deleting or sharing outside the box** need the user's approval through a draft or an approval card.
-- **Hard limits outside the agent:** a token's scope and a repository's rulesets, such as blocking force pushes to `main`, hold even when an instruction is missed. Name each one the workstation repo lists as a step for the user.
+- **Hard limits outside the agent:** a token's scope and a repository's rulesets, such as blocking force pushes to `main`, hold even when an instruction is missed. Name each one a source lists as a step for the user.
 
 ### Sandbox
 
-`none`: the box is the sandbox, and the app sets it. Commands on a **registered computer** run through the app, each approved by the user when local execution asks, and only while that computer is online. Document which computers are registered in the workstation repo; there is nothing to write.
+`none`: the box is the sandbox, and the app sets it. Commands on a **registered computer** run through the app, each approved by the user when local execution asks, and only while that computer is online. Document which computers are registered in a source the user owns; there is nothing to write.
 
 ### Plugins
 
