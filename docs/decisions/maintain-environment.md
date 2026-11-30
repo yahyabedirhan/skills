@@ -390,3 +390,11 @@ Entries follow the shape in [index.md](index.md).
 - **Options:** Drop the lists from the README and rely on git history, or move them to one page in `docs/`.
 - **Choice and why:** Move them to `FORKS.md`, one entry per fork with its upstream, commit, licence and licence file, and every change. The README row keeps only the upstream link and the commit pin, with one sentence on what changed that links the entry. The licences of sources the README credits without forking also live there, and the README's License section points to the page. An upgrade still has one written list to check against.
 - **Consequences:** A fork change updates its entry in `FORKS.md` in the same pull request.
+
+## 2026-11-30: mechanics go in the dotfiles repo, and anything personal in the workstation repo
+
+- **Status:** accepted
+- **Context:** `/set-up-machine` now reads a second setup source, the dotfiles repo, which can be public. A change now needs a choice of repo before its file. [2026-10-12: the workstation reference covers only starting a repo](#2026-10-12-the-workstation-reference-covers-only-starting-a-repo) still holds: the repo's own `DESIGN.md` says which file.
+- **Options:** A list of which file goes in which repo. Rejected: it repeats each repo's `DESIGN.md` and drifts.
+- **Choice and why:** One test, the **mechanics test**: a change goes in the dotfiles repo when it would be right, unchanged, on another person's machine with the same tools, and says nothing about who the user is or why. Everything else, and anything in doubt, goes in the workstation repo, since moving a line into a public repo later is safe and taking one out of a public history is not. `references/workstation.md` gains 'Where a change belongs' and 'Dotfiles repo creation', and the routing table gains a row for the dotfiles repo above the workstation repo's.
+- **Consequences:** A permission row lives in one repo only, since `/set-up-machine` fails an id both use. A file both repos have is split by line.

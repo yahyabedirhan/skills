@@ -1830,3 +1830,24 @@ The spec is "Spec: every harness and project is set up and audited from the skil
   - The verifier skips the entries of a group a machine said no to, and reports an unanswered optional group as a `gap` on its `setup` line.
   - A group the user later says no to leaves what it installed, for the user to remove, since removing installs is outside this skill's diff.
   - An entry that names an undefined group refuses the whole file, like any malformed entry.
+
+## 2026-11-30: a dotfiles repo is a second setup source, read before the workstation repo
+
+- **Status:** accepted
+- **Context:** The workstation repo held every part of a machine's agent setup, the mechanics and the personal parts together, so it had to stay private. A company machine should take the mechanics, what is set up and how each tool is driven, without the user's personal setup. The user started a separate dotfiles repo for the mechanics, which can be public.
+- **Options:**
+  - One repo with a public and a private folder. Rejected: one repo is either public or private, so the personal folder would leak or the public one would stay hidden.
+  - Two setups, the verifier checking each one apart. Rejected: every harness check would run twice, and a value one repo sets and the other overrides would fail one of the two.
+  - Make the dotfiles repo an install the workstation repo lists. Rejected: a machine with no workstation repo, such as a company machine, would have nothing to start from.
+- **Choice and why:** Two setup sources with the same `setup/` layout, merged into one setup. The pointer gains `- Dotfiles repository:` and `- Dotfiles clone:` lines and a neutral title. `- Repository:` and `- Clone:` keep naming the workstation repo, so an old pointer still reads, and a pointer without the dotfiles lines means the user hasn't been asked yet. The dotfiles repo is read first and the workstation repo second, so a personal value can override a public default. The merge rules, in `references/workstation.md` > 'Two sources':
+  - `instructions.md`: the Environment defaults table is the union of rows, the workstation value winning a role both fill; each other part is the dotfiles part, a blank line, then the workstation part.
+  - `permissions.json`: the rows of both; an id in both, or in the rule table, is a `FAIL` naming both files. A row is never overridden, so a deny can't be loosened silently.
+  - `installs.json`: each array concatenated, then checked as one file, so a group, a command name or a plugin name for one harness defined twice is a problem, and so is an `ignore` name a `skills` entry installs.
+  - `harnesses.json`: each path stays in its own repo; for the same harness, environment and kind, the workstation file wins.
+  - `dotfiles-repo` and `path-to-dotfiles-repo` join the roles table, filled from the pointer like the workstation pair.
+- **Consequences:**
+  - A machine set up before this change shows a `gap` on its `setup` line until Inspect asks about a dotfiles repo once.
+  - A generated harness instructions file names the repo it came from, so a file whose source moves between the two repos is rewritten.
+  - The cloud bootstrap takes an optional dotfiles repo, attached and cloned before the setup repo. A named source that isn't cloned fails the `setup` line, and the cloud rows name it as a `gap`.
+  - Grok Bot's instructions lock gains `dotfiles_sha`, the dotfiles repo's commit for its `setup/instructions.md`.
+  - Where a change belongs between the two repos is `/maintain-environment`'s, as its decision of the same date says.

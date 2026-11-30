@@ -4,7 +4,7 @@ This page explains how [`set-up-machine`](../../skills/set-up-machine/SKILL.md) 
 A newcomer needs three facts first:
 
 - The **agent** sets up a machine.
-It reads the workstation repo's `setup/` and one reference per harness, proposes one diff, and writes it.
+It reads the `setup/` folders of the two setup sources, the dotfiles repo and then the workstation repo, and one reference per harness, proposes one diff, and writes it.
 No script writes a harness file.
 - Three scripts exist.
 The **cloud bootstrap**, `scripts/cloud_bootstrap.py`, leaves a cloud session the steps to set itself up, and sets nothing up itself.
@@ -15,18 +15,21 @@ Everything about one harness sits in `harnesses/<harness>/` and `references/<har
 
 ## Requirements
 
-1. **Apply.** Bring every harness found on the machine in line with the rule table and the workstation repo's `setup/`: the shared global instructions, each harness's own instructions, permissions, the hook, memory off, declared config, plugins, skills and commands. One approval for one diff, a backup, then the write.
+1. **Apply.** Bring every harness found on the machine in line with the rule table and the merged `setup/` of the setup sources: the shared global instructions, each harness's own instructions, permissions, the hook, memory off, declared config, plugins, skills and commands. One approval for one diff, a backup, then the write.
 2. **Reapply.** A second run on a set-up machine proposes only what changed.
 3. **Enforce.** The hook refuses each tool call a deny row matches, in every harness, and names the row's instruction.
 4. **Verify.** One run answers "did every harness get what `setup/` asks for?" It exits 1 when any cell is `FAIL`.
 5. **Readable.** A person who opens a script reads, at its top, what it is for and the steps it takes.
-6. **Error handling.** A missing or malformed workstation file is a `FAIL` line that names the file. The hook fails open when its script is missing, except in Pi, which has no native rules under it.
+6. **Error handling.** A missing clone, a malformed `setup/` file, or a conflict between the two repos' files is a `FAIL` line that names each file. The hook fails open when its script is missing, except in Pi, which has no native rules under it.
 7. **Out of scope:** writing harness files from a script, pinned versions, unit tests kept in the repo, and checking upstream release versions from the verifier, which the agent does in Inspect.
 
 ## Entities and relationships
 
 - **Rule table** (`rules.json`): every global rule once, by meaning, with samples. Personal rows from `setup/permissions.json` join it.
-- **Workstation setup**: `setup/` in the workstation repo, found through the pointer `~/.config/agents/source.md`, and the source of every personal part.
+- **Setup source**: a repo whose `setup/` folder the skill reads, found through the pointer `~/.config/agents/source.md`. There are two, either of which may be none:
+  - the **dotfiles repo**, public, with the mechanics of the setup and nothing personal, read first;
+  - the **workstation repo**, private, with everything personal, read second.
+- **Merged setup**: what the two `setup/` folders ask for together, by the rules in `skills/set-up-machine/references/workstation.md` > 'Two sources'. `workstation.Setup` holds it.
 - **Harness**: one coding agent, with the environments it runs in; `skills/set-up-machine/SKILL.md` > 'Harnesses' lists them. Each environment knows its own paths, its hook payload, and how to check each setup area.
 - **Setup area**: instructions, guardrails, sandbox, plugins, skills. Five of the verifier's six columns.
 - **Declared config**: the keys a harness's `config` file in the workstation repo sets, such as its default model, merged into the harness's own config file. The verifier's last column, `config`.
@@ -35,7 +38,7 @@ Everything about one harness sits in `harnesses/<harness>/` and `references/<har
 
 ```text
 agent ──reads──▶ SKILL.md ──▶ references/<harness>/<env>.md ──▶ writes the environment's files
-agent ──reads──▶ workstation setup/   (the skill never writes the workstation repo)
+agent ──reads──▶ dotfiles setup/ ──then──▶ workstation setup/ ──merge──▶ one Setup   (the skill never writes either repo)
 harness ──calls──▶ pre_tool_hook.py ──▶ hook.decide ──▶ rules + personal rows
 verify.py ──▶ global checks (pointer, shared file, rule samples)
           ──▶ for h in ALL: h.check_<area>() ──▶ table
@@ -65,7 +68,7 @@ skills/set-up-machine/
         ├── rules.py            # load and validate rows; glob and MCP-name helpers
         ├── commands.py         # read shell text the way the shell runs it
         ├── hook.py             # decide(call, rows) → deny, ask, report or nothing
-        ├── workstation.py      # the pointer, the setup/ files, the generated shared file
+        ├── workstation.py      # the pointer, both repos' setup/ files and their merge, the generated shared file
         ├── checks.py           # Cell, Context and the helpers every harness check shares
         └── harnesses/
             ├── __init__.py     # ALL: the one list of environments; --harness and --env select from it
@@ -100,7 +103,8 @@ skills/set-up-machine/
 
 ```text
 agent
-  Inspect   read setup/ through the pointer, each references/<h>.md for each harness found;
+  Inspect   read the dotfiles repo's setup/, then the workstation repo's, through the pointer,
+            and each references/<h>.md for each harness found;
             ask once per optional install group this machine hasn't answered (machine.json)
   Diff      per harness: shared file link or copy, own instructions, rule entries, hook wiring,
             memory off, declared config keys, plugins, skills and commands from installs.json
@@ -116,9 +120,9 @@ agent
 
 ```text
 verify.main
-  workstation.load(home)              → pointer, setup files, or FAIL naming the bad file
+  workstation.load(home)              → pointer, both repos' setup files merged, or FAIL naming the bad file
   global lines
-    setup    pointer + shared file match the generated text
+    setup    pointer + shared file match the generated text; names the sources read
     rules    every rule sample gets its row's answer from hook.decide
   for h in ALL if h.present(home)
     row = [h.check_instructions(ctx), …, h.check_skills(ctx), h.check_config(ctx)]
@@ -141,6 +145,8 @@ pre_tool_hook.py --harness cursor
 
 - **`config` is a verifier column beside the five setup areas, not a sixth setup area.** A default model or reasoning effort is a personal choice, not part of setting a harness up: it is neither instructions, guardrails, sandbox, plugins nor skills. Pi's declared settings do not belong in the sandbox column, and Codex would otherwise allow only sandbox keys, so a declared model would have nowhere to go. Every harness can declare a config, the sandbox column holds sandbox state only, and the last column checks the declared keys, `n/a` without a declared config.
 
+- **Two setup sources, merged, not two setups.** The dotfiles repo can be public and read on any machine, such as a company machine, while the workstation repo stays private. Both have the same `setup/` layout, so one module reads both and merges them into one `Setup`. Every check after the merge sees one setup and doesn't know there were two. The workstation repo is read last, so it may override a public default where a rule allows it: a role's value, or a harness's file of one kind. Permission rows and install entries are never overridden: a duplicate is a `FAIL`, so a deny can't be loosened and an install can't be replaced without notice.
+
 ## Extensibility
 
 | Change | What you touch |
@@ -150,7 +156,8 @@ pre_tool_hook.py --harness cursor
 | Add a Codex environment | add its adapter and reference page; keep local shared configuration separate from hosted execution |
 | Add a global rule | one row with samples in `rules.json`; each harness reference already says how a row becomes native entries |
 | Add a setup area | the glossary's setup areas first; one `check_<area>` in every harness module; one column |
-| Declare a new config key | the workstation repo's `config` file only; the `config` column compares every key it sets |
+| Declare a new config key | the `config` file in the dotfiles repo or the workstation repo only; the `config` column compares every key it sets |
+| Add a setup source | a pair of pointer lines and roles; its place in the read order; a merge rule per `setup/` file in `references/workstation.md` > 'Two sources'; `workstation.load` |
 | A harness changes its file format | its `references/<h>/` and its `harnesses/<h>/` only |
 
 Not now: unit tests in the repo. A maintainer writes throwaway tests in `.scratch/` while changing a script, and the rule samples, run by the verifier, are the check that stays.

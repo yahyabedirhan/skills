@@ -15,13 +15,14 @@ It repeats nothing the source already says.
 3. **Hand over.** After the change, say what carries it everywhere: apply `setup/` on each machine, `npx skills update`, or rerun set-up-project.
 4. **Skills.** Create, install, update, move, fork, publish, remove and audit skills.
 5. **Stay small.** A change to the workstation layout or to set-up-machine needs no edit here.
-6. **Out of scope:** the workstation repo's layout and file shapes, which its `DESIGN.md` covers; the format of `setup/` files, which set-up-machine's `references/workstation.md` covers; how a harness is set up, which set-up-machine covers; and how a project is set up, which set-up-project covers.
+6. **Out of scope:** the layout and file shapes of the workstation repo and the dotfiles repo, which each repo's `DESIGN.md` covers; the format of `setup/` files, which set-up-machine's `references/workstation.md` covers; how a harness is set up, which set-up-machine covers; and how a project is set up, which set-up-project covers.
 
 ## Entities and relationships
 
 - **Layer**: permission, global instruction, project `AGENTS.md`, skill, skill reference.
-- **Source**: where a layer is written: the rule table, the workstation repo, a project, the skills repo.
-- **Guide**: the document that says how to write in a source: the workstation repo's `DESIGN.md`, a skill's design in `docs/design/`, a project's `AGENTS.md`.
+- **Source**: where a layer is written: the rule table, the dotfiles repo, the workstation repo, a project, the skills repo.
+- **Guide**: the document that says how to write in a source: the dotfiles repo's or the workstation repo's `DESIGN.md`, a skill's design in `docs/design/`, a project's `AGENTS.md`.
+- **Mechanics test**: whether a change goes in the dotfiles repo: it would be right, unchanged, on another person's machine with the same tools, and says nothing about who the user is or why. A change that fails it goes in the workstation repo.
 
 ```text
 maintain-environment ──picks──▶ layer ──names──▶ source ──whose guide is──▶ DESIGN.md | docs/design/<skill>.md | AGENTS.md
@@ -36,7 +37,7 @@ skills/maintain-environment/
 ├── references/
 │   ├── skill-operations.md      # every operation on a skill
 │   ├── efficiency-analysis.md   # what one run of a skill costs
-│   └── workstation.md           # starting a workstation repo; after that its DESIGN.md is the guide
+│   └── workstation.md           # the workstation and dotfiles repos: the mechanics test, and starting each
 └── scripts/
     └── session-usage.py         # token and time use of a transcript, for the efficiency analysis
 ```
@@ -47,8 +48,9 @@ skills/maintain-environment/
 
 ```text
 maintain-environment
-  layer      personal: a plugin only this user wants on a harness → workstation repo
-  guide      read the workstation repo's DESIGN.md; copy the shape of the files it names
+  layer      a plugin on a harness; it passes the mechanics test → dotfiles repo
+             (without a dotfiles repo, or with a personal reason in the change → workstation repo)
+  guide      read that repo's DESIGN.md; copy the shape of the files it names
   write      the files DESIGN.md's Extensibility table lists for that change
   hand over  apply setup/ on each machine
 ```
@@ -68,6 +70,7 @@ maintain-environment
 | Change | What you touch |
 |---|---|
 | A new kind of personal file | the workstation repo's `DESIGN.md`; nothing here |
+| A new kind of mechanics file | the dotfiles repo's `DESIGN.md`; nothing here |
 | A new harness | set-up-machine; nothing here |
 | A new layer | the layers table and the team test in `SKILL.md` |
 | A new skill operation | `references/skill-operations.md` |

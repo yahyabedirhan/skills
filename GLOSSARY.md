@@ -55,5 +55,21 @@ A file beside a skill's `SKILL.md` that the skill copies into a project and fill
 **Lock file**:
 The `skills-lock.json` file that the `skills` CLI writes for an install, naming where each installed skill came from.
 
+**Setup source**:
+A repo whose `setup/` folder [set-up-machine](skills/set-up-machine/SKILL.md) reads on each machine, found through the pointer `~/.config/agents/source.md`.
+There are two, the dotfiles repo and the workstation repo, and either may be none.
+
+**Dotfiles repo**:
+The setup source for the mechanics of a person's agent setup: what is set up and how each tool is driven, with nothing personal.
+It can be public, and set-up-machine reads it first.
+
+**Workstation repo**:
+The setup source for everything personal about a person's agent setup, usually private.
+Set-up-machine reads it second, so its values can override a dotfiles default.
+_Avoid_: personal repo
+
+**Mechanics test**:
+The test that sends a change to the dotfiles repo: it would be right, unchanged, on another person's machine with the same tools, and says nothing about who the person is or why.
+
 **Marketplace**:
 This repo's Claude Code plugin list, in `.claude-plugin/marketplace.json`, from which some skills install as plugins.
