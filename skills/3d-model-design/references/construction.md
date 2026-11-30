@@ -31,6 +31,7 @@ A published base model, such as a human body, a tree or a car, can start a part 
 - Assemble the whole model from the parts in one **assembly** script, by placement only, so a part's change never needs a change to the assembly.
 - Keep the shared measurements, such as the pitch size, the roof ring radius or the wheelbase, in one facts file that every part reads, because a measurement written twice drifts.
 - Name every object for what it is. Scripts that select by name, such as a render that removes a ground plane, will hit any object with a generic name.
+- **Build a product as an assembly of its real parts,** such as a car's body shell, doors, bonnet, boot lid, wheels and lamps, each a separate object with its origin on its real hinge or axle. A door then opens about its hinge line and a wheel turns about its axle, and an opened-part reference can score the model in the same pose.
 - Grow the parts into a part tree and share modules across models as components, as [parts-and-components.md](parts-and-components.md) says.
 
 ## Repetition

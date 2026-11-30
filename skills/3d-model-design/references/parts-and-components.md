@@ -28,6 +28,9 @@ Split along the subject's own construction, such as a gate into its arch, its co
 A part becomes an **object** of its own when its tree is deep enough to need its own references, scorecard and checkpoints, such as a palace's wing or a gate of a palace's walls.
 The parent then becomes an **assembly**: it places its children and owns only what joins them.
 
+Work each product inside a scene, such as each car in a street, as its own mini project, one at a time: its own reference set, scorecard, visual gate and checkpoints, finished or sealed at a review version before the next one starts.
+Several products built at once share the attention and none reaches its gate.
+
 1. Move the part's build code, facts, references and masks into the new object's folder, and give it its own checkpoint series.
 2. Make the parent build the child through the child's own entry point, at the same place.
 3. Render the parent's score views before and after the move: the assembly must score the same within its noise band, because a promotion changes where code lives, not what the world shows.
