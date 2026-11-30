@@ -9,7 +9,7 @@ There are two setup sources, and either may be `none`:
 `/maintain-environment` starts either one: its `references/workstation.md` covers starting a workstation repo and a dotfiles repo, and where a change belongs.
 After that, each repository's own `DESIGN.md` says where each thing lives and how to change it.
 
-The setup sources are the source and the machine's files are output: every run rewrites the generated parts of the shared file, and a personal permission's entries in each harness's settings, from the repositories.
+The setup sources are the source and the machine's files are output: every run rewrites the shared file from `scripts/render.py instructions`, and a personal permission's entries in each harness's settings, from the repositories.
 
 **When the user has no setup source,** set up the machine without one. The personal parts of the shared file are then their own source, and this skill keeps them as they are. Say in the report that `/maintain-environment` can start a dotfiles repo or a workstation repo.
 
@@ -37,7 +37,7 @@ The pointer's four values are the Tool column of the `dotfiles-repo`, `path-to-d
 The same repository can't be both.
 
 - **When the pointer is missing:** ask the user once, in Inspect, for `<dotfiles-repo>` and `<path-to-dotfiles-repo>`, and `<workstation-repo>` and `<path-to-workstation-repo>`, or whether they have none of either. The diff writes the pointer as an `added` line, the same as any other file.
-- **When the pointer has no `- Dotfiles repository:` line:** it was written before the dotfiles repo, and the user hasn't been asked. Ask once, in Inspect, and the diff adds both dotfiles lines, `none` too, as an `updated` line. Until then `verify.py` reports it on its `setup` line as a `gap`, and leaves out the two dotfiles rows when it compares the shared file.
+- **When the pointer has no `- Dotfiles repository:` line:** it was written before the dotfiles repo, and the user hasn't been asked. Ask once, in Inspect, and the diff adds both dotfiles lines, `none` too, as an `updated` line. Until then `verify.py` reports it on its `setup` line as a `gap`, and `render.py` leaves the two dotfiles rows out of the shared file.
 - **When the pointer records none and the user names a repo:** the diff rewrites the pointer with both values as an `updated` line.
 - **When a clone path doesn't exist:** the diff clones the repository there, as an install command run before any file is written. Until then `verify.py` fails the `setup` line, naming the clone.
 
@@ -49,7 +49,7 @@ The workstation repo may override a public default of the dotfiles repo where a 
 
 | File | How the two merge | A problem |
 |---|---|---|
-| `setup/instructions.md` | The Environment defaults table is the union of both files' rows; for a role both files fill, the workstation value wins. The Working agreement, the Glossary, the tool glossaries and the Personal workflow are each the dotfiles part, a blank line, then the workstation part, each copied as it is; a part only one file has is that part. | A pointer role in either file that differs from the pointer. No file in either repository. |
+| `setup/instructions.toml` | The roles of both files. In each section, the dotfiles topics in file order, then the workstation topics in file order. | A topic `id` or a role both files have: a `FAIL` naming both files, since neither wins. A pointer role in either file. No file in either repository. |
 | `setup/permissions.json` | The rows of both files. A row is never overridden, so a deny can't be loosened silently. | An id both files use, or an id the rule table uses: a `FAIL` naming both files. |
 | `setup/installs.json` | `groups`, `skills`, `ignore`, `plugins` and `commands` are each concatenated, the dotfiles entries first, and checked as one file. An entry may name a group the other file defines. | A group name defined twice, a plugin name given twice to one harness, a `commands` name used twice, or an `ignore` name a `skills` entry installs. Each problem names the file each entry came from. |
 | `setup/harnesses.json` | Each path resolves inside its own repository's clone. For the same harness, environment and kind, the workstation file wins. | A path out of its own repository, as below. |
@@ -63,48 +63,40 @@ Keep anything personal out of the dotfiles repo: what goes in each is `/maintain
 Both repositories have the same layout.
 This skill reads only the `setup/` folder at each repository's root, and the files each `setup/harnesses.json` points at.
 The rest of each repository is the user's, as `/maintain-environment`'s `references/workstation.md` describes.
-`scripts/setupmachine/workstation.py` is the one module that reads these paths, in both repositories.
+`scripts/setupmachine/workstation.py` is the one module that reads these paths, in both repositories, except `setup/instructions.toml`, which `scripts/setupmachine/instructions.py` reads.
 There is no fallback to an older layout: a file outside `setup/` that `setup/harnesses.json` doesn't point at is never read.
 
-### `setup/instructions.md`
+### `setup/instructions.toml`
 
-The values this skill writes into the shared file, and the person's notes on them:
+The roles and the instruction topics this skill renders into the shared file, with the person's notes on them as TOML comments:
 
-```markdown
-# Personal instructions
+```toml
+version = 1
 
-## Working agreement
+[roles]
+# <reason>
+<role> = "<tool>"
 
-- **<agreement-name>.** <agreement>
-
-## Glossary
-
-- **<term>**: <definition>
-
-## Environment defaults
-
-| Role | Tool | Why |
-|---|---|---|
-| `<role>` | `<tool>` | <reason> |
-
-### <tool-name> glossary
-
-- **<term>**: <tool-definition>
-
-## Personal workflow
-
-### <topic>
-
+[[topic]]
+id = "<topic-id>"
+section = "workflow"
+title = "<topic>"
+text = """
 - <rule>
+"""
 ```
 
-- **Working agreement:** how this person and their agents work together, optional, one agreement per line: `<agreement-name>` is a short label, `<agreement>` the agreement itself.
-- **Glossary:** the words this person and their agents share, optional: `<term>` is the word, and its `<definition>` holds in any harness.
-- **Copying:** Each is copied as it is into the shared file's section of the same name, up to the next `## ` heading. A section that is missing or empty is left out of the shared file.
-- **Environment defaults:** one row per role the person fills, named as `global-instructions.md` > 'Roles' names them. `<tool>` is a tool name or the exact command; `<reason>` is why this choice, kept here as a note. Only the Role and Tool columns are read; any other column, such as Why, is notes that stay in the repository. A role left out of both files, or given `none`, is `none` in the shared file. Leave out `dotfiles-repo`, `path-to-dotfiles-repo`, `workstation-repo` and `path-to-workstation-repo`: the pointer fills them, and `verify.py` fails a row here that differs from it. In the dotfiles repo, a row is a public default; the Why column stays out of it, since a reason is personal.
-- **Tool glossaries:** optional `### <tool-name> glossary` subsections after the table, where `<tool-name>` is the tool's name; each `<tool-definition>` says what the term is in that tool. Everything from the first `### ` heading to the next `## ` heading is copied as it is after the shared file's table. Notes between the table and that heading stay in the repository.
-- **Personal workflow:** concise rules for how this person works, each `<rule>` under a `### <topic>` heading, where `<topic>` names a group of rules. Everything under the heading, up to the next `## ` heading, is copied as it is into the shared file's Personal workflow section, including its `###` topic headings. Notes on when and how to use a tool the person added count as workflow lines.
-- Any other text in the file is notes, and stays in the repository. Check every copied line against the team test in `global-instructions.md`.
+- **`version`:** required, and `1`.
+- **`[roles]`:** one key per role the person fills, named as this skill's `global-instructions.toml` names them. `<tool>` is a tool name or the exact command, as a non-empty string. A role left out of both files is `none` in the shared file. Leave out `dotfiles-repo`, `path-to-dotfiles-repo`, `workstation-repo` and `path-to-workstation-repo`: the pointer fills them, and a key for one is an error. In the dotfiles repo, a role is a public default with no reason, since a reason is personal.
+- **`[[topic]]`:** one piece of the shared file, in file order. Each has these keys and no other:
+  - `id`: a name for the topic, unique across both repositories, such as `git-commits`. It lets a topic move between the two files whole, and lets an error name it.
+  - `section`: `agreement` for the Working agreement, `glossary` for the Glossary, `tool-glossary` for a tool glossary after the Environment defaults table, or `workflow` for the Personal workflow.
+  - `title`: required for `tool-glossary` and `workflow`, where the topic renders as `### <title>`, such as `Herdr glossary` or `Git and delivery`; absent for `agreement` and `glossary`, whose topics are joined by a blank line under their section.
+  - `text`: the topic's Markdown body, copied as it is, without its surrounding blank lines.
+- **Comments:** notes, such as why a role has its value, stay in the repository; nothing renders them.
+- **Errors:** a file that isn't valid TOML, lacks `version = 1`, has an unknown key or role, a topic without a valid `section`, `title` or `text`, or an `id` used twice is refused, and `render.py` names the file and the topic. There are no modes to extend, override or reorder another file's topic: a topic lives in one file.
+- **The old format,** `setup/instructions.md`, is never read. A repository that still has it is an error that says to move its parts into `setup/instructions.toml`.
+- Check every topic against the team test in `global-instructions.md`.
 
 ### `setup/harnesses.json`
 
@@ -152,7 +144,7 @@ The file `setup/harnesses.json` points at with a harness's `instructions`. It ho
   - **Claude Code:** `~/.claude/rules/harness-instructions.md` on every environment, the cloud too. A Claude Code cloud session reads its lines through the repo `CLAUDE.md` cloud section, as `claude-code/cloud.md` > 'Instructions' describes.
   - **Codex, opencode and Pi:** they read the shared file through a link, so they have no place for it: an `instructions` entry for one of them is a `gap` line.
   - **Grok Bot:** its lines go into its memory, as `grok-bot/desktop.md` describes.
-- Never put a rule every harness needs here; it belongs in `setup/instructions.md`. Check every line against the team test in `global-instructions.md`.
+- Never put a rule every harness needs here; it belongs in `setup/instructions.toml`. Check every line against the team test in `global-instructions.md`.
 
 `verify.py` checks this file in the harness's `instructions` cell: `ok` when the generated file matches its source; `FAIL` when it is missing or differs, or when a generated file outlived its source; `gap` for a harness with no place for it, or a file of the same name the skill didn't write. A malformed `setup/harnesses.json`, or one that points at a missing file, fails the `setup` line. A generated file whose header names another path, such as one from before the source moved, differs, and the diff rewrites it.
 
@@ -299,12 +291,24 @@ Never put a secret in the file: it is a repository, and the commands run as writ
 
 ## Shared file generation
 
-With a setup source, the shared file's personal parts are generated from the `setup/instructions.md` files, merged as 'Two sources' says: the Working agreement, the Glossary, the Tool column of the Environment defaults table except the four rows the pointer fills, the tool glossaries after it, and the Personal workflow section. Each sits in the order `global-instructions.md` gives. The rules block follows `global-instructions.md`'s compact template. The roles' What it is and When none columns still come from this skill's roles table.
+With a setup source, `scripts/render.py instructions` prints the whole shared file: the fixed parts from this skill's `global-instructions.toml`, and the roles and topics of both `setup/instructions.toml` files, merged as 'Two sources' says, in the order `global-instructions.md` gives.
+No agent rebuilds the file by hand, and no check derives it again: code does the deterministic part, and the agent does what needs judgement.
 
-- **When the shared file holds a Tool value, or a line of another personal part, that neither repository has:** add it to the workstation clone's `setup/instructions.md` in the same diff, before the shared file is rewritten, so nothing is lost; to the dotfiles clone's only when there is no workstation repo and the line passes 'Where a change belongs'. In the report, name the file for the user to commit and push in their own repository.
-- **When `setup/instructions.md` doesn't exist yet in either repository:** the diff creates it in the workstation repo, else in the dotfiles repo, from the shared file's current values in the shape above.
+1. Run `python3 <skill-folder>/scripts/render.py instructions`. It reads and writes nothing else.
+2. Show the diff between its output and `~/.config/agents/AGENTS.md` in the run's one diff.
+3. On approval, write the output as it is.
 
-`verify.py` checks the result on its `setup` line: `ok` when the shared file carries the merged values and sections, naming the sources, such as `<dotfiles-repo> + <workstation-repo>`; `n/a` when the pointer names neither; `gap` when the pointer hasn't asked about a dotfiles repo yet; and `FAIL` when the pointer is missing, a named clone is missing, a section differs, a row the pointer fills is missing or differs from the pointer, or the shared file has an optional section neither repository has or lacks one they have.
+The agent handles what the code can't decide:
+
+- **When render reports an error:** show it, and ask the user how to fix it at its source, such as which repository a topic or a role belongs in when both have it. Write nothing to the shared file until it renders.
+- **When the shared file holds a line neither repository has,** such as a line the user edited by hand: propose it as a topic, or a line of one, in the workstation clone's `setup/instructions.toml` in the same diff, before the shared file is rewritten, so nothing is lost; in the dotfiles clone's only when there is no workstation repo and the line passes 'Where a change belongs'. In the report, name the file for the user to commit and push in their own repository.
+- **When `setup/instructions.toml` doesn't exist yet in either repository:** the diff creates it in the workstation repo, else in the dotfiles repo, from the shared file's current values in the shape above, or from an old `setup/instructions.md`, one topic per section or `###` heading.
+
+`verify.py` checks the result on its `setup` line through the same function as `render.py`: `ok` when the shared file equals the rendered text, naming the sources, such as `<dotfiles-repo> + <workstation-repo>`; `n/a` when the pointer names neither; `gap` when the pointer hasn't asked about a dotfiles repo yet; and `FAIL` when the pointer is missing, a named clone is missing, render reports an error, or the shared file differs, naming the first line that differs.
+
+`scripts/render.py installs` prints both `setup/installs.json` files merged and checked as 'Two sources' says, as JSON.
+Both commands take `--home <folder>` for the pointer under another home, and `--source dotfiles=<clone>` or `--source workstation=<clone>` to read one source from another clone, such as a branch's worktree, while the pointer still fills its four rows.
+On an error each prints one line per problem to stderr, naming the file, and exits 1.
 
 ## Personal permissions generation
 

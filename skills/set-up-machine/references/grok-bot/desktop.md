@@ -16,7 +16,7 @@ Present when `~/agent-data/workflows/` exists: the shared skill library on the b
 
 | Source | Scope | Who reads it |
 |---|---|---|
-| `setup/instructions.md` in the dotfiles repo, then in the workstation repo | user memory | every agent, each turn |
+| the roles and topic texts of `setup/instructions.toml` in the dotfiles repo, then in the workstation repo | user memory | every agent, each turn |
 | the `instructions` file `setup/harnesses.json` names for `grok-bot` | agent memory, profile tier | this agent, each turn |
 | that file's notes on the agent's job | the profile's title and description | the app and the user |
 
@@ -24,12 +24,12 @@ The lock is `~/.local/state/agents/grok-bot-instructions-lock.json`:
 
 ```json
 {"sha": "<workstation commit>", "dotfiles_sha": "<dotfiles commit>", "date": "<YYYY-MM-DD>",
- "sources": {"setup/instructions.md": ["<fact as written>"]},
+ "sources": {"setup/instructions.toml": ["<fact as written>"]},
  "agents": {"<agent name>": {"sha": "<commit>", "date": "<YYYY-MM-DD>",
                              "facts": ["<fact as written>"], "profile": "<description as set>"}}}
 ```
 
-`sha` is the workstation repo's commit and `dotfiles_sha` the dotfiles repo's, each for its own `setup/instructions.md`; a lock with one setup source holds only that source's key.
+`sha` is the workstation repo's commit and `dotfiles_sha` the dotfiles repo's, each for its own `setup/instructions.toml`; a lock with one setup source holds only that source's key.
 An agent's `sha` is a commit of the repo that holds Grok Bot's instructions file.
 
 The box is shared, so one lock holds user memory and an entry per agent. Each agent applies its own entry: it writes its agent-scope facts and profile, then adds or rewrites only its entry. Facts may be tailored to the agent's job, as long as the entry holds the exact text written. The applied state page has one agent section per entry.
@@ -47,8 +47,8 @@ You may merge or reword lines into facts. The lock and the applied state page al
 #### First-time apply
 
 1. Write the shared file as every run does; the `setup` line checks it.
-2. Read `setup/instructions.md` at the latest default branch of `<dotfiles-repo>` and of `<workstation-repo>`, and Grok Bot's instructions file in the repo `setup/harnesses.json` names it from. Note each repo's commit, `git rev-parse HEAD`.
-3. Turn each instruction line of `setup/instructions.md` into one short fact, and write each with the memory tool in user scope.
+2. Read `setup/instructions.toml` at the latest default branch of `<dotfiles-repo>` and of `<workstation-repo>`, and Grok Bot's instructions file in the repo `setup/harnesses.json` names it from. Note each repo's commit, `git rev-parse HEAD`.
+3. Turn each role and each instruction line of a topic's `text` in `setup/instructions.toml` into one short fact, and write each with the memory tool in user scope. Comments are notes, not facts.
 4. Turn each line under `## Instructions` of Grok Bot's file into a fact, and write each in agent scope.
 5. Set the profile's title and description from that file's notes.
 6. When you can't write memory or the profile, give the user the facts by scope and wait until they confirm the exact texts written.
@@ -60,15 +60,15 @@ You may merge or reword lines into facts. The lock and the applied state page al
 
 Run it when the verifier's instructions cell says stale.
 
-1. Run `git -C <path-to-workstation-repo> diff <lock sha>..HEAD -- setup/instructions.md <grok-bot instructions path>`, and `git -C <path-to-dotfiles-repo> diff <lock dotfiles_sha>..HEAD -- setup/instructions.md` when there is a dotfiles repo. Diff Grok Bot's instructions file in the repo that holds it.
-2. Map each changed line: added is **add**; changed is **rewrite** of the lock's fact for it; removed is **forget** that fact. User scope for `setup/instructions.md`, agent scope for Grok Bot's file.
+1. Run `git -C <path-to-workstation-repo> diff <lock sha>..HEAD -- setup/instructions.toml <grok-bot instructions path>`, and `git -C <path-to-dotfiles-repo> diff <lock dotfiles_sha>..HEAD -- setup/instructions.toml` when there is a dotfiles repo. Diff Grok Bot's instructions file in the repo that holds it.
+2. Map each changed role or topic line: added is **add**; changed is **rewrite** of the lock's fact for it; removed is **forget** that fact. A changed comment is no fact. User scope for `setup/instructions.toml`, agent scope for Grok Bot's file.
 3. Apply each with the memory tool, finding an old fact by its exact lock text. Or give the user the list and wait until they confirm.
 4. Rewrite the lock: the top commit and user facts for a user-scope change, this agent's entry for an agent-scope change. Every agent reconciles its own entry.
 5. Rewrite the applied state page to match the lock.
 
 #### Audit
 
-1. Run `verify.py`. Instructions is `ok` when each source equals its version at the lock's commit, stale (`FAIL`) when one changed, `gap` without a lock.
+1. Run `verify.py`. Instructions is `ok` when each source equals its version at the lock's commit, stale (`FAIL`) when one changed, `gap` without a lock. For `setup/instructions.toml` it compares the roles and topic texts, so a changed comment leaves it `ok`.
 2. Recall memory in each scope and compare it with the lock's facts. A lock fact missing from memory is drift: write it again. A fact the lock doesn't list is the user's: keep it, and name it `extra`.
 3. Live check: in a new chat, ask the agent to recall three facts from each scope.
 
