@@ -8,6 +8,10 @@ Ask before using a paid service; none is a default.
 
 - **Blender, headless:** `blender -b --factory-startup --python build.py -- <args>` runs a build script without a window. Keep each script deterministic, so the same inputs give the same model. Blender 4 and later name the Principled BSDF inputs `Coat Weight`, `Emission Color` and `Specular IOR Level`.
 - **Cycles:** use it for score renders, because its light paths can be controlled exactly: a world that lights diffuse rays evenly and shows glossy rays a dim colour, set with the Light Path node. Use the GPU, such as Metal on a Mac; the first render compiles kernels for several minutes.
+- **One GPU lock:** when several agents or jobs share a machine, serialise GPU renders through one lock, build on the CPU outside it, and start GPU tool sessions inside it. Never edit a job's inputs while it waits for the lock, because it builds what it finds when it gets the lock.
+- **Blender's Python API at scale:** some lookups, such as `Object.children`, scan the whole scene, so a loop over them is quadratic. Batch removals and build a parent map once; one cleanup fell from 35 minutes to 7.
+- **Exact booleans:** a cutter that overlaps itself, such as a niche's half-dome on its hemicycle, empties the mesh unless `use_self` is set. Apply each cut in turn.
+- **Waiting on a process:** match it by its PID or a lock file. `pgrep -f` with the command's own name also matches the waiting loop, so the wait never ends.
 - **EEVEE:** fast previews and turntables. It ignores some light-path tricks, so it is not the score renderer.
 - **blender-mcp** (`ahujasid/blender-mcp`): a Blender add-on and MCP server that let an agent run Python in a live Blender window and look at the viewport. Useful for interactive sessions and visual checks; the headless scripts stay the source of truth.
 - **ffmpeg:** turntable videos and GIFs from rendered frames.

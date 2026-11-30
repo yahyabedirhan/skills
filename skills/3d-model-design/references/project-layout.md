@@ -6,7 +6,7 @@ A fixed layout lets the user find any reference, checkpoint or score without ask
 ## Where a project lives
 
 Put a project at `~/Developer/3d-models/<project>/`, named for its subject in lowercase with hyphens, such as `besiktas-stadium`.
-Make it a git repository with a private GitHub remote named `3d-<project>`, and track large binaries, such as `.blend`, `.glb`, video and high-resolution images, with Git LFS.
+Make it a git repository with a private GitHub remote named `3d-<project>`.
 Open it in 3D Studio with `studio3d project open . --slug <project> --title "<Subject>"`, so it appears as a project of its own.
 
 ## Folders
@@ -45,3 +45,15 @@ Write `checkpoints/index.md` with one line per checkpoint: its number, its pass,
 Commit after every checkpoint, with the score in the message, so the history is the build log.
 Commit references only when their sources allow it, and the remote is private.
 Keep renders that a script can regenerate in `.scratch/`, and commit only the images a checkpoint shows.
+
+## Large files and disk
+
+A long run writes gigabytes of renders, `.blend` files and GLB files, and several worktrees multiply them until the disk fills.
+
+- **Keep every file a script can rebuild out of git,** such as renders, exported GLB files and `.exr` files. Rebuild them into `.scratch/` for each score; a generated GLB can be 12 MB at every checkpoint.
+- **Keep source binaries that no script can rebuild,** such as reference photos and hand-made `.blend` files, in one content-addressed store outside the worktrees. Git keeps a manifest with each file's hash and path, and each worktree links into the store, so each file exists once on disk.
+- **Name delivered files by their content hash,** so a reused file is reused, not copied.
+- **Keep a prebuilt input outside a folder that its own job deletes and recreates.**
+- **Copy scratch data from another worktree with `cp -RL`,** and never link into another worktree, because its links vanish when that worktree is freed.
+- **Screen a gallery before you download it,** and delete rejected downloads at once.
+- **Check the free disk space before a long run and at each checkpoint,** and stop new renders below a set floor, such as 20 GB.

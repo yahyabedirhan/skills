@@ -50,3 +50,11 @@ After each model built with the skill, compare its journal with the skill and fo
 - **Options:** Score the whole model only: a small part's gain disappears in the whole's noise. Copy modules per model: a fix reaches one model only.
 - **Choice and why:** A part splits into named child parts when it plateaus and covers enough pixels to measure. Each part has a part ruler, and the whole model's score guards every part pass. A module used in two or more places becomes a versioned component that each user pins, and a new version lands only where the user's score holds.
 - **Consequences:** `construction.md` gains 'Part trees' and 'Components', and the project layout gains `components/`. A promoted part becomes a model of its own, and its parent becomes an assembly.
+
+## 2026-11-30: large files leave git for a shared store
+
+- **Status:** accepted
+- **Context:** A world built by many agents in parallel worktrees filled the disk on 30 Nov 2026, because each worktree held its own copy of every large file, and Git LFS still checks out one copy per worktree.
+- **Options:** Git LFS for every binary: one copy per worktree and a growing history.
+- **Choice and why:** Files a script can rebuild stay out of git and are rebuilt into `.scratch/`. Source binaries live once in a content-addressed store outside the worktrees, and git keeps a manifest of their hashes.
+- **Consequences:** `project-layout.md` drops Git LFS and gains 'Large files and disk'.

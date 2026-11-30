@@ -20,7 +20,10 @@ Count instanced triangles separately: a million seats from one instanced module 
 - **Join by material:** merge every part that shares a material into one mesh, because each material on each mesh costs a draw call.
 - **Instance** modules: three.js `InstancedMesh` in code, or the `EXT_mesh_gpu_instancing` glTF extension in a GLB. Check that the exporter and the loader in use support it before relying on it.
 - **Compress textures:** JPEG or WebP for colour, and halve any texture whose texels are larger than the pixels it covers on screen.
-- **Levels of detail:** a lighter mesh for far views, chosen by screen size with three.js `LOD`.
+- **Levels of detail:** a lighter mesh for far views, chosen by screen size with three.js `LOD`. Bound the decimation error in metres, protect thin features, and allow collapse across UV and material seams; without that, one far mesh of 308k triangles stayed at 308k. Render the far copy beside the near one from its switching distance.
+- **Choose the level of detail before the frame,** not in a mesh's render callback, because a renderer that culls the empty meshes never calls it.
+- **Parent instances to one node before a GPU-instanced export.** One export fell from 36,642 nodes to 3, and from 7.8 MB to 1.5 MB.
+- **Measure frame time on the target GPU,** not triangle counts. Ten thousand trees as one `BatchedMesh` drew at 120 fps on one machine and cost 1.5 to 6 ms a frame on another, where an `InstancedMesh` per species cost about 1 ms.
 - **Progressive quality:** draw a light version while the camera moves and the full one when it stops, or lower the pixel ratio during motion. This keeps orbiting smooth without lowering the model's detail.
 
 ## Exporting a GLB from Blender
