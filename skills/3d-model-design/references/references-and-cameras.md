@@ -14,7 +14,22 @@ Go down this list, and stop when every side of the subject that is in scope is c
 5. **Web search** for facts: dimensions, counts, materials and dates, each with its source.
 
 Capture public pages only, with the user's browser when a page needs it.
+A page that asks for a sign-in or a consent is a step for the user: ask the user to open it, and never accept it for them.
 Use the newest references for a subject that changes, and record the date of each, because a model mixing two eras matches neither.
+
+## Reference quality
+
+Rate each candidate before it costs any work, because a weak reference costs a camera solve, a mask and every pass scored on it.
+
+- **Check that a viewer is truly 3D** before you plan views on it. A draped photo on terrain shows roofs but no facades, and a day of capture planning once rested on one.
+- **Look at the thumbnails before a bulk download,** and keep only shots where the subject fills the frame. Galleries of tours, events and the empty subject beat galleries of action: one bulk download of 208 match photos gave almost nothing, about 1 usable frame in 30.
+- **Date every reference from its original file.** Read the EXIF of the original through the archive's API, because resized copies lose it, and times guessed from shading were hours wrong. Trust EXIF over a gallery's date.
+- **Test the EXIF clock's time zone against the photo,** such as the sun's direction or the brightness of two faces, because cameras often record UTC as local time.
+- **Model one period only.** Signage, paint and seats change within a few years, so drop references from another period even when they are sharper.
+- **Check what stands behind and around the subject,** because a misnamed photo can show a neighbouring subject.
+- **Read the edges of a crop** before you trust what a reference lacks. A detail removed because a close-up ended just before it is a loss no score sees.
+- **Treat a mesh viewer's colours as a style layer.** Water, vegetation and roof colours in 3D map viewers are often painted, so take colours from dated photos.
+- **Distrust map outlines and coarse elevation models at the metre scale.** Map outlines were 4 to 7 m off, and a 30 m surface model minus a bare-earth model correlated at 0.19 with real building heights. Use them as seeds, then measure from solved references.
 
 ## Capture
 
@@ -56,3 +71,5 @@ Solve the camera of every score view and check view.
 Record each dimension, count and material with its source in the brief or a `facts.md` file.
 When two sources disagree, record both and say which the model uses and why.
 When no source states a fact, measure it from a solved reference and mark it measured, so a later reader knows how certain it is.
+When no source states a fact and no reference can measure it, mark it as a Gap and write the stand-in value the model uses.
+Read the base of every stated dimension before you use it, because a height can count from a roof or a podium and not from the ground.
