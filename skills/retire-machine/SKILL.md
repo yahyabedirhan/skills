@@ -14,8 +14,8 @@ Take a machine out of use without losing work and without leaving anything that 
 
 ## Steps
 
-1. **Read the record.** Find what the user wrote about the machine: in their workstation repo, which the pointer `~/.config/agents/source.md` names, read every file that names it, any checklist for deleting it, and the issue that retires it. Note the machine that replaces it, if any. A machine's record is personal, so it is never in the dotfiles repo.
-   - **When the pointer records no workstation repo:** ask the user once where they keep notes on the machine, or go on from what the machine itself shows.
+1. **Read the record.** Find what the user wrote about the machine: in the setup sources the source list `~/.config/agents/sources.toml` names, read every file that names it, any checklist for deleting it, and the issue that retires it. The user's own rules say which source keeps records of machines. Note the machine that replaces it, if any.
+   - **When no source keeps records of machines:** ask the user once where they keep notes on the machine, or go on from what the machine itself shows.
 2. **Take stock, without changing anything.** Read the session host's state first: its workspaces, panes and agents. Read a pane's output; never send it keys or a prompt, and never start a stopped agent, since a resumed session reloads its whole context. Then open a new workspace on the machine for your own commands, so you don't type into a pane someone else uses. Collect:
    - **Work:** every git repository in the home folder, with its uncommitted files, unpushed commits, stashes and branches without an upstream. A repository without a remote counts as unpushed.
    - **Files outside repositories:** the visible entries in the home folder and application data under `~/.local/share`.

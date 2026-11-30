@@ -1,6 +1,6 @@
 ---
 name: set-up-machine
-description: Set up or audit a machine's coding-agent harnesses from one rule table and the user's dotfiles and workstation repos - the shared global instructions every harness reads, the global rules each one enforces as deny, ask or allow-and-report, the pre-tool hook, memory kept off, each harness's declared config such as its default model, the plugins each harness gets, and the skills and tools those repos list to install. Use for a new machine or VPS, to audit this machine's agent setup, or when another skill says to check the machine.
+description: Set up or audit a machine's coding-agent harnesses from one rule table and the user's setup sources - the shared global instructions every harness reads, the global rules each one enforces as deny, ask or allow-and-report, the pre-tool hook, memory kept off, each harness's declared config such as its default model, the plugins each harness gets, and the skills and tools those sources list to install. Use for a new machine or VPS, to audit this machine's agent setup, or when another skill says to check the machine.
 ---
 
 # Set up machine
@@ -11,25 +11,26 @@ Set up every selected harness and environment from its sources, as [Harnesses](#
 
 - **Rule table**, [`rules.json`](rules.json).
 - **Shared file's fixed parts and roles**, [`global-instructions.toml`](global-instructions.toml).
-- **Setup sources**, found through the **pointer**, `~/.config/agents/source.md`, which names each repository and its clone, or none:
-  - **Dotfiles repo**, `<dotfiles-repo>`: the mechanics of the agent setup, with nothing personal, read first;
-  - **Workstation repo**, `<workstation-repo>`: everything personal, read second, so its values win where `references/workstation.md` > 'Two sources' says.
+- **Setup sources**, listed in order in the **source list**, `~/.config/agents/sources.toml`, which names each source's `name`, `repository`, `clone` and optional `instructions`. There may be any number of sources, or none. [references/setup-source.md](references/setup-source.md) is the contract.
+  - A source with a `setup/` folder speaks for itself: only `setup/` and the files it points at are read.
+  - A source without one is read by the agent as a whole, and what it takes is recorded in the source's **machine record**, `~/.config/agents/sources/<name>/setup/`.
 
-  Both have the same `setup/` folder, and the two are merged. Each of these files is optional in each:
+  The **default pattern** is the `setup/` folder. Each file is optional, and the sources combine in list order:
   - `setup/instructions.toml`: which tool fills each role, and the topics of the working agreement, the glossaries and the personal workflow;
   - `setup/permissions.json`: the **personal permissions**, rows each harness carries beside the rule table's;
   - `setup/installs.json`: the skills, plugins and commands every machine gets, and the groups they belong to, some of them optional;
-  - `setup/harnesses.json`: where each harness's instructions and declared config are. Every harness can have a declared config, such as its default model.
+  - `setup/harnesses.json`: where each harness's instructions and declared config are. Every harness can have a declared config, such as its default model;
+  - `setup/releasing.md`: shared release rules, which `/set-up-project` reads.
 
 ## Outputs
 
 - **Shared global instructions file**, `~/.config/agents/AGENTS.md`, which every harness reads: the output of `scripts/render.py instructions`, built from `global-instructions.toml` and `setup/instructions.toml`.
-- **Harness instructions**, for a harness whose `instructions` file `setup/harnesses.json` names: Cursor's `~/.cursor/rules/harness-instructions.mdc` and Claude Code's `~/.claude/rules/harness-instructions.md`, as `references/workstation.md` > 'Harness instructions file' describes.
+- **Harness instructions**, for a harness whose `instructions` file `setup/harnesses.json` names: Cursor's `~/.cursor/rules/harness-instructions.mdc` and Claude Code's `~/.claude/rules/harness-instructions.md`, as `references/setup-source.md` > 'Harness instructions file' describes.
 - Each harness's permission entries, from the rule table and the personal permissions.
 - The **pre-tool hook**, `scripts/pre_tool_hook.py`, run before every tool call.
-- The **pointer**, when it is missing or records none.
-- **This machine's answers** about optional install groups, `~/.config/agents/machine.json`, as `references/workstation.md` > `setup/installs.json` describes.
-- Each harness's **declared config**, from the `config` file `setup/harnesses.json` names for it: only the keys that file sets are merged into the harness's own config file, as `references/workstation.md` > 'Declared config' describes, and every other key stays the user's.
+- The **source list**, when it is missing, and each **machine record** the agent proposes.
+- **This machine's answers** about optional install groups, `~/.config/agents/machine.json`, as `references/setup-source.md` > `setup/installs.json` describes.
+- Each harness's **declared config**, from the `config` file `setup/harnesses.json` names for it: only the keys that file sets are merged into the harness's own config file, as `references/setup-source.md` > 'Declared config' describes, and every other key stays the user's.
 - The skills and commands `setup/installs.json` lists for this machine, and its **plugins** in each harness it names: the plugins setup area, a plugin bundle or a standalone MCP server per entry.
 - Memory off in every harness.
 
@@ -43,11 +44,8 @@ Set up every selected harness and environment from its sources, as [Harnesses](#
 
 ## Parameters
 
-- `<skills-repo>`: the user's own skills repo on GitHub, as `owner/repo`. Installed only when neither setup source has a `setup/installs.json`.
-- `<dotfiles-repo>`: the user's public repo for the mechanics of their agent setup, as `owner/repo`, or none.
-- `<path-to-dotfiles-repo>`: where that repo is cloned, e.g. `~/code/dotfiles`.
-- `<workstation-repo>`: the user's own repo for their personal agent setup, usually private, as `owner/repo`, or none.
-- `<path-to-workstation-repo>`: where that repo is cloned, e.g. `~/code/agent-setup`.
+- `<skills-repo>`: the user's own skills repo on GitHub, as `owner/repo`. Installed only when no source has a `setup/installs.json`.
+- `<name>-repo` and `path-to-<name>-repo`: each source's repository and clone, from the source list.
 - `<session-host>`: where agent sessions run, such as `herdr`. The live check starts a session of each harness there.
 
 ## Steps
@@ -55,18 +53,23 @@ Set up every selected harness and environment from its sources, as [Harnesses](#
 1. **Inspect.**
    - **Harnesses and tools:** find each selected one, compare its installed version with the latest source, and read its current documentation. Preserve its installation channel.
    - **Harness references:** read each one, then the non-secret configuration fields it needs. Leave credentials, authentication stores and runtime state unread. Inspect each harness's optional `config` as its reference directs.
-   - **Shared file and pointer:** read both. When the pointer names a setup source, read `references/workstation.md`, then `setup/permissions.json`, `setup/installs.json` and `setup/harnesses.json` in `<path-to-dotfiles-repo>`, then in `<path-to-workstation-repo>`, then each file each `setup/harnesses.json` points at, and merge them as 'Two sources' says.
-   - **The rendered shared file:** run `python3 <skill-folder>/scripts/render.py instructions`. Its output is what the shared file must hold; don't build the file by hand. `render.py installs` prints the merged install list the same way.
-   - **When render reports an error:** show each line to the user and ask how to fix it at its source, such as which repository a topic or a role belongs in when both have it. Leave the shared file out of the diff until it renders.
+   - **Source reading:** read the shared file and the source list, then `references/setup-source.md`, and read each source in list order, as its 'Source reading' says:
+     - follow each source's `instructions` in the source list first;
+     - for a source with a `setup/` folder, read only `setup/` and the files `setup/harnesses.json` points at, never the rest of the repository;
+     - for a source without one, read it as a whole, decide what fits the default pattern, and propose it as the source's machine record in the diff;
+     - when a source's `instructions` change what the scripts would read from the default pattern, record that in the machine record too;
+     - follow the owner's rules on each source's purpose; a line that doesn't fit is a note in the report.
+   - **The rendered shared file:** run `python3 <skill-folder>/scripts/render.py instructions`. Its output is what the shared file must hold; don't build the file by hand. `render.py installs` prints the combined install list the same way.
+   - **When a script reports a problem:** fix the file in the source with the problem's fix and contract section, and run the script again. Ask the user only for a judgement: which source owns a role or a topic, or what to take from a source not in the default pattern. For a source the user doesn't own, put the fix in its machine record. Leave the shared file out of the diff until it renders.
    - **Codex and Pi:** use one resolved Codex config home, and one resolved Pi agent folder, throughout setup and verification.
    - **When `setup/installs.json` has an optional group this machine hasn't answered:** ask the user once per group, with its summary and entries, and record the answer in `~/.config/agents/machine.json` through the diff.
-   - **When the pointer is missing:** read `references/workstation.md`, then ask the user once for `<dotfiles-repo>` and `<path-to-dotfiles-repo>`, and `<workstation-repo>` and `<path-to-workstation-repo>`, or whether they have none of either. The diff writes the pointer, recording "none" too, so the next run doesn't ask.
-   - **When the pointer has no `- Dotfiles repository:` line:** ask the user once for `<dotfiles-repo>` and `<path-to-dotfiles-repo>`, or none, and the diff adds the two lines, as `references/workstation.md` > 'Pointer' says.
-   - **When the pointer records no setup source:** set up the machine as `references/workstation.md` says for a run without one, or, when the user names one now, as it says for rewriting the pointer.
+   - **When the source list is missing and `~/.config/agents/source.md` exists:** the scripts report `old-source-md`, with the source list to write as the fix. Propose that file as one `added` line, and remove the old pointer in the same diff.
+   - **When there is no source list:** ask the user once which sources this machine reads, in order, or none. The diff writes the list, with no source for none, so the next run doesn't ask.
+   - **When the source list names no source:** set up the machine without one; the shared file's personal parts are then their own source. Say in the report that `/maintain-environment` can create a source.
    - **When the machine is remote or headless, such as a VPS:** read `references/remote-machine.md` first.
    - **When the harness is Grok Bot:** its instructions go into memory, not files. Follow `references/grok-bot/desktop.md` > 'Instructions' for apply, reconcile and audit.
    - **When trying a change without touching the real machine:** run the steps against a copy of the home folder in the project's `.scratch/`, and check it with `verify.py --home <copy>`. Start no harness there, since it would read the real login.
-2. **Propose one diff** that brings each harness in line with the rule table, the shared file's shape and personal parts, the pointer, memory off, the hook wired, each harness's declared config, and the installs: every skill and command `setup/installs.json` lists for this machine, each selected installation up to date. Include harness upgrades and plugin updates, not only missing installs. Give every harness found its own section, listing each gap its reference names and the hook's blind spots. For the shared file, the diff is the unified diff between the file and `render.py instructions`. A line only the shared file holds, such as a hand edit, is proposed as a topic in a `setup/instructions.toml` in the same diff, as `references/workstation.md` > 'Shared file generation' says. Read `references/global-instructions.md` whenever a global instructions file is in the diff.
+2. **Propose one diff** that brings each harness in line with the rule table, the shared file's shape and personal parts, the source list and machine records, memory off, the hook wired, each harness's declared config, and the installs: every skill and command `setup/installs.json` lists for this machine, each selected installation up to date. Include harness upgrades and plugin updates, not only missing installs. Give every harness found its own section, listing each gap its reference names and the hook's blind spots. For the shared file, the diff is the unified diff between the file and `render.py instructions`. A line only the shared file holds, such as a hand edit, is proposed as a topic in a `setup/instructions.toml` in the same diff, as `references/global-instructions.md` > 'Shared file generation' says. Read `references/global-instructions.md` whenever a global instructions file is in the diff.
 
    Work out what each harness should hold, from `rules.json`, the personal permissions, the shared file's shape and the harness's reference, and compare it with what the machine holds. Write the whole diff: per harness and file, the exact entries or a unified diff, each line marked:
 
@@ -77,8 +80,8 @@ Set up every selected harness and environment from its sources, as [Harnesses](#
    - `n/a`, not applicable, for a personal permission whose tool this harness lacks, with why: nothing is written for it there.
 
    Use `removed` only for memory files, a harness's own global file whose every line is already in the shared file (it becomes a link), and this skill's own wiring that points at an old script. An entry a dropped row, the table's or a personal one, left behind is `extra`, for the user to remove.
-   - **When a setup source has `setup/installs.json`:** the diff holds a line per entry that applies to this machine, and an `n/a` line, with why, per entry that doesn't. The two files together are the whole list: install nothing they leave out. `references/workstation.md` gives the format, the checks and the commands.
-   - **Without the file, with a `<skills-repo>` value:** the diff installs that repo's skills globally: `npx --yes skills add <owner>/<repo> -g -a codex -a claude-code -y`, leaving out `-a claude-code` when `~/.claude/skills` is a link to `~/.agents/skills`. Compare the installed skill hashes with the source's latest default branch, as `references/workstation.md` describes. Presence in the lock file alone does not prove freshness. With no value, it's a `none` line.
+   - **When a source has `setup/installs.json`:** the diff holds a line per entry that applies to this machine, and an `n/a` line, with why, per entry that doesn't. The files together are the whole list: install nothing they leave out. `references/setup-source.md` gives the format, the checks and the commands.
+   - **Without the file, with a `<skills-repo>` value:** the diff installs that repo's skills globally: `npx --yes skills add <owner>/<repo> -g -a codex -a claude-code -y`, leaving out `-a claude-code` when `~/.claude/skills` is a link to `~/.agents/skills`. Compare the installed skill hashes with the source's latest default branch, as `references/setup-source.md` > 'Install checks' describes. Presence in the lock file alone does not prove freshness. With no value, it's a `none` line.
 3. **Ask once** for one approval of the whole diff. A change after that needs a new approval.
    - **When the diff holds only `added` and `updated` installs from `setup/installs.json`:** write it without asking, since the user approved that list by writing it.
 4. **Back up** every file the diff changes or removes. Before writing any file, copy each one into `~/.config/agents/backups/<UTC time as YYYYmmddTHHMMSSZ>/`, at its path relative to the home folder, such as `.claude/settings.json`. Copy a symlink as a link.
@@ -95,7 +98,7 @@ Set up every selected harness and environment from its sources, as [Harnesses](#
 Two global lines, then one table, then one detail line per `FAIL` and `gap` cell:
 
 ```text
-setup  ok    <dotfiles-repo> + <workstation-repo>: the shared file matches render.py instructions
+setup  ok    shared (<owner>/<shared-repo>) + private (<owner>/<private-repo>): the shared file matches render.py instructions
 rules  ok    38 rows and 2 personal permissions, 197 samples
 
 harness      instructions  guardrails    sandbox       plugins       skills        config
@@ -105,7 +108,7 @@ Cursor       FAIL          ok            ok            ok            ok         
 FAIL  Cursor instructions: ~/.cursor/rules/global-instructions.mdc is stale; generate it again
 ```
 
-- **`setup`:** the pointer and every `setup/` file of each setup source are readable, their merge has no conflict, and the shared file equals the output of `render.py instructions`, checked through the same function. It names the sources it read. `n/a` when the pointer names neither. `gap` when the pointer hasn't asked about a dotfiles repo yet, or an optional install group has no answer on this machine yet.
+- **`setup`:** the source list and every default-pattern file of each source and record are readable and combine with no problem, and the shared file equals the output of `render.py instructions`, checked through the same function. It names every source it read, and each note. `n/a` when the source list names none. `gap` when an optional install group has no answer on this machine yet. It checks structured data and drift only, never what a source holds or its purpose.
 - **`rules`:** every sample of every rule-table row and personal permission gets its row's answer from the hook.
 - **A row per harness present.** Each cell is `ok`, `FAIL`, `gap` when the harness can't do it or the check can't see it, or `n/a` when the area doesn't apply. The columns:
   - `instructions`: the harness reads the shared file, its own instructions from `setup/harnesses.json` when named, and memory is off;
@@ -119,18 +122,18 @@ The run passes when no line or cell is `FAIL`; the verifier then exits 0. Report
 
 ## Rule table
 
-`rules.json` holds each global rule once, by meaning, not in any harness's form. Each field of a row, each `match` kind, and the spellings are in [references/rule-table.md](references/rule-table.md). Each harness reference turns a row into that harness's entries. The hook and `verify.py` read the same rows through `scripts/setupmachine/rules.py`, which refuses a malformed row. Each setup source's `setup/permissions.json` holds personal permissions in the same format, which every harness, the hook and `verify.py` take beside the table's, as the section `references/workstation.md` > `setup/permissions.json` describes.
+`rules.json` holds each global rule once, by meaning, not in any harness's form. Each field of a row, each `match` kind, and the spellings are in [references/rule-table.md](references/rule-table.md). Each harness reference turns a row into that harness's entries. The hook and `verify.py` read the same rows through `scripts/setupmachine/rules.py`, which refuses a malformed row. Each source's `setup/permissions.json` holds personal permissions in the same format, which every harness, the hook and `verify.py` take beside the table's, as the section `references/setup-source.md` > `setup/permissions.json` describes.
 
 ## Pre-tool hook
 
-`scripts/pre_tool_hook.py` is the hook every harness runs before each tool call. It needs Python 3.9+ and the standard library only. It reads `rules.json`, and the personal permissions through the pointer, and checks the call:
+`scripts/pre_tool_hook.py` is the hook every harness runs before each tool call. It needs Python 3.9+ and the standard library only. It reads `rules.json`, and the personal permissions through the source list, and checks the call:
 
 - **deny** rows: it reads a command the way the shell runs it, and checks file tools, redirects and MCP tools too. It refuses the call, naming each refused part with its rule's reason and instruction.
 - **allow-and-report** rows: it writes one JSON line per call to `<report-folder>/<date>.jsonl`, readable by the user alone; the harness's permissions decide.
 - **ask** rows: the harness's native ask entries do the asking. A row with `approver: "user"` is refused instead where the call shows that no one will ask the user: Claude Code in `auto`, `dontAsk` or `bypassPermissions` mode, Codex with approval policy `never`, and every call under Cursor and opencode, which can't promise a prompt, as their references explain. Cursor has no ask list at all, so there the hook refuses every ask row, `approver` or not. Pi has no ask list either, but its extension can ask: with a UI, the hook names the ask rows and the extension asks the user in Pi's dialog; without one, the hook refuses every ask row, as `references/pi/cli.md` > 'Hook wiring' describes.
 - **allow** rows: it says nothing; the harness's native allow entries let the call run without a prompt.
 
-A malformed personal file leaves the table's rows in force: the hook skips the personal permissions and `verify.py` reports the file.
+A malformed personal file leaves the table's rows in force: the hook skips the personal permissions and `verify.py` reports the file. So does a Python older than 3.11 when a source list exists, since the list is TOML.
 
 ### Wiring
 
@@ -155,7 +158,7 @@ Name these once in every audit:
 
 ## Harnesses
 
-The one list of the harnesses and environments this skill sets up. The id is what `setup/harnesses.json`, `installs.json`, `verify.py --harness` and the hook's `--harness` take; an environment is what `--env` and `environments` in `setup/harnesses.json` take. Which of them a person uses is the setup sources'.
+The one list of the harnesses and environments this skill sets up. The id is what `setup/harnesses.json`, `installs.json`, `verify.py --harness` and the hook's `--harness` take; an environment is what `--env` and `environments` in `setup/harnesses.json` take. Which of them a person uses is the sources'.
 
 | Harness (id) | Environments | Reference |
 |---|---|---|
@@ -170,9 +173,9 @@ A harness with environments has `references/<harness>/<env>.md` and `scripts/set
 
 ## References
 
-- [references/global-instructions.md](references/global-instructions.md): the shared file's shape, the roles in `global-instructions.toml`, the working agreement and glossaries, what counts as personal workflow, moving a harness's own file, and why memory stays off.
-- [references/rule-table.md](references/rule-table.md): a row's fields, its `match` kinds, and the spellings a harness needs.
-- [references/workstation.md](references/workstation.md): what this skill reads from the setup sources, the dotfiles repo and the workstation repo: the pointer, how the two merge, the `setup/` files, the files `setup/harnesses.json` points at, and their format, generating the shared file's personal parts and the personal permissions from them, the installs list, and the run without one.
+- [references/global-instructions.md](references/global-instructions.md): the shared file's shape, its generation by `render.py`, the roles in `global-instructions.toml`, the working agreement and glossaries, what counts as personal workflow, moving a harness's own file, and why memory stays off.
+- [references/rule-table.md](references/rule-table.md): a row's fields, its `match` kinds, the spellings a harness needs, and how personal permissions become harness entries.
+- [references/setup-source.md](references/setup-source.md): the setup source contract: the source list, source reading and machine records, the default pattern and how sources combine, source purpose, examples, and the error codes the scripts report.
 - [references/live-check.md](references/live-check.md): starting a real session of each harness, the probe, and reading what it did.
 - [references/remote-machine.md](references/remote-machine.md): running agents on any remote or headless machine: signing in without a browser, per-machine settings, keeping sessions alive, and containing a misled agent.
   - [references/new-remote-machine.md](references/new-remote-machine.md): for a brand-new machine, first: the base it needs, done with the user as root, from key access, the dedicated user, keys-only SSH, the firewall, updates, swap and the docker group to the session host's integration, git credentials, `PATH` over SSH and a headless browser.
@@ -180,16 +183,16 @@ A harness with environments has `references/<harness>/<env>.md` and `scripts/set
 ## Scripts
 
 - [scripts/pre_tool_hook.py](scripts/pre_tool_hook.py): the pre-tool hook every harness calls before each tool call.
-- [scripts/cloud_bootstrap.py](scripts/cloud_bootstrap.py): run from a Claude Code cloud environment's setup script; it leaves the agent the steps to set the session up from the setup sources, as `references/claude-code/cloud.md` > 'Bootstrap' describes.
-- [scripts/render.py](scripts/render.py): prints what the setup sources generate, and writes nothing.
-  - `instructions [--home <folder>] [--source dotfiles=<clone>] [--source workstation=<clone>]`: the complete shared file.
-  - `installs` with the same options: both `setup/installs.json` files merged, as JSON.
-  - On an error, one line per problem on stderr, naming the file, and exit 1. Python 3.11+.
+- [scripts/cloud_bootstrap.py](scripts/cloud_bootstrap.py): run from a Claude Code cloud environment's setup script; it leaves the agent the steps to set the session up from its sources, as `references/claude-code/cloud.md` > 'Bootstrap' describes.
+- [scripts/render.py](scripts/render.py): prints what the sources generate, and writes nothing.
+  - `instructions [--home <folder>] [--source <name>=<clone> ...] [--json]`: the complete shared file.
+  - `installs` with the same options: every `setup/installs.json` combined, as JSON.
+  - Notes on stderr. On a problem, each one on stderr with its code, source, file, place, problem, expected value, fix and contract section, and exit 1; `--json` gives the same fields. Python 3.11+.
 - [scripts/verify.py](scripts/verify.py): the check above. It writes nothing.
   - `--home <folder>`: checks a copy of a home folder, where a harness is detected by its folder only, not by a CLI on `PATH`.
   - `--grok-bot-rules`: prints the rule table and personal permissions as Grok Bot's Auto-review rules, as `references/grok-bot/desktop.md` > 'Guardrails' describes.
   - `--harness <harness> [--env <env>]`: keeps one harness's rows, or one environment's, such as `--harness cursor --env cloud`.
   - `--codex-trust-hash '<command>'`: prints the `trusted_hash` Codex needs for a hook command, as `references/codex/index.md` > 'Hook wiring' describes.
-- `scripts/setupmachine/`: the modules the scripts use. `instructions.py` loads and renders `setup/instructions.toml`. `harnesses/__init__.py` lists every environment in `ALL`. A harness is a package, `harnesses/<harness>/`, with one module per environment and the shared code in its `__init__.py`.
+- `scripts/setupmachine/`: the modules the scripts use. `sources.py` reads the source list and every source's and record's default-pattern files, and combines them. `instructions.py` loads and renders `setup/instructions.toml`. `problems.py` holds the problem every script reports. `harnesses/__init__.py` lists every environment in `ALL`. A harness is a package, `harnesses/<harness>/`, with one module per environment and the shared code in its `__init__.py`.
 - [references/opencode/opencode-plugin.js](references/opencode/opencode-plugin.js): the opencode plugin that calls the hook.
 - [references/pi/pi-extension.ts](references/pi/pi-extension.ts): the Pi extension that calls the hook and asks the user for ask rows.
