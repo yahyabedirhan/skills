@@ -60,7 +60,7 @@ Set up every selected harness and environment from its sources, as [Harnesses](#
      - when a source's `instructions` change what the scripts would read from the default pattern, record that in the machine record too;
      - follow the owner's rules on each source's purpose; a line that doesn't fit is a note in the report.
    - **The rendered shared file:** run `python3 <skill-folder>/scripts/render.py instructions`. Its output is what the shared file must hold; don't build the file by hand. `render.py installs` prints the combined install list the same way.
-   - **When a script reports a problem:** fix the file in the source with the problem's fix and contract section, and run the script again. Ask the user only for a judgement: which source owns a role or a topic, or what to take from a source not in the default pattern. For a source the user doesn't own, put the fix in its machine record. Leave the shared file out of the diff until it renders.
+   - **When a script reports an error:** fix the file in the source with the error's fix and contract section, and run the script again. Ask the user only for a judgement: which source owns a role or a topic, or what to take from a source not in the default pattern. For a source the user doesn't own, put the fix in its machine record. Leave the shared file out of the diff until it renders.
    - **Codex and Pi:** use one resolved Codex config home, and one resolved Pi agent folder, throughout setup and verification.
    - **When `setup/installs.json` has an optional group this machine hasn't answered:** ask the user once per group, with its summary and entries, and record the answer in `~/.config/agents/machine.json` through the diff.
    - **When the source list is missing and `~/.config/agents/source.md` exists:** the scripts report `old-source-md`, with the source list to write as the fix. Propose that file as one `added` line, and remove the old pointer in the same diff.
@@ -108,7 +108,7 @@ Cursor       FAIL          ok            ok            ok            ok         
 FAIL  Cursor instructions: ~/.cursor/rules/global-instructions.mdc is stale; generate it again
 ```
 
-- **`setup`:** the source list and every default-pattern file of each source and record are readable and combine with no problem, and the shared file equals the output of `render.py instructions`, checked through the same function. It names every source it read, and each note. `n/a` when the source list names none. `gap` when an optional install group has no answer on this machine yet. It checks structured data and drift only, never what a source holds or its purpose.
+- **`setup`:** the source list and every default-pattern file of each source and record are readable and combine with no error, and the shared file equals the output of `render.py instructions`, checked through the same function. It names every source it read, and each note. `n/a` when the source list names none. `gap` when an optional install group has no answer on this machine yet. It checks structured data and drift only, never what a source holds or its purpose.
 - **`rules`:** every sample of every rule-table row and personal permission gets its row's answer from the hook.
 - **A row per harness present.** Each cell is `ok`, `FAIL`, `gap` when the harness can't do it or the check can't see it, or `n/a` when the area doesn't apply. The columns:
   - `instructions`: the harness reads the shared file, its own instructions from `setup/harnesses.json` when named, and memory is off;
@@ -187,12 +187,12 @@ A harness with environments has `references/<harness>/<env>.md` and `scripts/set
 - [scripts/render.py](scripts/render.py): prints what the sources generate, and writes nothing.
   - `instructions [--home <folder>] [--source <name>=<clone> ...] [--json]`: the complete shared file.
   - `installs` with the same options: every `setup/installs.json` combined, as JSON.
-  - Notes on stderr. On a problem, each one on stderr with its code, source, file, place, problem, expected value, fix and contract section, and exit 1; `--json` gives the same fields. Python 3.11+.
+  - Notes on stderr. On an error, each one on stderr with its code, source, file, place, detail, expected value, fix and contract section, and exit 1; `--json` gives the same fields. Python 3.11+.
 - [scripts/verify.py](scripts/verify.py): the check above. It writes nothing.
   - `--home <folder>`: checks a copy of a home folder, where a harness is detected by its folder only, not by a CLI on `PATH`.
   - `--grok-bot-rules`: prints the rule table and personal permissions as Grok Bot's Auto-review rules, as `references/grok-bot/desktop.md` > 'Guardrails' describes.
   - `--harness <harness> [--env <env>]`: keeps one harness's rows, or one environment's, such as `--harness cursor --env cloud`.
   - `--codex-trust-hash '<command>'`: prints the `trusted_hash` Codex needs for a hook command, as `references/codex/index.md` > 'Hook wiring' describes.
-- `scripts/setupmachine/`: the modules the scripts use. `sources.py` reads the source list and every source's and record's default-pattern files, and combines them. `instructions.py` loads and renders `setup/instructions.toml`. `problems.py` holds the problem every script reports. `harnesses/__init__.py` lists every environment in `ALL`. A harness is a package, `harnesses/<harness>/`, with one module per environment and the shared code in its `__init__.py`.
+- `scripts/setupmachine/`: the modules the scripts use. `sources.py` reads the source list and every source's and record's default-pattern files, and combines them. `instructions.py` loads and renders `setup/instructions.toml`. `errors.py` holds the error and the note every script reports. `harnesses/__init__.py` lists every environment in `ALL`. A harness is a package, `harnesses/<harness>/`, with one module per environment and the shared code in its `__init__.py`.
 - [references/opencode/opencode-plugin.js](references/opencode/opencode-plugin.js): the opencode plugin that calls the hook.
 - [references/pi/pi-extension.ts](references/pi/pi-extension.ts): the Pi extension that calls the hook and asks the user for ask rows.

@@ -20,9 +20,9 @@ and the agent records their effect in the machine record. The default-pattern fi
 It also reads this machine's answers about optional install groups, `~/.config/agents/machine.json`.
 
 The steps: read the source list, find each clone and record, read each default-pattern file that exists,
-combine them by the rules in `references/setup-source.md` > 'Default pattern', and record one `Problem`
+combine them by the rules in `references/setup-source.md` > 'Default pattern', and record one `SourceError`
 for each file that is malformed or breaks a combine rule, and one `Note` for each source with no
-`setup/` folder and no record, which the agent reads by judgement. Problems are recorded, never raised.
+`setup/` folder and no record, which the agent reads by judgement. Errors are recorded, never raised.
 The verifier prints them as FAIL lines, and `render.py` prints them and exits 1. The hook uses only
 `personal_rows`.
 
@@ -38,7 +38,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 
 from . import rules as rule_table
-from .problems import Note, Problem
+from .errors import Note, SourceError
 
 try:
     import tomllib
@@ -78,7 +78,7 @@ class Source:
 
     @property
     def label(self) -> str:
-        """How a problem names it: the source name, or `<name> (machine record)`."""
+        """How an error names it: the source name, or `<name> (machine record)`."""
         return f"{self.name} (machine record)" if self.record else self.name
 
     def cloned(self) -> bool:
@@ -91,7 +91,7 @@ class Setup:
     home: Path = field(default_factory=Path.home)
     list_path: Path = field(default_factory=lambda: Path.home() / SOURCE_LIST)
     sources: list = field(default_factory=list)  # Sources in list order; `--source` adds unlisted ones at the end
-    problems: list = field(default_factory=list)  # Problems: a file that is malformed or breaks a combine rule
+    errors: list = field(default_factory=list)  # Errors: a file that is malformed or breaks a combine rule
     notes: list = field(default_factory=list)  # Notes: what the agent reads by judgement
     rows: list = field(default_factory=list)  # personal permissions from every layer, as rule-table Rules
     installs: dict = field(default_factory=dict)  # every `installs.json` combined, or {} without one
@@ -178,28 +178,28 @@ class Setup:
 
 
 def load(home: Path, table: list, harness_ids) -> Setup:
-    """The source list and every default-pattern file it leads to, combined. Problems are recorded, never raised.
+    """The source list and every default-pattern file it leads to, combined. Errors are recorded, never raised.
     `harness_ids` maps each harness id to the environments it has."""
     setup = read_sources(home)
     layers = setup.layers()
     if not layers:
         return setup
-    setup.rows = _personal_rows(setup.paths("permissions.json"), table, setup.problems)
-    setup.installs = combined_installs(setup, harness_ids, setup.problems)
+    setup.rows = _personal_rows(setup.paths("permissions.json"), table, setup.errors)
+    setup.installs = combined_installs(setup, harness_ids, setup.errors)
     setup.groups = {g["name"]: g for g in setup.installs.get("groups", [])}
-    setup.answers = _answers(home / MACHINE, setup.problems)
+    setup.answers = _answers(home / MACHINE, setup.errors)
     for layer, path in setup.paths("harnesses.json"):  # in list order, so a later source's file wins
-        _merge_files(setup.harness_files, _harness_files(layer, path, dict(harness_ids), setup.problems))
+        _merge_files(setup.harness_files, _harness_files(layer, path, dict(harness_ids), setup.errors))
     return setup
 
 
 def read_sources(home: Path, overrides: dict | None = None) -> Setup:
     """The sources from the source list, each clone checked, and a note for each source with no `setup/`
-    folder and no machine record. Problems are recorded, never raised.
+    folder and no machine record. Errors are recorded, never raised.
 
     `overrides` maps a source name to a clone to read instead of the one the list names, as
     `render.py --source` gives it; a name the list doesn't have is added at the end. With an
-    override, a missing source list is no problem. The source rows still come from the list,
+    override, a missing source list is no error. The source rows still come from the list,
     so a render from another checkout describes this machine."""
     setup, overrides = Setup(home=home, list_path=home / SOURCE_LIST), overrides or {}
     listed = _read_list(setup, bool(overrides))
@@ -214,11 +214,11 @@ def read_sources(home: Path, overrides: dict | None = None) -> Setup:
         if source.cloned():
             continue
         if source.name in overrides:
-            setup.problems.append(Problem(
+            setup.errors.append(SourceError(
                 "missing-clone", source.name, str(source.clone), "--source", "the folder doesn't exist",
                 "a clone of the source", LIST, "give --source a folder that holds the source's clone"))
         elif listed:
-            setup.problems.append(Problem(
+            setup.errors.append(SourceError(
                 "missing-clone", source.name, str(setup.list_path), f"[[source]] `{source.name}`",
                 f"its clone, {source.clone_text}, doesn't exist", f"a clone of {source.repository} there", LIST,
                 f"clone it: `gh repo clone {source.repository} {source.clone_text}`, or fix `clone`"))
@@ -234,77 +234,77 @@ def read_sources(home: Path, overrides: dict | None = None) -> Setup:
 
 
 def _read_list(setup: Setup, overridden: bool) -> bool:
-    """Fill `setup.sources` from the source list; whether it was read. A missing list is a problem, unless
-    `--source` gives the sources; an old pointer is a problem whose fix is the list to write."""
+    """Fill `setup.sources` from the source list; whether it was read. A missing list is an error, unless
+    `--source` gives the sources; an old pointer is an error whose fix is the list to write."""
     path = setup.list_path
 
-    def problem(code, where, what, expected, fix):
-        setup.problems.append(Problem(code, "source list", str(path), where, what, expected, LIST, fix))
+    def error(code, where, what, expected, fix):
+        setup.errors.append(SourceError(code, "source list", str(path), where, what, expected, LIST, fix))
 
     if not path.is_file():
         old = setup.home / OLD_POINTER
         if old.is_file():
-            setup.problems.append(Problem(
+            setup.errors.append(SourceError(
                 "old-source-md", "source list", str(old), "", "this is the old pointer, which is no longer read",
                 "~/.config/agents/sources.toml", LIST,
                 f"write {path} with the same values, then delete {old}:\n{migration(old)}"))
         elif not overridden:
-            problem("missing-source-list", "", "there is no source list",
+            error("missing-source-list", "", "there is no source list",
                     "~/.config/agents/sources.toml, with `version = 1` and one [[source]] per source, or none",
                     "ask the user which sources this machine reads, in order, or none, and write the list")
         return False
     if tomllib is None:
-        problem("old-python", "", "reading TOML needs Python 3.11 or later, for tomllib", "Python 3.11 or later",
+        error("old-python", "", "reading TOML needs Python 3.11 or later, for tomllib", "Python 3.11 or later",
                 "run the script with a newer python3")
         return False
     try:
         data = tomllib.loads(path.read_text())
     except (OSError, tomllib.TOMLDecodeError) as exc:
-        problem("bad-toml", "", f"isn't valid TOML: {exc}", "valid TOML", "correct the syntax at the line named")
+        error("bad-toml", "", f"isn't valid TOML: {exc}", "valid TOML", "correct the syntax at the line named")
         return False
     for key in sorted(set(data) - {"version", "source"}):
-        problem("unknown-key", f"`{key}`", f"unknown key `{key}`", "only `version` and [[source]]", f"remove `{key}`")
+        error("unknown-key", f"`{key}`", f"unknown key `{key}`", "only `version` and [[source]]", f"remove `{key}`")
     if data.get("version") != 1:
-        problem("bad-version", "`version`", f"`version` is {data.get('version')!r}", "`version = 1`",
+        error("bad-version", "`version`", f"`version` is {data.get('version')!r}", "`version = 1`",
                 "set `version = 1` at the top of the list")
     entries = data.get("source", [])
     if not isinstance(entries, list):
-        problem("bad-field", "`source`", "`source` isn't an array of tables", "[[source]] entries",
+        error("bad-field", "`source`", "`source` isn't an array of tables", "[[source]] entries",
                 "write each source as [[source]]")
         return False
     names, repositories = {}, {}
     for i, entry in enumerate(entries):
         where = f"[[source]] {i + 1}"
         if not isinstance(entry, dict):
-            problem("bad-field", where, "the source isn't a table", "a [[source]] table", "write it as [[source]]")
+            error("bad-field", where, "the source isn't a table", "a [[source]] table", "write it as [[source]]")
             continue
         name, repository, clone, text = (entry.get(k) for k in ("name", "repository", "clone", "instructions"))
         if isinstance(name, str) and name:
             where = f"[[source]] `{name}`"
-        before = len(setup.problems)
+        before = len(setup.errors)
         for key in sorted(set(entry) - {"name", "repository", "clone", "instructions"}):
-            problem("unknown-key", where, f"unknown key `{key}`", "only name, repository, clone and instructions",
+            error("unknown-key", where, f"unknown key `{key}`", "only name, repository, clone and instructions",
                     f"remove `{key}`, or move what it says into `instructions`")
         if not isinstance(name, str) or not NAME.fullmatch(name):
-            problem("bad-field", where, f"`name` is {name!r}", "a lowercase label of letters, digits and `-`",
+            error("bad-field", where, f"`name` is {name!r}", "a lowercase label of letters, digits and `-`",
                     "set `name` to a short label, such as `shared`")
         elif name in names:
-            problem("duplicate-source", where, f"the name is also source {names[name]}", "each name once",
+            error("duplicate-source", where, f"the name is also source {names[name]}", "each name once",
                     "rename one of the two sources, or remove one")
         if not isinstance(repository, str) or not REPOSITORY.fullmatch(repository):
-            problem("bad-field", where, f"`repository` is {repository!r}", "`<owner>/<repo>`",
+            error("bad-field", where, f"`repository` is {repository!r}", "`<owner>/<repo>`",
                     "set `repository` to the GitHub `<owner>/<repo>`")
         elif repository in repositories:
-            problem("duplicate-source", where, f"the repository is also source {repositories[repository]}",
+            error("duplicate-source", where, f"the repository is also source {repositories[repository]}",
                     "each repository once", "remove one of the two entries")
         if not isinstance(clone, str) or not clone.startswith(("~/", "/")):
-            problem("bad-field", where, f"`clone` is {clone!r}", "a path starting with `~/` or `/`",
+            error("bad-field", where, f"`clone` is {clone!r}", "a path starting with `~/` or `/`",
                     "set `clone` to where the repository is cloned on this machine")
         # `instructions` is the person's free text for the agent: only its type is checked, never its content.
         if text is not None and not isinstance(text, str):
-            problem("bad-field", where, "`instructions` isn't a string", "free text, as a TOML string",
+            error("bad-field", where, "`instructions` isn't a string", "free text, as a TOML string",
                     "write `instructions` as one string")
-        if len(setup.problems) > before:
+        if len(setup.errors) > before:
             continue
         names[name], repositories[repository] = i + 1, i + 1
         folder = Path(str(setup.home) + clone[1:]) if clone.startswith("~/") else Path(clone)
@@ -332,40 +332,40 @@ def migration(old: Path) -> str:
 
 def personal_rows(home: Path, table: list) -> list:
     """The personal permissions of every layer, in list order; [] without a source list or a permissions file.
-    A problem raises RuleTableError, so the hook skips the personal rows and keeps the table's."""
+    An error raises RuleTableError, so the hook skips the personal rows and keeps the table's."""
     if tomllib is None:  # the hook on an older Python: no list to read means no personal rows to miss
         if not (home / SOURCE_LIST).is_file():
             return []
         raise rule_table.RuleTableError("personal permissions need Python 3.11 or later to read the source list")
-    problems = []
-    rows = _personal_rows(read_sources(home).paths("permissions.json"), table, problems)
-    if problems:
-        raise rule_table.RuleTableError("; ".join(p.short() for p in problems))
+    errors = []
+    rows = _personal_rows(read_sources(home).paths("permissions.json"), table, errors)
+    if errors:
+        raise rule_table.RuleTableError("; ".join(p.short() for p in errors))
     return rows
 
 
-def _personal_rows(paths: list, table: list, problems: list) -> list:
+def _personal_rows(paths: list, table: list, errors: list) -> list:
     """The rows of each (layer, `setup/permissions.json`), in order. A malformed file, an id the rule table already
-    uses, or an id two layers use is a problem: a row is never overridden, so a deny can't be loosened."""
+    uses, or an id two layers use is an error: a row is never overridden, so a deny can't be loosened."""
     rows, taken = [], {r.id: ("the rule table", "rules.json") for r in table}
     for layer, path in paths:
-        if _json(path, layer, problems, PERMISSIONS) is None:
+        if _json(path, layer, errors, PERMISSIONS) is None:
             continue
         try:
             loaded = rule_table.load(path, personal=True)
         except rule_table.DuplicateRuleError as exc:
-            problems.append(Problem("duplicate-permission", layer.label, str(path), "", str(exc), "each row id once",
+            errors.append(SourceError("duplicate-permission", layer.label, str(path), "", str(exc), "each row id once",
                                     PERMISSIONS, "merge the two rows, or rename one"))
             continue
         except rule_table.RuleTableError as exc:
-            problems.append(Problem("bad-permission", layer.label, str(path), "", str(exc),
+            errors.append(SourceError("bad-permission", layer.label, str(path), "", str(exc),
                                     "rows in the rule table's format, as SKILL.md > 'Rule table' gives",
-                                    PERMISSIONS, "correct the row the problem names"))
+                                    PERMISSIONS, "correct the row the error names"))
             continue
         for row in loaded:
             if row.id in taken:
                 who, where = taken[row.id]
-                problems.append(Problem(
+                errors.append(SourceError(
                     "duplicate-permission", layer.label, str(path), f"row `{row.id}`",
                     f"the id is also a row of {who} ({where})",
                     "each permission id once across the rule table and every source",
@@ -379,57 +379,57 @@ def _personal_rows(paths: list, table: list, problems: list) -> list:
 # --- `installs.json`, `harnesses.json` and `machine.json` -------------------------------------
 
 
-def _json(path: Path, layer, problems: list, section: str):
-    """The JSON object in a file, {} when the file is absent, None (and a problem) when it's malformed."""
+def _json(path: Path, layer, errors: list, section: str):
+    """The JSON object in a file, {} when the file is absent, None (and an error) when it's malformed."""
     if not path.exists():
         return {}
     label = layer.label if layer else "machine"
     try:
         data = json.loads(path.read_text())
     except (OSError, ValueError) as exc:
-        problems.append(Problem("bad-json", label, str(path), "", f"isn't valid JSON: {exc}", "valid JSON", section,
+        errors.append(SourceError("bad-json", label, str(path), "", f"isn't valid JSON: {exc}", "valid JSON", section,
                                 "correct the syntax at the line and column named"))
         return None
     if not isinstance(data, dict):
-        problems.append(Problem("bad-json", label, str(path), "", "the file isn't a JSON object", "a JSON object",
+        errors.append(SourceError("bad-json", label, str(path), "", "the file isn't a JSON object", "a JSON object",
                                 section, "wrap the content in one object"))
         return None
     return data
 
 
-def combined_installs(setup: Setup, harness_ids, problems: list) -> dict:
+def combined_installs(setup: Setup, harness_ids, errors: list) -> dict:
     """Every layer's `installs.json`, concatenated in list order and checked as one list."""
-    return _installs(setup.paths("installs.json"), set(harness_ids), problems)
+    return _installs(setup.paths("installs.json"), set(harness_ids), errors)
 
 
-def _installs(paths: list, harness_ids: set, problems: list) -> dict:
+def _installs(paths: list, harness_ids: set, errors: list) -> dict:
     """The `installs.json` files, concatenated in list order, with the combined list checked as one file:
     each plugin entry for the fields the verifier reads, a group defined once, a plugin name given to a
-    harness once, a command name used once, and no `ignore` name a skills entry installs. Each problem
+    harness once, a command name used once, and no `ignore` name a skills entry installs. Each error
     names the source and file its entry came from. A malformed entry refuses the whole list; a plugin name
     given to one harness twice is reported and the list is kept."""
     merged = {kind: [] for kind in INSTALL_KINDS}
     where = {kind: [] for kind in INSTALL_KINDS}  # per entry, (layer, path, `<kind>[<index in that file>]`)
 
-    def problem(code, at, what, expected, fix):
+    def error(code, at, what, expected, fix):
         layer, path, place = at
-        problems.append(Problem(code, layer.label, str(path), place, what, expected, INSTALLS, fix))
+        errors.append(SourceError(code, layer.label, str(path), place, what, expected, INSTALLS, fix))
 
     def first(at) -> str:
         return f"{at[0].label} {at[2]}"
 
     for layer, path in paths:
-        data = _json(path, layer, problems, INSTALLS)
+        data = _json(path, layer, errors, INSTALLS)
         if data is None:
             return {}
         for key in sorted(set(data) - set(INSTALL_KINDS)):
-            problem("unknown-key", (layer, path, f"`{key}`"), f"unknown key `{key}`",
+            error("unknown-key", (layer, path, f"`{key}`"), f"unknown key `{key}`",
                     f"only {', '.join(INSTALL_KINDS)}", f"remove `{key}`")
             return {}
         for kind in INSTALL_KINDS:
             items = data.get(kind, [])
             if not isinstance(items, list):
-                problem("bad-field", (layer, path, f"`{kind}`"), f"`{kind}` isn't a list", "a list",
+                error("bad-field", (layer, path, f"`{kind}`"), f"`{kind}` isn't a list", "a list",
                         f"write `{kind}` as a JSON array")
                 return {}
             merged[kind] += items
@@ -440,24 +440,24 @@ def _installs(paths: list, harness_ids: set, problems: list) -> dict:
     for entry, at in zip(merged["plugins"], where["plugins"]):
         harnesses = entry.get("harnesses") if isinstance(entry, dict) else None
         if not isinstance(harnesses, list) or not harnesses or not set(harnesses) <= harness_ids:
-            problem("unknown-harness", at, f"`harnesses` is {harnesses!r}",
+            error("unknown-harness", at, f"`harnesses` is {harnesses!r}",
                     f"a list from {', '.join(sorted(harness_ids))}", "name each harness by its id")
             return {}
         kind_ok = (entry.get("kind") == "bundle" and isinstance(entry.get("source"), str)
                    or entry.get("kind") == "mcp" and isinstance(entry.get("server"), dict))
         if not isinstance(entry.get("name"), str) or not kind_ok:
-            problem("bad-field", at, "the plugin lacks a field", "a `name`, and a `source` (bundle) or a `server` (mcp)",
+            error("bad-field", at, "the plugin lacks a field", "a `name`, and a `source` (bundle) or a `server` (mcp)",
                     "add the missing field")
             return {}
         for harness in harnesses:  # the same name may serve different harnesses, each once
             if (entry["name"], harness) in seen:
-                problem("duplicate-install", at, f"{harness} gets the plugin name {entry['name']!r} twice, first in "
+                error("duplicate-install", at, f"{harness} gets the plugin name {entry['name']!r} twice, first in "
                         f"{first(seen[(entry['name'], harness)])}", "each plugin name once per harness",
                         "remove one entry, or keep it in the source whose purpose fits it")
             seen[(entry["name"], harness)] = at
     for entry, at in zip(merged["skills"], where["skills"]):
         if not isinstance(entry, dict) or not isinstance(entry.get("source"), str):
-            problem("bad-field", at, "the skills entry has no `source`", "a `source`, `<owner>/<repo>`", "add `source`")
+            error("bad-field", at, "the skills entry has no `source`", "a `source`, `<owner>/<repo>`", "add `source`")
             return {}
     # A group is defined once, in `groups`, and an entry names it in `group`, so which groups exist,
     # and which are optional, is read in one place.
@@ -466,28 +466,28 @@ def _installs(paths: list, harness_ids: set, problems: list) -> dict:
         ok = (isinstance(group, dict) and isinstance(group.get("name"), str) and isinstance(group.get("optional"), bool)
               and isinstance(group.get("summary"), str) and set(group) <= {"name", "optional", "summary"})
         if not ok:
-            problem("bad-field", at, "the group is malformed", "a `name`, an `optional` true or false, and a `summary`",
+            error("bad-field", at, "the group is malformed", "a `name`, an `optional` true or false, and a `summary`",
                     "write the group with those three keys only")
             return {}
         if group["name"] in names:
-            problem("duplicate-install", at, f"the group {group['name']!r} is also defined in "
+            error("duplicate-install", at, f"the group {group['name']!r} is also defined in "
                     f"{first(names[group['name']])}", "each group defined once", "remove one definition")
             return {}
         names[group["name"]] = at
     for kind in ("skills", "plugins", "commands"):
         for entry, at in zip(merged[kind], where[kind]):
             if isinstance(entry, dict) and "group" in entry and entry["group"] not in names:
-                problem("unknown-group", at, f"the entry names the group {entry['group']!r}",
+                error("unknown-group", at, f"the entry names the group {entry['group']!r}",
                         "a group some `groups` list defines", "define the group, or fix the name")
                 return {}
     commands = {}
     for entry, at in zip(merged["commands"], where["commands"]):
         name = entry.get("name") if isinstance(entry, dict) else None
         if not isinstance(name, str):
-            problem("bad-field", at, "the command has no `name`", "a `name`", "add `name`")
+            error("bad-field", at, "the command has no `name`", "a `name`", "add `name`")
             return {}
         if name in commands:
-            problem("duplicate-install", at, f"the command name {name!r} is also used in {first(commands[name])}",
+            error("duplicate-install", at, f"the command name {name!r} is also used in {first(commands[name])}",
                     "each command name once", "remove one entry, or rename it")
             return {}
         commands[name] = at
@@ -497,46 +497,46 @@ def _installs(paths: list, harness_ids: set, problems: list) -> dict:
                  for n in (entry.get("skills") if isinstance(entry.get("skills"), list) else []) if isinstance(n, str)}
     for name, at in zip(merged["ignore"], where["ignore"]):
         if isinstance(name, str) and name in installed:
-            problem("ignored-install", at, f"it ignores {name!r}, which {first(installed[name])} installs",
+            error("ignored-install", at, f"it ignores {name!r}, which {first(installed[name])} installs",
                     "an ignored skill no entry installs", "remove the name from `ignore`, or from the skills entry")
             return {}
     return {kind: items for kind, items in merged.items() if items}
 
 
-def _answers(path: Path, problems: list) -> dict:
+def _answers(path: Path, errors: list) -> dict:
     """This machine's answers about optional groups, from `machine.json`; {} when the file is missing.
     An answer for a group no `installs.json` defines any more is kept, so a group that comes back isn't asked again."""
     if not path.is_file():
         return {}
-    data = _json(path, None, problems, INSTALLS)
+    data = _json(path, None, errors, INSTALLS)
     answers = data.get("groups", {}) if data else {}
     if not isinstance(answers, dict) or not all(isinstance(v, bool) for v in answers.values()):
-        problems.append(Problem("bad-field", "machine", str(path), "`groups`", "an answer isn't true or false",
+        errors.append(SourceError("bad-field", "machine", str(path), "`groups`", "an answer isn't true or false",
                                 "`groups` mapping each group name to true or false", INSTALLS,
                                 "set each answer to true or false"))
         return {}
     return answers
 
 
-def _harness_files(layer: Source, path: Path, harness_ids: dict, problems: list) -> dict:
+def _harness_files(layer: Source, path: Path, harness_ids: dict, errors: list) -> dict:
     """{harness: {kind: path, "environments": {env: {kind: path}}}} from one layer's `harnesses.json`. A
     harness's `environments` key holds what only one of its environments has; each path must be a file
     inside that layer's folder."""
-    data = _json(path, layer, problems, HARNESSES)
+    data = _json(path, layer, errors, HARNESSES)
     if not data:
         return {}
 
-    def problem(code, where, what, expected, fix):
-        problems.append(Problem(code, layer.label, str(path), where, what, expected, HARNESSES, fix))
+    def error(code, where, what, expected, fix):
+        errors.append(SourceError(code, layer.label, str(path), where, what, expected, HARNESSES, fix))
 
     for key in sorted(set(data) - {"version", "harnesses"}):
-        problem("unknown-key", f"`{key}`", f"unknown key `{key}`", "only `version` and `harnesses`", f"remove `{key}`")
+        error("unknown-key", f"`{key}`", f"unknown key `{key}`", "only `version` and `harnesses`", f"remove `{key}`")
     if data.get("version") != 1:
-        problem("bad-version", "`version`", f"`version` is {data.get('version')!r}", "\"version\": 1",
+        error("bad-version", "`version`", f"`version` is {data.get('version')!r}", "\"version\": 1",
                 "set \"version\": 1")
         return {}
     if not isinstance(data.get("harnesses", {}), dict):
-        problem("bad-field", "`harnesses`", "`harnesses` isn't an object", "an object keyed by harness id",
+        error("bad-field", "`harnesses`", "`harnesses` isn't an object", "an object keyed by harness id",
                 "write `harnesses` as an object")
         return {}
     files = {}
@@ -544,33 +544,33 @@ def _harness_files(layer: Source, path: Path, harness_ids: dict, problems: list)
     for harness, entry in data.get("harnesses", {}).items():
         where = f"harnesses.{harness}"
         if harness not in harness_ids:
-            problem("unknown-harness", where, f"`{harness}` isn't a harness id",
+            error("unknown-harness", where, f"`{harness}` isn't a harness id",
                     f"one of {', '.join(sorted(harness_ids))}", "use the harness id from SKILL.md > 'Harnesses'")
             continue
         if not isinstance(entry, dict) or not set(entry) <= kinds | {"environments"}:
             extra = sorted(set(entry) - kinds - {"environments"}) if isinstance(entry, dict) else []
-            problem("unknown-key", where, f"unknown keys {', '.join(extra) or '(not an object)'}",
+            error("unknown-key", where, f"unknown keys {', '.join(extra) or '(not an object)'}",
                     "an object with instructions, config, environments or some of them", "remove the other keys")
             continue
         found = files.setdefault(harness, {})
-        found.update(_kind_files(layer, where, {k: v for k, v in entry.items() if k in kinds}, problem))
+        found.update(_kind_files(layer, where, {k: v for k, v in entry.items() if k in kinds}, error))
         envs = entry.get("environments", {})
         known = harness_ids[harness]
         if not isinstance(envs, dict):
-            problem("bad-field", f"{where}.environments", "`environments` isn't an object",
+            error("bad-field", f"{where}.environments", "`environments` isn't an object",
                     "an object keyed by environment", "write `environments` as an object")
             continue
         for env, own in envs.items():
             at = f"{where}.environments.{env}"
             if env not in known:
-                problem("unknown-harness", at, f"`{env}` isn't an environment of {harness}",
+                error("unknown-harness", at, f"`{env}` isn't an environment of {harness}",
                         f"one of {', '.join(sorted(known)) or 'none'}", "use an environment from SKILL.md > 'Harnesses'")
                 continue
             if not isinstance(own, dict) or not own or not set(own) <= kinds:
-                problem("unknown-key", at, "the environment entry is empty or has other keys",
+                error("unknown-key", at, "the environment entry is empty or has other keys",
                         "instructions, config or both", "keep only instructions and config")
                 continue
-            found.setdefault("environments", {})[env] = _kind_files(layer, at, own, problem)
+            found.setdefault("environments", {})[env] = _kind_files(layer, at, own, error)
     return files
 
 
@@ -586,17 +586,17 @@ def _merge_files(into: dict, files: dict):
             found.setdefault("environments", {}).setdefault(env, {}).update(own)
 
 
-def _kind_files(layer: Source, where: str, entry: dict, problem) -> dict:
+def _kind_files(layer: Source, where: str, entry: dict, error) -> dict:
     files = {}
     for kind, value in entry.items():
         target = layer.root / str(value)
         if not isinstance(value, str) or not target.resolve().is_relative_to(layer.root.resolve()):
-            problem("path-outside-repo", f"{where}.{kind}", f"`{value}` leads out of the source",
+            error("path-outside-repo", f"{where}.{kind}", f"`{value}` leads out of the source",
                     "a path relative to the source's root that stays inside it",
                     "move the file into the source and give its path from the source's root")
             continue
         if not target.is_file():
-            problem("missing-file", f"{where}.{kind}", f"`{value}` isn't a file", "a file inside the source",
+            error("missing-file", f"{where}.{kind}", f"`{value}` isn't a file", "a file inside the source",
                     "create the file, or fix the path")
             continue
         files[kind] = target

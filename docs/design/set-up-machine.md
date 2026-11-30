@@ -78,7 +78,7 @@ skills/set-up-machine/
         ├── commands.py         # read shell text the way the shell runs it
         ├── hook.py             # decide(call, rows) → deny, ask, report or nothing
         ├── sources.py          # the source list, every source's and record's setup/ files, and how they combine
-        ├── problems.py         # Problem and Note: the code, source, file, place, fix and contract section
+        ├── errors.py           # SourceError and Note: the code, source, file, place, fix and contract section
         ├── instructions.py     # load setup/instructions.toml, refuse duplicates across sources, render the shared file
         ├── checks.py           # Cell, Context and the helpers every harness check shares
         └── harnesses/

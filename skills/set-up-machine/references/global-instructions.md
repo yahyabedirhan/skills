@@ -71,14 +71,14 @@ No agent rebuilds the file by hand, and no check derives it again: code does the
 
 The agent handles what the code can't decide:
 
-- **When render reports a problem:** fix the source with the problem's fix and contract section, and run it again, as `references/setup-source.md` > 'Error codes' says. Ask the user only for a judgement, such as which source owns a topic. Write nothing to the shared file until it renders.
+- **When render reports an error:** fix the source with the error's fix and contract section, and run it again, as `references/setup-source.md` > 'Error codes' says. Ask the user only for a judgement, such as which source owns a topic. Write nothing to the shared file until it renders.
 - **When the shared file holds a line no source has,** such as a line the user edited by hand: propose it as a topic, or a line of one, in the `setup/instructions.toml` of the source the owner's rules choose, in the same diff, before the shared file is rewritten, so nothing is lost. In the report, name the file for the user to commit and push.
 - **When no source has `setup/instructions.toml` yet:** render reports `no-instructions`. The diff creates the file in a source the user owns, or in a machine record, from the shared file's current values in the shape `references/setup-source.md` gives, one topic per section or `###` heading.
 
-`verify.py` checks the result on its `setup` line through the same function as `render.py`: `ok` when the shared file equals the rendered text, naming the sources; `n/a` when the source list names none; and `FAIL` when the source list is missing, a clone is missing, render reports a problem, or the shared file differs, naming the first line that differs.
+`verify.py` checks the result on its `setup` line through the same function as `render.py`: `ok` when the shared file equals the rendered text, naming the sources; `n/a` when the source list names none; and `FAIL` when the source list is missing, a clone is missing, render reports an error, or the shared file differs, naming the first line that differs.
 
 `scripts/render.py installs` prints every source's `setup/installs.json` combined, as JSON.
-Both commands take `--home <folder>` for the source list under another home, `--source <name>=<clone>` to read one source from another clone, such as a branch's worktree, and `--json` for the output, the problems and the notes as one JSON object.
+Both commands take `--home <folder>` for the source list under another home, `--source <name>=<clone>` to read one source from another clone, such as a branch's worktree, and `--json` for the output, the errors and the notes as one JSON object.
 
 ## Related setup
 

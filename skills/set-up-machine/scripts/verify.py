@@ -105,8 +105,8 @@ def select(harness, env) -> tuple:
 def setup_line(ctx) -> tuple:
     """(status, text): the source list and default-pattern files, and the shared file against `render.py instructions`."""
     setup = ctx.setup
-    if setup.problems:
-        return "FAIL", "; ".join(p.short() for p in setup.problems)
+    if setup.errors:
+        return "FAIL", "; ".join(p.short() for p in setup.errors)
     gaps = []
     if setup.unanswered():
         gaps.append(f"this machine hasn't answered the optional groups {', '.join(setup.unanswered())} in "
@@ -115,12 +115,12 @@ def setup_line(ctx) -> tuple:
     if not setup.sources:
         text = "the source list names no source, so the shared file is its own source"
         return ("gap", f"{text}; " + "; ".join(gaps)) if gaps else ("n/a", text)
-    want, problems = instructions.shared_file(setup)
-    if problems:
-        return "FAIL", "; ".join(p.short() for p in problems)
-    problem = shared_file_drift(ctx.home / sources.SHARED, want)
-    if problem:
-        return "FAIL", problem
+    want, errors = instructions.shared_file(setup)
+    if errors:
+        return "FAIL", "; ".join(p.short() for p in errors)
+    error = shared_file_drift(ctx.home / sources.SHARED, want)
+    if error:
+        return "FAIL", error
     text = "; ".join([f"{setup.names()}: the shared file matches render.py instructions"] + notes)
     return ("gap", f"{text}; " + "; ".join(gaps)) if gaps else ("ok", text)
 

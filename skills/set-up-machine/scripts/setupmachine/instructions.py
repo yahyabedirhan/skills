@@ -8,14 +8,14 @@ What it is and When none columns, where the source rows go, and the generated ru
 
 The steps:
 
-1. `load` reads one file and records a `Problem` for each thing it refuses.
+1. `load` reads one file and records a `SourceError` for each thing it refuses.
 2. `merge_errors` refuses a topic id or a role that two files both have, naming both.
 3. `render` puts the parts in their fixed order and returns the complete file text.
 
 `shared_file` runs the three for a loaded `sources.Setup`; `render.py instructions` prints its
 text, and `verify.py` compares the machine's shared file with it. Nothing here writes a file.
 
-It needs Python 3.11+ for `tomllib`. On an older Python, `load` records that as a problem instead of
+It needs Python 3.11+ for `tomllib`. On an older Python, `load` records that as an error instead of
 failing the import, since the pre-tool hook imports the harness modules on Python 3.9 and never reads TOML.
 """
 from __future__ import annotations
@@ -24,7 +24,7 @@ import re
 from dataclasses import dataclass, field
 from pathlib import Path
 
-from .problems import Problem
+from .errors import SourceError
 
 try:
     import tomllib
@@ -92,7 +92,7 @@ class Loaded:
     source: str = ""
     roles: dict = field(default_factory=dict)
     topics: list = field(default_factory=list)
-    errors: list = field(default_factory=list)  # Problems
+    errors: list = field(default_factory=list)  # Errors
 
 
 def definitions(path: Path = DEFINITIONS) -> Shape:
@@ -125,86 +125,86 @@ def definitions(path: Path = DEFINITIONS) -> Shape:
 
 
 def load(path: Path, shape: Shape | None = None, source: str = "") -> Loaded:
-    """One source file, checked against the format; each problem names the source, the file and the place."""
+    """One source file, checked against the format; each error names the source, the file and the place."""
     loaded = Loaded(Path(path), source)
 
-    def problem(code, where, what, expected, fix):
-        loaded.errors.append(Problem(code, source, str(path), where, what, expected, SECTION, fix))
+    def error(code, where, what, expected, fix):
+        loaded.errors.append(SourceError(code, source, str(path), where, what, expected, SECTION, fix))
 
     if tomllib is None:
-        problem("old-python", "", "reading TOML needs Python 3.11 or later, for tomllib",
+        error("old-python", "", "reading TOML needs Python 3.11 or later, for tomllib",
                 "Python 3.11 or later", "run the script with a newer python3")
         return loaded
     try:
         data = tomllib.loads(Path(path).read_text())
     except OSError as exc:
-        problem("bad-toml", "", f"can't read it ({exc.strerror})", "a readable file", "check the file's permissions")
+        error("bad-toml", "", f"can't read it ({exc.strerror})", "a readable file", "check the file's permissions")
         return loaded
     except tomllib.TOMLDecodeError as exc:
-        problem("bad-toml", "", f"isn't valid TOML: {exc}", "valid TOML",
-                "correct the syntax at the line the problem names")
+        error("bad-toml", "", f"isn't valid TOML: {exc}", "valid TOML",
+                "correct the syntax at the line the error names")
         return loaded
     shape = shape or definitions()
     known = {r.name for r in shape.roles if not r.sources}
     for key in sorted(set(data) - TOP_KEYS):
-        problem("unknown-key", f"`{key}`", f"unknown key `{key}`", "only version, [roles] and [[topic]]",
+        error("unknown-key", f"`{key}`", f"unknown key `{key}`", "only version, [roles] and [[topic]]",
                 f"remove `{key}`, or move its content into a [[topic]]")
     if data.get("version") != 1:
-        problem("bad-version", "`version`", f"`version` is {data.get('version')!r}", "`version = 1`",
+        error("bad-version", "`version`", f"`version` is {data.get('version')!r}", "`version = 1`",
                 "set `version = 1` at the top of the file")
     roles = data.get("roles", {})
     if not isinstance(roles, dict):
-        problem("bad-field", "`roles`", "`roles` isn't a table", "a [roles] table", "write the roles under [roles]")
+        error("bad-field", "`roles`", "`roles` isn't a table", "a [roles] table", "write the roles under [roles]")
         roles = {}
     for name, value in roles.items():
         where = f"[roles] `{name}`"
         if name not in known and SOURCE_ROLE.fullmatch(name):
-            problem("source-role", where, f"`{name}` is a source row", "no source row in a source's [roles]",
+            error("source-role", where, f"`{name}` is a source row", "no source row in a source's [roles]",
                     f"remove `{name}`: the source list, ~/.config/agents/sources.toml, fills it")
         elif name not in known:
-            problem("unknown-role", where, f"unknown role `{name}`",
+            error("unknown-role", where, f"unknown role `{name}`",
                     "a role that set-up-machine's global-instructions.toml defines",
                     "rename it to a defined role, or remove it")
         elif not isinstance(value, str) or not value.strip():
-            problem("bad-field", where, f"the role `{name}` has no value", "a non-empty string",
+            error("bad-field", where, f"the role `{name}` has no value", "a non-empty string",
                     f"set `{name} = \"<tool>\"`, or remove it so the row reads none")
         else:
             loaded.roles[name] = value
     topics = data.get("topic", [])
     if not isinstance(topics, list):
-        problem("bad-field", "`topic`", "`topic` isn't an array of tables", "[[topic]] entries",
+        error("bad-field", "`topic`", "`topic` isn't an array of tables", "[[topic]] entries",
                 "write each topic as [[topic]]")
         topics = []
     seen = set()
     for i, entry in enumerate(topics):
         where = f"topic {i + 1}"
         if not isinstance(entry, dict):
-            problem("bad-field", where, "the topic isn't a table", "a [[topic]] table", "write it as [[topic]]")
+            error("bad-field", where, "the topic isn't a table", "a [[topic]] table", "write it as [[topic]]")
             continue
         if isinstance(entry.get("id"), str) and entry["id"]:
             where = f"topic `{entry['id']}`"
         before = len(loaded.errors)
         for key in sorted(set(entry) - TOPIC_KEYS):
-            problem("unknown-key", where, f"unknown key `{key}`", "only id, section, title and text",
+            error("unknown-key", where, f"unknown key `{key}`", "only id, section, title and text",
                     f"remove `{key}`")
         topic_id, section, title, text = (entry.get(k) for k in ("id", "section", "title", "text"))
         if not isinstance(topic_id, str) or not topic_id:
-            problem("bad-field", where, "the topic has no `id`", "an `id`, unique across every source",
+            error("bad-field", where, "the topic has no `id`", "an `id`, unique across every source",
                     "add `id = \"<topic-id>\"`")
         elif topic_id in seen:
-            problem("duplicate-topic", where, "this file uses the id twice", "each topic id once",
+            error("duplicate-topic", where, "this file uses the id twice", "each topic id once",
                     "merge the two topics, or rename one")
         if section not in HEADINGS:
-            problem("bad-field", where, f"`section` is {section!r}", f"one of {', '.join(HEADINGS)}",
+            error("bad-field", where, f"`section` is {section!r}", f"one of {', '.join(HEADINGS)}",
                     "set `section` to the shared file section the topic belongs in")
         elif section in TITLED and (not isinstance(title, str) or not title.strip()):
-            problem("bad-field", where, f"a {section} topic has no `title`", "a `title`, rendered as `### <title>`",
+            error("bad-field", where, f"a {section} topic has no `title`", "a `title`, rendered as `### <title>`",
                     "add `title = \"<topic>\"`")
         elif section not in TITLED and title is not None:
-            problem("bad-field", where, f"a {section} topic has a `title`", f"no `title` in the {section} section",
+            error("bad-field", where, f"a {section} topic has a `title`", f"no `title` in the {section} section",
                     "remove `title`")
         if not isinstance(text, str) or not text.strip():
-            problem("bad-field", where, "the topic has no `text`", "a non-empty `text`",
+            error("bad-field", where, "the topic has no `text`", "a non-empty `text`",
                     "add the topic's Markdown as `text`, or remove the topic")
         if len(loaded.errors) > before:
             continue
@@ -214,7 +214,7 @@ def load(path: Path, shape: Shape | None = None, source: str = "") -> Loaded:
 
 
 def merge_errors(sources: list) -> list:
-    """A topic id or a role that two files both have: neither wins, and the problem names both."""
+    """A topic id or a role that two files both have: neither wins, and the error names both."""
     errors, ids, roles = [], {}, {}
     fix = ("keep it in the source whose purpose fits it (setup-source.md > 'Source purpose'), "
            "and remove it from the other")
@@ -222,14 +222,14 @@ def merge_errors(sources: list) -> list:
         for topic in loaded.topics:
             if topic.id in ids:
                 first = ids[topic.id]
-                errors.append(Problem("duplicate-topic", loaded.source, str(loaded.path), f"topic `{topic.id}`",
+                errors.append(SourceError("duplicate-topic", loaded.source, str(loaded.path), f"topic `{topic.id}`",
                                       f"the topic id is also in {first.source} ({first.path})",
                                       "each topic id in one source or machine record", SECTION, fix))
             ids.setdefault(topic.id, loaded)
         for name in loaded.roles:
             if name in roles:
                 first = roles[name]
-                errors.append(Problem("duplicate-role", loaded.source, str(loaded.path), f"[roles] `{name}`",
+                errors.append(SourceError("duplicate-role", loaded.source, str(loaded.path), f"[roles] `{name}`",
                                       f"the role is also set in {first.source} ({first.path})",
                                       "each role set in one source or machine record", SECTION, fix))
             roles.setdefault(name, loaded)
@@ -273,12 +273,12 @@ def render(sources: list, source_rows: list, shape: Shape | None = None) -> str:
 
 
 def shared_file(setup) -> tuple:
-    """(text, problems) for a loaded `sources.Setup`: the text when every file loads and merges cleanly,
-    else None and one Problem per problem."""
+    """(text, errors) for a loaded `sources.Setup`: the text when every file loads and merges cleanly,
+    else None and one SourceError per error."""
     try:
         shape = definitions()
     except InstructionsError as exc:
-        return None, [Problem("bad-skill-file", "set-up-machine", str(DEFINITIONS), "", str(exc),
+        return None, [SourceError("bad-skill-file", "set-up-machine", str(DEFINITIONS), "", str(exc),
                               "a valid global-instructions.toml", "Default pattern",
                               "reinstall the set-up-machine skill; this is a bug in the skill, not in a source")]
     errors = []
@@ -286,12 +286,12 @@ def shared_file(setup) -> tuple:
     for source in setup.sources:
         clash = [row for row in (f"{source.name}-repo", f"path-to-{source.name}-repo") if row in known]
         if clash:
-            errors.append(Problem("name-clash", "source list", str(setup.list_path), f"[[source]] `{source.name}`",
+            errors.append(SourceError("name-clash", "source list", str(setup.list_path), f"[[source]] `{source.name}`",
                                   f"its rows would be named {', '.join(clash)}, which is a role",
                                   "a source name no role uses", "Source list",
                                   "rename the source in ~/.config/agents/sources.toml"))
     layers = setup.layers()
-    errors += [Problem("old-instructions-md", layer.label, str(layer.root / OLD_FILE), "",
+    errors += [SourceError("old-instructions-md", layer.label, str(layer.root / OLD_FILE), "",
                        "this is the old Markdown format and is no longer read",
                        "setup/instructions.toml", SECTION,
                        f"move its parts into {layer.root / SOURCE_FILE}, one [[topic]] per section or `###` heading, "
@@ -300,7 +300,7 @@ def shared_file(setup) -> tuple:
     sources = [load(path, shape, layer.label) for layer, path in setup.paths(SOURCE_FILE.name)]
     if not sources and not errors:
         names = ", ".join(layer.label for layer in layers) or "no source"
-        errors.append(Problem(
+        errors.append(SourceError(
             "no-instructions", names, str(SOURCE_FILE), "",
             "no source or machine record has setup/instructions.toml, so the shared file has no source",
             "setup/instructions.toml in at least one source or machine record", "Source reading",

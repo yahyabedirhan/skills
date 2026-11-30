@@ -6,7 +6,7 @@ This page is the contract every source follows, and the pattern an agent follows
 
 There is one kind of source, and one default pattern: the `setup/` files below.
 Every source is read the same way, as 'Source reading' says.
-Scripts check the structured data and report each problem with a code from 'Error codes'.
+Scripts check the structured data and report each error with a code from 'Error codes'.
 What a source holds, and whether it fits the source's purpose, is the agent's judgement, and no script checks it.
 
 `/maintain-environment` creates a source, as its 'Source creation' procedure says.
@@ -29,7 +29,7 @@ instructions = "<how to use this source on this machine>"
 
 - **`version`:** required, and `1`.
 - **`[[source]]`:** one entry per source, in the order set-up-machine reads them. The list may hold any number of sources, and none is valid.
-- **`name`:** a unique label of lowercase letters, digits and `-`, such as `shared`. Problems, notes and the machine record use it.
+- **`name`:** a unique label of lowercase letters, digits and `-`, such as `shared`. Errors, notes and the machine record use it.
 - **`repository`:** the GitHub `<owner>/<repo>`, unique in the list.
 - **`clone`:** where the repository is cloned on this machine, starting with `~/` or `/`.
 - **`instructions`:** optional free text, written by the person, saying how set-up-machine uses this source on this machine. The agent follows it in 'Source reading'. No script reads its content.
@@ -424,8 +424,8 @@ When the team adds a `setup/installs.json` later, the agent records an empty `in
 
 ## Error codes
 
-The scripts, `render.py` and `verify.py` through `scripts/setupmachine/sources.py` and `instructions.py`, report a problem for a default-pattern file that exists but breaks its format or a combine rule.
-Each problem has the code, the source, the file, the place in the file, the problem, the expected value, the fix and the contract section.
+The scripts, `render.py` and `verify.py` through `scripts/setupmachine/sources.py` and `instructions.py`, report an error for a default-pattern file that exists but breaks its format or a combine rule.
+Each error has the code, the source, the file, the place in the file, the detail, the expected value, the fix and the contract section.
 `render.py` prints them on stderr and exits 1; `render.py --json` prints the same fields as JSON; `verify.py` fails its `setup` line with each one.
 
 | Code | Meaning | Contract section | Fix |
@@ -447,7 +447,7 @@ Each problem has the code, the source, the file, the place in the file, the prob
 | `duplicate-topic` | Two topics, in one file or in two sources, have the same `id`. | 'Default pattern' > `setup/instructions.toml` | Keep it in one source, or rename one. |
 | `old-instructions-md` | A source still has `setup/instructions.md`. | 'Default pattern' > `setup/instructions.toml` | Move its parts into topics, and delete it. |
 | `no-instructions` | No source or record has `setup/instructions.toml`. | 'Source reading' | Read the sources and the shared file, and record `instructions.toml` in a machine record. |
-| `bad-permission` | A permission row breaks the rule table's format. | 'Default pattern' > `setup/permissions.json` | Correct the row the problem names. |
+| `bad-permission` | A permission row breaks the rule table's format. | 'Default pattern' > `setup/permissions.json` | Correct the row the error names. |
 | `duplicate-permission` | A permission id is used twice, or is a rule-table id. | 'Default pattern' > `setup/permissions.json` | Keep the row in one source, or rename it. |
 | `unknown-harness` | A harness id or environment set-up-machine doesn't know. | 'Default pattern' > `setup/installs.json` or `setup/harnesses.json` | Use an id from `SKILL.md` > 'Harnesses'. |
 | `duplicate-install` | A group, a command name, or a plugin name for one harness is defined twice. | 'Default pattern' > `setup/installs.json` | Remove one entry. |
@@ -456,8 +456,8 @@ Each problem has the code, the source, the file, the place in the file, the prob
 | `path-outside-repo` | A `setup/harnesses.json` path leads out of its source. | 'Default pattern' > `setup/harnesses.json` | Move the file into the source. |
 | `missing-file` | A `setup/harnesses.json` path names no file. | 'Default pattern' > `setup/harnesses.json` | Create the file, or fix the path. |
 | `old-python` | Python is older than 3.11, so TOML can't be read. | 'Source list' | Run the script with a newer `python3`. |
-| `bad-skill-file` | set-up-machine's own `global-instructions.toml` is malformed. | 'Default pattern' | Reinstall the skill; this is no source's problem. |
+| `bad-skill-file` | set-up-machine's own `global-instructions.toml` is malformed. | 'Default pattern' | Reinstall the skill; this is no source's error. |
 
-**When a script reports a problem:** fix the file in the source with the problem's fix and contract section, and run the script again.
+**When a script reports an error:** fix the file in the source with the error's fix and contract section, and run the script again.
 Ask the user only for a judgement, such as which source owns a role or a topic.
 For a source the user doesn't own, put the fix in its machine record instead.

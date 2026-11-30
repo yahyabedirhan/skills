@@ -15,8 +15,8 @@ a NAME the list doesn't have is added at the end. The list still fills each sour
 It reads and never writes.
 
 Output: the text on stdout. Each note, a source the agent reads by judgement, goes to stderr and
-never fails the run. On a problem it prints each one to stderr with its code, source, file, place,
-problem, expected value, fix and contract section, prints nothing to stdout, and exits 1.
+never fails the run. On an error it prints each one to stderr with its code, source, file, place,
+error, expected value, fix and contract section, prints nothing to stdout, and exits 1.
 `--json` prints one object on stdout instead: {"ok", "output", "errors", "notes"}, with the same
 fields. `references/setup-source.md` > 'Error codes' lists the codes. Python 3.11+, for tomllib.
 """
@@ -35,7 +35,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from setupmachine import instructions, sources  # noqa: E402
 from setupmachine.harnesses import ENVIRONMENTS  # noqa: E402
-from setupmachine.problems import Problem  # noqa: E402
+from setupmachine.errors import SourceError  # noqa: E402
 
 
 def main() -> int:
@@ -56,26 +56,26 @@ def main() -> int:
         overrides[name] = Path(path)
     home = args.home.expanduser().resolve()
     setup = sources.read_sources(home, overrides)
-    problems, output = list(setup.problems), None
-    if not problems and not setup.sources:
-        problems.append(Problem("no-source", "source list", str(setup.list_path), "",
+    errors, output = list(setup.errors), None
+    if not errors and not setup.sources:
+        errors.append(SourceError("no-source", "source list", str(setup.list_path), "",
                                 "the source list names no source, so there is nothing to render",
                                 "one [[source]] or more", "Source list",
                                 "add a source to the list, or keep the shared file as its own source"))
-    if not problems and args.what == "instructions":
-        output, problems = instructions.shared_file(setup)
-    elif not problems:
-        installs = sources.combined_installs(setup, ENVIRONMENTS, problems)
+    if not errors and args.what == "instructions":
+        output, errors = instructions.shared_file(setup)
+    elif not errors:
+        installs = sources.combined_installs(setup, ENVIRONMENTS, errors)
         output = json.dumps(installs, indent=2) + "\n"
     if args.json:
-        print(json.dumps({"ok": not problems, "output": None if problems else output,
-                          "errors": [p.as_dict() for p in problems],
+        print(json.dumps({"ok": not errors, "output": None if errors else output,
+                          "errors": [p.as_dict() for p in errors],
                           "notes": [n.as_dict() for n in setup.notes]}, indent=2))
-        return 1 if problems else 0
+        return 1 if errors else 0
     for note in setup.notes:
         print(note.line(), file=sys.stderr)
-    if problems:
-        print("\n".join(p.line() for p in problems), file=sys.stderr)
+    if errors:
+        print("\n".join(p.line() for p in errors), file=sys.stderr)
         return 1
     sys.stdout.write(output)
     return 0
