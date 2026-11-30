@@ -66,6 +66,20 @@ Solve the camera of every score view and check view.
 - **Check the solve:** render the blockout from the solved camera and overlay its outline on the reference. An error over a few pixels at known points means a wrong point or a wrong dimension; fix it before scoring, because every later score inherits the error.
 - **Iterate the solve with the model:** as the model improves, re-solve with more points read from it, since a better model gives better known points.
 
+### Solving well
+
+A low reprojection error proves only that the points agree with each other, so constrain the solve until a wrong camera cannot fit.
+
+- **Spread the points over the whole subject, near and far.** Points close together drew a model 3 times too large. Far points fix the direction but not the range: cameras solved on them alone stood 14 to 64 m off.
+- **Use physical priors:** a handheld photo at about 1.6 m eye height, a deck or a window at a known height, and one shared position for photos taken seconds apart. Bound every angle to a physical range. Without priors, cameras landed under the ground.
+- **Fit one offset per source, not one free pose per view,** when several captures come from one viewer or one map. Free refits reached sub-pixel errors on cameras that were wrong.
+- **Sweep the focal length when EXIF is missing or the frame is cropped,** and keep the best fit. A free-focal solve diverged to a 628 px median error where a sweep found 4 px. A crop changes the effective focal length, and a perspective-corrected photo moves the principal point hundreds of pixels off centre.
+- **Solve on lines when the reference is too soft for points:** fit the model's skyline to the photo's sky edge, and pin roll with vertical lines and depth with a ground line. A skyline alone leaves the depth layers loose.
+- **Confirm which face a symmetric subject shows,** with the sun, GPS, text or the ground, because a mirrored camera fits a silhouette just as well.
+- **Ray-cast from each solved camera before scoring,** and check that the camera stands in free space. One solved camera stood inside a solid stand.
+- **Keep a camera's fitted features out of its tests.** A camera solved on a feature cannot measure that feature's position, and two cameras that share a fitted point do not confirm each other. Hold some elements out of each solve to measure placement.
+- **Overlay known geometry and the mask on the photo before you blame the camera,** because a wrong mask or a misread point looks the same as a wrong solve.
+
 ## Facts
 
 Record each dimension, count and material with its source in the brief or a `facts.md` file.
