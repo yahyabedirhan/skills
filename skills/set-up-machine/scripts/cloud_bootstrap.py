@@ -3,10 +3,13 @@
 
 A cloud environment's setup script runs as root before Claude Code starts, on whatever repo the session is on.
 At that point only public repos can be cloned: a private repo is reachable only after the agent attaches it with `add_repo`.
-So this script does not set anything up. It writes two files that let the agent do it, as references/claude-code/cloud.md > 'Bootstrap' describes:
+So this script does not set anything up. It writes three files that let the agent do it, as references/claude-code/cloud.md > 'Bootstrap' describes:
 
-1. `~/.claude/CLAUDE.md`: before any other work, attach and clone each other source, attach the setup repo, clone it, run its setup command, and attach any repo that command reports it can't reach.
-2. `~/.claude/settings.json`: an allow rule for exactly that setup command, so auto mode doesn't refuse it. Every other key is kept.
+1. `~/.config/agents/sources.toml`: the source list, from its arguments: each `<source-repo>` in the order given, then `<setup-repo>` last.
+   Each source is named after its repo, lowercased with any other character than a letter, digit or `-` made `-`, and cloned at `/home/user/<repo>`.
+   These arguments are the session's only record of which sources it reads and where each clone is: every later script reads the list and never searches.
+2. `~/.claude/CLAUDE.md`: before any other work, attach and clone each other source, attach the setup repo, clone it, run its setup command, and attach any repo that command reports it can't reach.
+3. `~/.claude/settings.json`: an allow rule for exactly that setup command, so auto mode doesn't refuse it. Every other key is kept.
 
 Usage, from the environment's setup script field:
 
@@ -18,7 +21,7 @@ Each `<source-repo>`, also `<owner>/<repo>`, is another source in the source lis
 Each clone is `/home/user/<repo>`, where a cloud session keeps its repos.
 A source the session can't attach or clone is a gap the agent names in its report; the setup goes on without it, and `verify.py` reports the missing clone.
 
-It is safe to run again, and prints what it wrote. It always exits 0, printing the usage on bad arguments:
+It is safe to run again: it writes the same source list and instructions each time, replacing any list already there, and prints what it wrote. It always exits 0, printing the usage on bad arguments:
 a setup script that exits non-zero stops the session from starting, and a session without these files still starts, only without the setup.
 Standard library only.
 """
@@ -28,9 +31,19 @@ import sys
 from pathlib import Path
 
 REPO = re.compile(r"[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+")
+
+
+def source_name(repository: str) -> str:
+    """The source list name for a repo: its own name, lowercased, each run of other characters made `-`."""
+    return re.sub(r"[^a-z0-9-]+", "-", repository.split("/")[1].lower()).strip("-")
+
+
 args = sys.argv[1:]
+repos = [args[0]] + args[2:] if len(args) >= 2 else []
+# Each repo must give a distinct, non-empty source name, since the list refuses a name twice.
 if len(args) < 2 or not REPO.fullmatch(args[0]) or args[1].startswith("/") or ".." in args[1].split("/") \
-        or not all(REPO.fullmatch(r) for r in args[2:]) or len(set([args[0]] + args[2:])) != len(args) - 1:
+        or not all(REPO.fullmatch(r) for r in args[2:]) or len(set(repos)) != len(repos) \
+        or not all(source_name(r) for r in repos) or len({source_name(r) for r in repos}) != len(repos):
     print("usage: cloud_bootstrap.py <owner>/<repo> <setup-command path inside the repo> [<owner>/<source-repo> ...]; "
           "nothing written")
     sys.exit(0)
@@ -39,6 +52,20 @@ clone = f"/home/user/{repo.split('/')[1]}"
 run = f"bash {clone}/{command} {clone}"
 claude = Path.home() / ".claude"
 claude.mkdir(parents=True, exist_ok=True)
+
+# The source list, in the format set-up-machine reads (references/setup-source.md > 'Source list'): the other
+# sources in the order given, then the setup repo, which a cloud session runs on. A name is the repo's own name in
+# the list's name format; two repos whose names would be the same are refused above with the usage.
+# The values are checked against REPO above, so json.dumps writes each as a valid TOML string.
+entries = []
+for source in others + [repo]:
+    entries.append(f"[[source]]\nname = {json.dumps(source_name(source))}\nrepository = {json.dumps(source)}\n"
+                   f"clone = {json.dumps('/home/user/' + source.split('/')[1])}\n")
+agents = Path.home() / ".config" / "agents"
+agents.mkdir(parents=True, exist_ok=True)
+(agents / "sources.toml").write_text("# Written by the set-up-machine skill's cloud_bootstrap.py, from the cloud "
+                                     "environment's setup script.\nversion = 1\n\n" + "\n".join(entries))
+print(f"wrote {agents / 'sources.toml'}: {', '.join(others + [repo])}")
 
 # The instruction. The setup command later replaces this file with the full instructions, so it holds only the bootstrap.
 # A repo the command can't reach, such as a private skill source, is attached by name from its log, so this file never lists one.
