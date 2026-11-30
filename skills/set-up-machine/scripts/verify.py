@@ -1,17 +1,18 @@
 #!/usr/bin/env python3
-"""set-up-machine's verifier: did every harness on this machine get what `<workstation-repo>`'s `setup/` asks for?
+"""set-up-machine's verifier: did every harness on this machine get what the setup sources' `setup/` asks for?
 
 usage: `verify.py` [--home DIR] [--rules FILE] [--harness ID [--env ENV]]
        `verify.py` --codex-trust-hash COMMAND
 
 It reads the machine and writes nothing. The steps:
 
-1. Load the rule table and the workstation repo's `setup/` files, through the pointer,
-   `~/.config/agents/source.md`.
+1. Load the rule table and the `setup/` files of `<dotfiles-repo>` and `<workstation-repo>`, merged,
+   through the pointer, `~/.config/agents/source.md`.
 2. Print two global lines:
    - setup: the pointer and `setup/` files are readable, and the shared global instructions
-     file (`~/.config/agents/AGENTS.md`) carries what `setup/instructions.md` generates;
-     a gap when an optional install group has no answer in `~/.config/agents/machine.json`;
+     file (`~/.config/agents/AGENTS.md`) carries what the `setup/instructions.md` files generate;
+     a gap when the pointer hasn't asked about a dotfiles repo yet, or an optional install group
+     has no answer in `~/.config/agents/machine.json`;
    - rules: every sample of every rule-table row and personal permission gets its row's
      answer from the hook's decision.
 3. Print one table: a row per harness environment found, where its folder exists or its CLI is on PATH, and a --home
@@ -45,7 +46,7 @@ AREAS = ("instructions", "guardrails", "sandbox", "plugins", "skills", "config")
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="Check every harness against the workstation repo's setup/.")
+    parser = argparse.ArgumentParser(description="Check every harness against the setup sources' setup/.")
     parser.add_argument("--home", type=Path, default=Path.home(), help="the home folder to check (default: $HOME)")
     parser.add_argument("--rules", type=Path, default=rules.DEFAULT_TABLE)
     parser.add_argument("--grok-bot-rules", action="store_true",
@@ -95,19 +96,25 @@ def select(harness, env) -> tuple:
 
 
 def setup_line(ctx) -> tuple:
-    """(status, text): the pointer and `setup/` files, and the shared file against `setup/instructions.md`."""
+    """(status, text): the pointer and `setup/` files, and the shared file against the `setup/instructions.md` files."""
     setup = ctx.setup
     if setup.problems:
         return "FAIL", "; ".join(setup.problems)
-    if not setup.repository:
-        return "n/a", "the pointer says there is no workstation repo, so the shared file is its own source"
+    gaps = []
+    if not setup.dotfiles_asked:
+        gaps.append(f"{workstation.POINTER} has no `- Dotfiles repository:` line: ask the user once for a dotfiles repo, "
+                    "or none")
+    if setup.unanswered():
+        gaps.append(f"this machine hasn't answered the optional groups {', '.join(setup.unanswered())} in "
+                    f"{workstation.MACHINE}: ask the user once")
+    if not setup.sources:
+        text = "the pointer names no setup source, so the shared file is its own source"
+        return ("gap", f"{text}; " + "; ".join(gaps)) if gaps else ("n/a", text)
     problems = workstation.shared_file_problems(setup, ctx.home)
     if problems:
         return "FAIL", "; ".join(problems)
-    if setup.unanswered():
-        return "gap", (f"{setup.repository}: the shared file matches; this machine hasn't answered the optional groups "
-                       f"{', '.join(setup.unanswered())} in {workstation.MACHINE}: ask the user once")
-    return "ok", f"{setup.repository}: the shared file matches setup/instructions.md"
+    text = f"{setup.names()}: the shared file matches setup/instructions.md"
+    return ("gap", f"{text}; " + "; ".join(gaps)) if gaps else ("ok", text)
 
 
 def rules_line(ctx, table_size: int) -> tuple:

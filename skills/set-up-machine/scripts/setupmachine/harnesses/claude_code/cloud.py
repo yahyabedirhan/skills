@@ -2,6 +2,8 @@
 
 Nothing in `~/.claude/` on the user's machine reaches the VM. The repo's SessionStart hook only installs the skills and tools; the agent then applies the setup itself, as the repo's cloud section tells it, and the repo's PreToolUse hook runs the pre-tool hook with `--harness claude-code`.
 
+The checks read the repo the session runs on: the workstation repo's clone, or the dotfiles repo's when the pointer names no workstation repo. A source the pointer names that isn't cloned on the VM is a `gap` in the instructions cell.
+
 When `~/.local/share/agents/environment-setup.json` exists, the cloud environment's setup script, which `<workstation-repo>` renders, set the session up instead: it wrote the user-level files before Claude Code launched, and the checks read those files. `references/claude-code/cloud.md` > 'Environment setup' describes this setup.
 """
 from __future__ import annotations
@@ -10,8 +12,8 @@ import os
 from pathlib import Path
 
 from . import FOLDER, HARNESS_INSTRUCTIONS, read, write  # noqa: F401
-from ...checks import (Cell, any_wired_problem, as_list, cell, dig, harness_instructions_problem, link_problem, na,
-                       read_json, skill_problems)
+from ...checks import (Cell, any_wired_problem, as_list, cell, clone_gaps, dig, harness_instructions_problem,
+                       link_problem, na, read_json, skill_problems)
 from ...workstation import HARNESS_SECTION, section
 
 ID, LABEL = "claude-code", "Claude Code"
@@ -42,9 +44,10 @@ def check_instructions(ctx) -> Cell:
     if environment_setup(ctx.home):
         return _environment_instructions(ctx)
     if ctx.setup.clone is None:
-        return Cell("gap", ["no workstation clone: can't see the repo's CLAUDE.md or .claude/settings.json"])
+        return cell(clone_gaps(ctx) + [("gap", "no clone of a setup source: can't see the repo's CLAUDE.md "
+                                               "or .claude/settings.json")])
     declared = ctx.setup.file(ID, "instructions", ENV)
-    problems = []
+    problems = clone_gaps(ctx)
     settings_path = ctx.setup.clone / PROJECT_SETTINGS
     if not _commands(read_json(settings_path) or {}, "SessionStart"):
         problems.append(("FAIL" if declared else "gap", f"{ctx.show(settings_path)} has no SessionStart hook to install"))
@@ -53,7 +56,7 @@ def check_instructions(ctx) -> Cell:
         return cell(problems)
     if not section(declared.read_text(), HARNESS_SECTION):
         problems.append(("FAIL", f"{ctx.show(declared)} has no `{HARNESS_SECTION}` section"))
-    relative = declared.relative_to(ctx.setup.clone).as_posix()
+    relative = ctx.setup.relative(declared)
     body = _cloud_section(ctx.setup.clone)
     if not body:
         problems.append(("FAIL", f"the repo's CLAUDE.md has no `{CLOUD_SECTION}` section; the agent reads it at start"))
@@ -71,7 +74,7 @@ def check_guardrails(ctx) -> Cell:
     if environment_setup(ctx.home):
         path = ctx.home / FOLDER / "settings.json"
     elif ctx.setup.clone is None:
-        return Cell("gap", ["no workstation clone: can't see .claude/settings.json"])
+        return Cell("gap", ["no clone of a setup source: can't see .claude/settings.json"])
     else:
         path = ctx.setup.clone / PROJECT_SETTINGS
     settings = read_json(path)
@@ -99,10 +102,8 @@ def check_plugins(ctx) -> Cell:
 
 
 def check_skills(ctx) -> Cell:
-    """Each listed skill is in `~/.claude/skills` or the repo's `.claude/skills`."""
-    folders = [ctx.home / FOLDER / "skills"]
-    if ctx.setup.clone is not None:
-        folders.append(ctx.setup.clone / FOLDER / "skills")
+    """Each listed skill is in `~/.claude/skills` or a cloned source's `.claude/skills`."""
+    folders = [ctx.home / FOLDER / "skills"] + [s.clone / FOLDER / "skills" for s in ctx.setup.sources if s.cloned()]
     return cell(skill_problems(ctx, folders))
 
 
@@ -116,7 +117,7 @@ def check_config(ctx) -> Cell:
 
 def _environment_instructions(ctx) -> Cell:
     """The environment's setup script linked `CLAUDE.md`, turned memory off and wrote Claude Code's own rules and the cloud rules, each matching its source."""
-    problems = [link_problem(ctx, ctx.home / FOLDER / "CLAUDE.md")]
+    problems = clone_gaps(ctx) + [link_problem(ctx, ctx.home / FOLDER / "CLAUDE.md")]
     if (read_json(ctx.home / FOLDER / "settings.json") or {}).get("autoMemoryEnabled") is not False:
         problems.append(("FAIL", "autoMemoryEnabled isn't false in ~/.claude/settings.json"))
     problems.append(harness_instructions_problem(ctx, ID, ctx.home / HARNESS_INSTRUCTIONS))

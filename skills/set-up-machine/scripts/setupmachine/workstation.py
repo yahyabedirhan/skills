@@ -1,7 +1,9 @@
-"""The workstation repo: the source of every personal part of a machine's setup.
+"""The setup sources: the dotfiles repo and the workstation repo, read in that order.
 
-The pointer, `~/.config/agents/source.md`, names `<workstation-repo>` and its clone, `<path-to-workstation-repo>`,
-or says there is none. This module reads the repo's `setup/` folder through it:
+The pointer, `~/.config/agents/source.md`, names each repo and its clone, or says there is none:
+`<dotfiles-repo>` and `<path-to-dotfiles-repo>`, the public mechanics of the agent setup, and
+`<workstation-repo>` and `<path-to-workstation-repo>`, everything personal. This module reads
+each repo's `setup/` folder through it, and merges the two:
 
 - `setup/instructions.md`: the personal parts of the shared global instructions file;
 - `setup/permissions.json`: personal permissions, rows in the rule table's format;
@@ -10,9 +12,10 @@ or says there is none. This module reads the repo's `setup/` folder through it:
 
 It also reads this machine's answers about optional install groups, `~/.config/agents/machine.json`.
 
-The steps: read the pointer, read each file that exists, and record a problem that names
-the file for each one that is missing or malformed. The verifier prints those problems as
-FAIL lines. The hook uses only `personal_rows`. `references/workstation.md` is the format.
+The steps: read the pointer, read each file that exists in each repo, merge them by the rules in
+`references/workstation.md` > 'Two sources', and record a problem that names the file for each one
+that is missing, malformed or in conflict with the other repo's. The verifier prints those problems
+as FAIL lines. The hook uses only `personal_rows`. `references/workstation.md` is the format.
 """
 from __future__ import annotations
 
@@ -31,24 +34,67 @@ DEFAULTS, AGREEMENT, GLOSSARY, WORKFLOW = (
     "## Environment defaults", "## Working agreement", "## Glossary", "## Personal workflow")
 WORKFLOW_INTRO = ("Rules for how this person works that pass the team test. "
                   "Anything a project or a skill needs goes there instead.")
-POINTER_ROLES = ("workstation-repo", "path-to-workstation-repo")
+# The roles the pointer fills, as (role, source name, which value): `setup/instructions.md` leaves them out.
+POINTER_ROLES = (("dotfiles-repo", "dotfiles", "repository"), ("path-to-dotfiles-repo", "dotfiles", "clone_text"),
+                 ("workstation-repo", "workstation", "repository"),
+                 ("path-to-workstation-repo", "workstation", "clone_text"))
 HARNESS_SECTION = "## Instructions"
 OSES = {"macos": "darwin", "linux": "linux"}
+INSTALL_KINDS = ("groups", "skills", "ignore", "plugins", "commands")
+
+
+@dataclass
+class Source:
+    """One setup source the pointer names: the dotfiles repo or the workstation repo."""
+    name: str  # "dotfiles" or "workstation"
+    repository: str = ""  # `<owner>/<repo>`, or "" when the pointer says none
+    clone: Path | None = None
+    clone_text: str = ""  # the clone path as the pointer writes it, such as `~/code/setup`
+
+    def cloned(self) -> bool:
+        return self.clone is not None and self.clone.is_dir()
 
 
 @dataclass
 class Setup:
-    """What the workstation repo asks for, as one machine reads it."""
-    repository: str = ""  # `<owner>/<repo>`, or "" when the pointer says none
-    clone: Path | None = None
-    clone_text: str = ""  # the clone path as the pointer writes it, such as `~/code/setup`
-    problems: list = field(default_factory=list)  # one sentence per missing or malformed file
-    rows: list = field(default_factory=list)  # personal permissions, as rule-table Rules
-    installs: dict = field(default_factory=dict)  # `installs.json`, or {} without it
+    """What the setup sources ask for, merged, as one machine reads them."""
+    dotfiles: Source = field(default_factory=lambda: Source("dotfiles"))
+    workstation: Source = field(default_factory=lambda: Source("workstation"))
+    dotfiles_asked: bool = False  # whether the pointer has a `- Dotfiles repository:` line, `none` too
+    problems: list = field(default_factory=list)  # one sentence per missing, malformed or conflicting file
+    rows: list = field(default_factory=list)  # personal permissions from both repos, as rule-table Rules
+    installs: dict = field(default_factory=dict)  # both `installs.json` files merged, or {} without either
     groups: dict = field(default_factory=dict)  # {group name: its `installs.json` definition}
     answers: dict = field(default_factory=dict)  # {group name: true | false}, from `machine.json`
     # {harness: {"instructions" | "config": Path, "environments": {env: {"instructions" | "config": Path}}}}
     harness_files: dict = field(default_factory=dict)
+
+    @property
+    def sources(self) -> list:
+        """The repos the pointer names, in the order they are read: the dotfiles repo, then the workstation repo."""
+        return [s for s in (self.dotfiles, self.workstation) if s.repository]
+
+    @property
+    def clone(self) -> Path | None:
+        """The clone of the last source that is cloned: the workstation repo's, else the dotfiles repo's.
+        A cloud session runs on this repo, so its cloud checks read this clone's own files."""
+        return next((s.clone for s in reversed(self.sources) if s.cloned()), None)
+
+    def names(self) -> str:
+        """The sources as the report names them, such as `<dotfiles-repo> + <workstation-repo>`."""
+        return " + ".join(s.repository for s in self.sources)
+
+    def origin(self, path: Path) -> Source | None:
+        """The source whose clone holds `path`, or None."""
+        for source in self.sources:
+            if source.clone is not None and Path(path).resolve().is_relative_to(source.clone.resolve()):
+                return source
+        return None
+
+    def relative(self, path: Path) -> str:
+        """`path` relative to the clone that holds it, such as `harnesses/cursor/instructions.md`."""
+        source = self.origin(path)
+        return Path(path).resolve().relative_to(source.clone.resolve()).as_posix() if source else str(path)
 
     def wanted(self, entry: dict) -> bool:
         """Whether this machine takes an entry: one outside a group, or in a group that isn't optional, always;
@@ -78,64 +124,91 @@ class Setup:
 
 
 def load(home: Path, table: list, harness_ids) -> Setup:
-    """The pointer and every `setup/` file it leads to. Problems are recorded, never raised.
+    """The pointer and every `setup/` file it leads to, merged. Problems are recorded, never raised.
     `harness_ids` maps each harness id to the environments it has."""
     setup = Setup()
     try:
-        setup.repository, setup.clone, setup.clone_text = read_pointer(home)
+        setup.dotfiles, setup.workstation, setup.dotfiles_asked = read_pointer(home)
     except ValueError as exc:
         setup.problems.append(str(exc))
         return setup
-    if not setup.repository:
+    for source in setup.sources:
+        if not source.cloned():
+            setup.problems.append(f"the pointer names {source.repository}, but its {source.name} clone, "
+                                  f"{source.clone_text}, doesn't exist: clone it there")
+    present = [s for s in setup.sources if s.cloned()]
+    if not present:
         return setup
-    folder = setup.clone / "setup"
     try:
         setup.rows = personal_rows(home, table)
     except ValueError as exc:
         setup.problems.append(str(exc))
-    setup.installs = _installs(folder / "installs.json", set(harness_ids), setup.problems)
+    setup.installs = _installs([s.clone / "setup/installs.json" for s in present], set(harness_ids), setup.problems)
     setup.groups = {g["name"]: g for g in setup.installs.get("groups", [])}
     setup.answers = _answers(home / MACHINE, set(setup.groups), setup.problems)
-    setup.harness_files = _harness_files(setup.clone, dict(harness_ids), setup.problems)
+    for source in present:  # the workstation repo is read last, so its files win
+        _merge_files(setup.harness_files, _harness_files(source.clone, dict(harness_ids), setup.problems))
     return setup
 
 
 def read_pointer(home: Path) -> tuple:
-    """(repository, clone path, clone text) from the pointer; ("", None, "") when it says none."""
+    """(dotfiles Source, workstation Source, whether the dotfiles repo was asked about) from the pointer.
+
+    `- Repository:` and `- Clone:` name the workstation repo, so a pointer from before the dotfiles repo
+    still reads. A pointer without a `- Dotfiles repository:` line hasn't asked about one yet: its
+    dotfiles Source is empty and the third value is False.
+    """
     path = home / POINTER
     if not path.is_file():
-        raise ValueError(f"no pointer at {path}: ask the user for their workstation repo, or none, and write it")
+        raise ValueError(f"no pointer at {path}: ask the user for their dotfiles repo and workstation repo, "
+                         "or none, and write it")
     text = path.read_text()
-    repository = _field(text, "Repository")
-    if repository is None:
+    if _field(text, "Repository") is None:
         raise ValueError(f"{path} has no `- Repository:` line")
+    workstation = _source(path, text, "workstation", "Repository", "Clone")
+    asked = _field(text, "Dotfiles repository") is not None
+    dotfiles = _source(path, text, "dotfiles", "Dotfiles repository", "Dotfiles clone") if asked else Source("dotfiles")
+    for source in (dotfiles, workstation):
+        if source.clone_text.startswith("~/"):
+            source.clone = Path(str(home) + source.clone_text[1:])
+    if dotfiles.repository and dotfiles.repository == workstation.repository:
+        raise ValueError(f"{path} names {workstation.repository} as both the dotfiles and the workstation repo")
+    return dotfiles, workstation, asked
+
+
+def _source(path: Path, text: str, name: str, repo_field: str, clone_field: str) -> Source:
+    repository = _field(text, repo_field) or ""
     if repository.lower() == "none":
-        return "", None, ""
+        return Source(name)
     if not re.fullmatch(r"[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+", repository):
-        raise ValueError(f"{path}: the repository `{repository}` isn't `<owner>/<repo>`")
-    clone = _field(text, "Clone") or ""
+        raise ValueError(f"{path}: the {name} repository `{repository}` isn't `<owner>/<repo>`")
+    clone = _field(text, clone_field) or ""
     if not clone.startswith(("~/", "/")):
-        raise ValueError(f"{path} needs a `- Clone:` path starting with `~/` or `/`")
-    return repository, Path(str(home) + clone[1:]) if clone.startswith("~/") else Path(clone), clone
+        raise ValueError(f"{path} needs a `- {clone_field}:` path starting with `~/` or `/`")
+    return Source(name, repository, Path(clone), clone)
 
 
 def personal_rows(home: Path, table: list) -> list:
-    """The personal permissions from `setup/permissions.json`; [] without a pointer, repo or file.
+    """The personal permissions from each repo's `setup/permissions.json`, the dotfiles repo's first;
+    [] without a pointer, repo or file.
 
-    A malformed row, or an id the rule table already uses, raises RuleTableError.
+    A malformed row, an id the rule table already uses, or an id both files use raises RuleTableError:
+    a row is never overridden, so a deny can't be loosened by the other repo.
     """
     try:
-        repository, clone, _ = read_pointer(home)
+        sources = [s for s in read_pointer(home)[:2] if s.repository and s.cloned()]
     except ValueError:
         return []
-    path = clone / "setup/permissions.json" if repository else None
-    if path is None or not path.is_file():
-        return []
-    rows = rule_table.load(path, personal=True)
-    taken = {r.id for r in table}
-    for row in rows:
-        if row.id in taken:
-            raise rule_table.RuleTableError(f"{path}: the id {row.id!r} is already a row of the rule table")
+    rows, taken = [], {r.id: "the rule table (rules.json)" for r in table}
+    for source in sources:
+        path = source.clone / "setup/permissions.json"
+        if not path.is_file():
+            continue
+        for row in rule_table.load(path, personal=True):
+            if row.id in taken:
+                raise rule_table.RuleTableError(f"{path}: the id {row.id!r} is already a row of {taken[row.id]}")
+            taken[row.id] = str(path)
+            rows.append(row)
     return rows
 
 
@@ -143,37 +216,54 @@ def personal_rows(home: Path, table: list) -> list:
 
 
 def shared_file_problems(setup: Setup, home: Path) -> list:
-    """How the shared file differs from what `setup/instructions.md` generates; [] when it matches.
+    """How the shared file differs from what the `setup/instructions.md` files generate; [] when it matches.
 
-    Compared: the Tool column of the Environment defaults table (with the two roles the
-    pointer fills), the tool glossaries after it, and the Working agreement, Glossary and
-    Personal workflow sections.
+    Compared: the Tool column of the Environment defaults table (with the roles the pointer fills),
+    the tool glossaries after it, and the Working agreement, Glossary and Personal workflow sections.
+    Each repo's file is optional. The table is the union of both files' rows, the workstation
+    repo's value winning a role both name; each other part is the dotfiles repo's, a blank line,
+    then the workstation repo's, as `references/workstation.md` > 'Two sources' says.
     """
-    source, shared = setup.clone / "setup/instructions.md", home / SHARED
+    shared = home / SHARED
+    sources = [s.clone / "setup/instructions.md" for s in setup.sources if s.cloned()]
+    sources = [p for p in sources if p.is_file()]
+    if not sources:
+        return [f"no setup/instructions.md in {setup.names()}"]
     try:
-        want_text, have_text = source.read_text(), shared.read_text()
+        texts, have_text = [p.read_text() for p in sources], shared.read_text()
     except OSError as exc:
         return [f"can't read {exc.filename}"]
-    want, have = tools_table(want_text), tools_table(have_text)
-    if want is None:
-        return [f"{source} has no `{DEFAULTS}` table with Role and Tool columns"]
+    named = " + ".join(str(p) for p in sources)
+    tables = [tools_table(t) for t in texts]
+    have = tools_table(have_text)
+    if all(t is None for t in tables):
+        return [f"{named}: no `{DEFAULTS}` table with Role and Tool columns"]
     if have is None:
         return [f"{shared} has no `{DEFAULTS}` table with Role and Tool columns"]
-    problems = []
-    from_pointer = dict(zip(POINTER_ROLES, (setup.repository, setup.clone_text)))
-    for role, value in from_pointer.items():
-        if want.get(role, "none") not in ("none", value):
-            problems.append(f"`{role}` is in {source}, but the pointer fills it: leave it out")
-    want = {**{r: v for r, v in want.items() if v != "none"}, **from_pointer}
+    problems, want, came_from = [], {}, {}
+    from_pointer = {role: getattr(getattr(setup, name), value) or "none" for role, name, value in POINTER_ROLES
+                    if name == "workstation" or setup.dotfiles_asked}
+    for source, table in zip(sources, tables):
+        for role, value in (table or {}).items():
+            if role in dict((r, n) for r, n, _ in POINTER_ROLES):
+                if value not in ("none", from_pointer.get(role, value)):
+                    problems.append(f"`{role}` is in {source}, but the pointer fills it: leave it out")
+                continue
+            if value != "none":
+                want[role], came_from[role] = value, source  # the workstation file is read last, so it wins
+    want.update(from_pointer)
+    came_from.update(dict.fromkeys(from_pointer, home / POINTER))
     for role in sorted(set(want) | set(have)):
         if have.get(role) != want.get(role, "none"):
-            problems.append(f"`{role}` is `{have.get(role)}` in {shared}, `{want.get(role, 'none')}` from {source}")
+            problems.append(f"`{role}` is `{have.get(role)}` in {shared}, "
+                            f"`{want.get(role, 'none')}` from {came_from.get(role, named)}")
     for name in (AGREEMENT, GLOSSARY, WORKFLOW, "tool glossaries"):
-        mine, theirs = _part(want_text, name), _part(have_text, name)
+        mine = "\n\n".join(part for part in (_part(t, name) for t in texts) if part) or None
+        theirs = _part(have_text, name)
         if name == WORKFLOW and theirs and theirs.startswith(WORKFLOW_INTRO):
             theirs = theirs[len(WORKFLOW_INTRO):].strip()
         if mine != theirs:
-            problems.append(f"`{name}` in {shared} differs from {source}")
+            problems.append(f"`{name}` in {shared} differs from {named}")
     return problems
 
 
@@ -256,47 +346,84 @@ def _json(path: Path, problems: list):
     return data
 
 
-def _installs(path: Path, harness_ids: set, problems: list) -> dict:
-    """`installs.json`, with each plugin entry checked for the fields the verifier reads."""
-    data = _json(path, problems)
-    if not data:
+def _installs(paths: list, harness_ids: set, problems: list) -> dict:
+    """Both `installs.json` files, concatenated in read order, with the merged list checked as one file:
+    each plugin entry for the fields the verifier reads, a group defined once, a plugin name given to a
+    harness once, a command name used once, and no `ignore` name a skills entry installs. Each problem
+    names the file its entry came from. A malformed entry refuses the whole list; a plugin name given
+    to one harness twice is reported and the list is kept, as it was with one file."""
+    merged = {kind: [] for kind in INSTALL_KINDS}
+    where = {kind: [] for kind in INSTALL_KINDS}  # per merged entry, `<file>: <kind>[<index in that file>]`
+    for path in paths:
+        data = _json(path, problems)
+        if data is None:
+            return {}
+        for kind in INSTALL_KINDS:
+            items = data.get(kind, [])
+            if not isinstance(items, list):
+                problems.append(f"{path}: `{kind}` must be a list")
+                return {}
+            merged[kind] += items
+            where[kind] += [f"{path}: {kind}[{i}]" for i in range(len(items))]
+    if not any(merged.values()):
         return {}
-    seen = set()
-    for i, entry in enumerate(data.get("plugins", [])):
-        where = f"{path}: plugins[{i}]"
+    seen = {}
+    for entry, at in zip(merged["plugins"], where["plugins"]):
         harnesses = entry.get("harnesses") if isinstance(entry, dict) else None
         if not isinstance(harnesses, list) or not harnesses or not set(harnesses) <= harness_ids:
-            problems.append(f"{where} needs `harnesses`, a list from {', '.join(sorted(harness_ids))}")
+            problems.append(f"{at} needs `harnesses`, a list from {', '.join(sorted(harness_ids))}")
             return {}
         kind_ok = (entry.get("kind") == "bundle" and isinstance(entry.get("source"), str)
                    or entry.get("kind") == "mcp" and isinstance(entry.get("server"), dict))
         if not isinstance(entry.get("name"), str) or not kind_ok:
-            problems.append(f"{where} needs a `name`, and a `source` (bundle) or a `server` (mcp)")
+            problems.append(f"{at} needs a `name`, and a `source` (bundle) or a `server` (mcp)")
             return {}
         for harness in harnesses:  # the same name may serve different harnesses, each once
             if (entry["name"], harness) in seen:
-                problems.append(f"{where}: {harness} gets the name {entry['name']!r} twice")
-            seen.add((entry["name"], harness))
-    for i, entry in enumerate(data.get("skills", [])):
+                problems.append(f"{at}: {harness} gets the name {entry['name']!r} twice, "
+                                f"first in {seen[(entry['name'], harness)]}")
+            seen[(entry["name"], harness)] = at
+    for entry, at in zip(merged["skills"], where["skills"]):
         if not isinstance(entry, dict) or not isinstance(entry.get("source"), str):
-            problems.append(f"{path}: skills[{i}] needs a `source`, `<owner>/<repo>`")
+            problems.append(f"{at} needs a `source`, `<owner>/<repo>`")
             return {}
     # A group is defined once, in `groups`, and an entry names it in `group`, so which groups exist,
     # and which are optional, is read in one place.
-    names = set()
-    for i, group in enumerate(data.get("groups", [])):
+    names = {}
+    for group, at in zip(merged["groups"], where["groups"]):
         ok = (isinstance(group, dict) and isinstance(group.get("name"), str) and isinstance(group.get("optional"), bool)
               and isinstance(group.get("summary"), str) and set(group) <= {"name", "optional", "summary"})
-        if not ok or group["name"] in names:
-            problems.append(f"{path}: groups[{i}] needs a unique `name`, an `optional` true or false, and a `summary`")
+        if not ok:
+            problems.append(f"{at} needs a `name`, an `optional` true or false, and a `summary`")
             return {}
-        names.add(group["name"])
+        if group["name"] in names:
+            problems.append(f"{at} defines the group {group['name']!r} again, first in {names[group['name']]}")
+            return {}
+        names[group["name"]] = at
     for kind in ("skills", "plugins", "commands"):
-        for i, entry in enumerate(data.get(kind, [])):
+        for entry, at in zip(merged[kind], where[kind]):
             if isinstance(entry, dict) and "group" in entry and entry["group"] not in names:
-                problems.append(f"{path}: {kind}[{i}] names the group {entry['group']!r}, which `groups` doesn't define")
+                problems.append(f"{at} names the group {entry['group']!r}, which `groups` doesn't define")
                 return {}
-    return data
+    commands = {}
+    for entry, at in zip(merged["commands"], where["commands"]):
+        name = entry.get("name") if isinstance(entry, dict) else None
+        if not isinstance(name, str):
+            problems.append(f"{at} needs a `name`")
+            return {}
+        if name in commands:
+            problems.append(f"{at} uses the command name {name!r} again, first in {commands[name]}")
+            return {}
+        commands[name] = at
+    # An ignored skill is never installed, so a name a skills entry installs can't be ignored as well.
+    # Only names an entry lists are known here; a whole-source entry's names come from its tree in Inspect.
+    installed = {n: at for entry, at in zip(merged["skills"], where["skills"])
+                 for n in (entry.get("skills") if isinstance(entry.get("skills"), list) else []) if isinstance(n, str)}
+    for name, at in zip(merged["ignore"], where["ignore"]):
+        if isinstance(name, str) and name in installed:
+            problems.append(f"{at} ignores {name!r}, which {installed[name]} installs")
+            return {}
+    return {kind: items for kind, items in merged.items() if items}
 
 
 def _answers(path: Path, groups: set, problems: list) -> dict:
@@ -345,6 +472,18 @@ def _harness_files(clone: Path, harness_ids: dict, problems: list) -> dict:
             found.setdefault("environments", {})[env] = _kind_files(
                 clone, path, f"harnesses.{harness}.environments.{env}", own, problems)
     return files
+
+
+def _merge_files(into: dict, files: dict):
+    """Merge one repo's `harnesses.json` files into those read before it: for the same harness, environment
+    and kind, the later repo's file wins."""
+    for harness, entry in files.items():
+        found = into.setdefault(harness, {})
+        for kind, path in entry.items():
+            if kind != "environments":
+                found[kind] = path
+        for env, own in entry.get("environments", {}).items():
+            found.setdefault("environments", {}).setdefault(env, {}).update(own)
 
 
 def _kind_files(clone: Path, path: Path, where: str, entry: dict, problems: list) -> dict:

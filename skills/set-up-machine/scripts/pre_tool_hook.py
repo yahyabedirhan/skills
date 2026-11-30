@@ -6,7 +6,7 @@ usage: `pre_tool_hook.py` [--harness claude-code|codex|cursor|grok-bot|opencode|
 The steps:
 
 1. Read the payload with the harness module's `read`, into one tool call.
-2. Load the rule table (`rules.json`) and the personal permissions from the workstation repo.
+2. Load the rule table (`rules.json`) and the personal permissions from the dotfiles and workstation repos.
 3. Decide the call with hook.decide.
 4. A denied call: print the harness's refusal, naming each refused part, its rule and instruction.
 5. Otherwise, write a report line for each allow-and-report row it hits, and print the harness's
