@@ -6,7 +6,8 @@ usage: `render.py instructions` [--home DIR] [--source NAME=PATH ...] [--json]
 
 - `instructions` prints the complete shared global instructions file, `~/.config/agents/AGENTS.md`,
   from the sources' `setup/instructions.toml` and this skill's `global-instructions.toml`.
-- `installs` prints every source's `setup/installs.json` combined, in list order, as JSON.
+- `installs` prints every source's `setup/installs.json` combined, in list order, as JSON, with each
+  `<role>` placeholder replaced by the role's value.
 
 The sources are the ones the source list, `<home>/.config/agents/sources.toml`, names, each followed by
 its machine record, `<home>/.config/agents/sources/<name>/setup/`; `--home` defaults to the real home.

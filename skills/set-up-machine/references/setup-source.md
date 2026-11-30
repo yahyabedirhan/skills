@@ -193,6 +193,12 @@ Without the file in any source, set-up-machine installs `<skills-repo>`.
   - An optional group installs only on a machine whose user said yes to it. Each machine keeps its answers in `~/.config/agents/machine.json`, as `{"groups": {"<group>": true}}`.
   - **When an optional group has no answer on this machine:** in Inspect, ask the user once per group, naming the group, its `summary` and its entries, and record the answer in `machine.json` with the diff. Until then `verify.py` reports the group on its `setup` line as a `gap`.
   - An entry of a group this machine said no to is an `n/a` line naming the group. Nothing installed is removed: a group the user drops later leaves its installs for the user to remove.
+- **Placeholders:** any string value in an entry, such as a skills `source` or a command's `check` and `install`, may name a role as `<role>`. A script replaces it with the role's value before it checks or uses the entry, and `render.py installs` prints the replaced list.
+  - The roles are the ones the shared file gives a value: each role a source's `setup/instructions.toml` sets, and each source's two rows, `<name>-repo` and `path-to-<name>-repo`. A role no source sets has no value.
+  - A placeholder is exactly `<`, a name of lowercase letters, digits and `-` that starts with a letter or digit, and `>`. Every match is a placeholder, so a command never writes such a word in angle brackets as literal text. Other text in angle brackets, such as `< file`, `<X>` or `<a b>`, is not a placeholder and stays as written. Object keys are never replaced.
+  - The value replaces the placeholder exactly as the shared file's Tool cell shows it, such as `~/code/setup`. A shell expands a leading `~/` only outside quotes, so write a path placeholder unquoted at the start of a word, such as `test -d <path-to-setup-repo>/tools`.
+  - A placeholder with no role value is an `unknown-placeholder` error, and refuses the whole combined list.
+  - Use a placeholder wherever an entry names a source repo or its clone, so the value is defined once, in the source list or in `setup/instructions.toml`.
 - All five arrays are optional. A malformed entry refuses the whole combined list, since a guessed entry could install the wrong thing.
 - Never put a secret in the file: it is a repository, and the commands run as written. A command that needs a credential reads it from where the tool already keeps it.
 
@@ -453,6 +459,7 @@ Each error has the code, the source, the file, the place in the file, the detail
 | `duplicate-install` | A group, a command name, or a plugin name for one harness is defined twice. | 'Default pattern' > `setup/installs.json` | Remove one entry. |
 | `unknown-group` | An entry names a group no `groups` list defines. | 'Default pattern' > `setup/installs.json` | Define the group, or fix the name. |
 | `ignored-install` | An `ignore` name is a skill an entry installs. | 'Default pattern' > `setup/installs.json` | Remove it from one of the two. |
+| `unknown-placeholder` | A `<role>` placeholder in `setup/installs.json` names no role with a value. | 'Default pattern' > `setup/installs.json` | Fix the name, set the role in a source's `setup/instructions.toml`, or write the value. |
 | `path-outside-repo` | A `setup/harnesses.json` path leads out of its source. | 'Default pattern' > `setup/harnesses.json` | Move the file into the source. |
 | `missing-file` | A `setup/harnesses.json` path names no file. | 'Default pattern' > `setup/harnesses.json` | Create the file, or fix the path. |
 | `old-python` | Python is older than 3.11, so TOML can't be read. | 'Source list' | Run the script with a newer `python3`. |

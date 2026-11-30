@@ -37,6 +37,7 @@ import sys
 from dataclasses import dataclass, field
 from pathlib import Path
 
+from . import instructions as shared
 from . import rules as rule_table
 from .errors import Note, SourceError
 
@@ -55,6 +56,10 @@ HARNESS_SECTION = "## Instructions"
 OSES = {"macos": "darwin", "linux": "linux"}
 INSTALL_KINDS = ("groups", "skills", "ignore", "plugins", "commands")
 NAME = re.compile(r"[a-z0-9][a-z0-9-]*")
+# A placeholder in an `installs.json` string: `<`, a name in the role-name pattern, `>`, with nothing else
+# inside. Text such as `<owner>/<repo>` in a command matches too, so a command never writes a bare
+# lowercase word in angle brackets; `< file`, `<X>` or `<a b>` don't match and stay as written.
+PLACEHOLDER = re.compile(r"<([a-z0-9][a-z0-9-]*)>")
 REPOSITORY = re.compile(r"[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+")
 LIST = "Source list"
 INSTALLS = "Default pattern > setup/installs.json"
@@ -398,12 +403,31 @@ def _json(path: Path, layer, errors: list, section: str):
 
 
 def combined_installs(setup: Setup, harness_ids, errors: list) -> dict:
-    """Every layer's `installs.json`, concatenated in list order and checked as one list."""
-    return _installs(setup.paths("installs.json"), set(harness_ids), errors)
+    """Every layer's `installs.json`, concatenated in list order, each `<role>` placeholder replaced with
+    the role's value, and checked as one list."""
+    return _installs(setup.paths("installs.json"), set(harness_ids), errors, shared.role_values(setup))
 
 
-def _installs(paths: list, harness_ids: set, errors: list) -> dict:
-    """The `installs.json` files, concatenated in list order, with the combined list checked as one file:
+def _fill(value, roles: dict, unknown: list):
+    """`value` with each placeholder in its strings replaced by the role's value, through lists and objects;
+    object keys stay as written. Each placeholder with no role value is added to `unknown`."""
+    if isinstance(value, str):
+        def replace(match):
+            if match.group(1) in roles:
+                return roles[match.group(1)]
+            unknown.append(match.group(0))
+            return match.group(0)
+        return PLACEHOLDER.sub(replace, value)
+    if isinstance(value, list):
+        return [_fill(v, roles, unknown) for v in value]
+    if isinstance(value, dict):
+        return {k: _fill(v, roles, unknown) for k, v in value.items()}
+    return value
+
+
+def _installs(paths: list, harness_ids: set, errors: list, roles: dict | None = None) -> dict:
+    """The `installs.json` files, concatenated in list order, each placeholder filled from `roles`, with
+    the combined list checked as one file: no placeholder without a role value,
     each plugin entry for the fields the verifier reads, a group defined once, a plugin name given to a
     harness once, a command name used once, and no `ignore` name a skills entry installs. Each error
     names the source and file its entry came from. A malformed entry refuses the whole list; a plugin name
@@ -435,6 +459,21 @@ def _installs(paths: list, harness_ids: set, errors: list) -> dict:
             merged[kind] += items
             where[kind] += [(layer, path, f"{kind}[{i}]") for i in range(len(items))]
     if not any(merged.values()):
+        return {}
+    # Placeholders are filled before any check, so each check sees the values a machine uses.
+    unfilled = False
+    for kind in INSTALL_KINDS:
+        for i, (entry, at) in enumerate(zip(merged[kind], where[kind])):
+            unknown = []
+            merged[kind][i] = _fill(entry, roles or {}, unknown)
+            for placeholder in dict.fromkeys(unknown):
+                unfilled = True
+                error("unknown-placeholder", at, f"`{placeholder}` names no role with a value",
+                        "a placeholder naming a role the shared file gives a value: a role a source's "
+                        "setup/instructions.toml sets, or a source row from the source list",
+                        f"fix the name, set the role in a source's setup/instructions.toml, or write the value "
+                        f"in place of `{placeholder}`")
+    if unfilled:
         return {}
     seen = {}
     for entry, at in zip(merged["plugins"], where["plugins"]):

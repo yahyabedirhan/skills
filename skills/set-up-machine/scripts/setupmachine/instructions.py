@@ -313,6 +313,24 @@ def shared_file(setup) -> tuple:
     return render(sources, setup.source_rows(), shape), []
 
 
+def role_values(setup) -> dict:
+    """{role name: value} for a loaded `sources.Setup`: each role a source's `setup/instructions.toml` sets,
+    and each source's two rows, `<name>-repo` and `path-to-<name>-repo`, as the shared file shows them.
+    A role no source sets has no entry. A file that doesn't load gives no roles here; the shared file's
+    own check reports its errors."""
+    try:
+        shape = definitions()
+    except InstructionsError:
+        shape = None
+    values = {}
+    if shape is not None:
+        for layer, path in setup.paths(SOURCE_FILE.name):
+            values.update(load(path, shape, layer.label).roles)
+    for name, repository, clone in setup.source_rows():
+        values[f"{name}-repo"], values[f"path-to-{name}-repo"] = repository, clone
+    return values
+
+
 def _body(topics: list, section: str) -> str:
     chunks = [f"### {t.title}\n\n{t.text}" if section in TITLED else t.text for t in topics if t.section == section]
     return "\n\n".join(chunks)
