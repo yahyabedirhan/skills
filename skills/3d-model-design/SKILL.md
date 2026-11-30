@@ -49,6 +49,7 @@ Write down, in a few lines, what the model is and what it is for:
 - **Subject:** what it is, which version or year of it, and what is in and out of scope, such as "the stadium bowl as a spectator sees it, not the corridors behind the stands".
 - **Quality level:** one of **blockout** (shape only), **game-ready** (recognisable, light, textured) or **hero** (detailed enough to pass for the real thing up close). The level decides how many passes the plan holds and when to stop.
 - **Where it runs:** for WebGL and 3D Studio, the delivery budgets: triangles, draw calls, texture memory and file size. Detail and speed are separate concerns: build the detail, then deliver it fast with the techniques in [webgl-delivery.md](references/webgl-delivery.md).
+- **Day and night:** whether the model must read at night under its own lights. When it must, read [night-readiness.md](references/night-readiness.md) before the plan, because fixtures and glazing are geometry the plan has to hold.
 - **Identity rules:** whether names, logos, crests or plates may appear. Ask when the subject carries any, because the answer changes the textures.
 - **The quality benchmark:** a model or viewer of a similar subject at the quality the user wants, used for a side-by-side craft comparison, not for scoring.
 
@@ -151,6 +152,7 @@ Each lesson came from a real build; the reason beside it is what makes it genera
 - [scoring.md](references/scoring.md): the measures, the fair comparison render, the ruler, the noise band, the keep rule, diagnosis maps, the ceiling, the craft checklist and the plateau rule.
 - [construction.md](references/construction.md): the techniques that build parts, and when each fits.
 - [materials-and-textures.md](references/materials-and-textures.md): PBR materials, atlases, traced material maps, decals and baking.
+- [night-readiness.md](references/night-readiness.md): fixtures, glazing, measured light colour and power, the night ruler and lights in WebGL.
 - [webgl-delivery.md](references/webgl-delivery.md): GLB export, budgets, instancing, levels of detail and progressive quality.
 - [toolkit.md](references/toolkit.md): the free tools, what each is for and how to drive it.
 - [project-layout.md](references/project-layout.md): the folder of a model project, its checkpoints, its journal and its 3D Studio project.
