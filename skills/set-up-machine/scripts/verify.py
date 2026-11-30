@@ -11,7 +11,7 @@ It reads the machine and writes nothing. The steps:
 2. Print two global lines:
    - setup: names every source; the source list and the default-pattern files are readable and
      combine, and the shared global instructions file (`~/.config/agents/AGENTS.md`) equals what
-     `render.py instructions` prints, through the same function, so nothing is derived twice;
+     `compose.py instructions` prints, through the same function, so nothing is derived twice;
      a gap when an optional install group has no answer in `~/.config/agents/machine.json`.
      It checks structured data and drift only: what a source holds and whether it fits the source's
      purpose is the agent's judgement, and no check reads it;
@@ -103,7 +103,7 @@ def select(harness, env) -> tuple:
 
 
 def setup_line(ctx) -> tuple:
-    """(status, text): the source list and default-pattern files, and the shared file against `render.py instructions`."""
+    """(status, text): the source list and default-pattern files, and the shared file against `compose.py instructions`."""
     setup = ctx.setup
     if setup.errors:
         return "FAIL", "; ".join(p.short() for p in setup.errors)
@@ -121,22 +121,22 @@ def setup_line(ctx) -> tuple:
     error = shared_file_drift(ctx.home / sources.SHARED, want)
     if error:
         return "FAIL", error
-    text = "; ".join([f"{setup.names()}: the shared file matches render.py instructions"] + notes)
+    text = "; ".join([f"{setup.names()}: the shared file matches compose.py instructions"] + notes)
     return ("gap", f"{text}; " + "; ".join(gaps)) if gaps else ("ok", text)
 
 
 def shared_file_drift(path: Path, want: str):
-    """None when the shared file is exactly the rendered text, else what differs, with its first line."""
+    """None when the shared file is exactly the composed text, else what differs, with its first line."""
     try:
         have = path.read_text()
     except OSError:
-        return f"no {path}: write the output of render.py instructions there"
+        return f"no {path}: write the output of compose.py instructions there"
     if have == want:
         return None
     have_lines, want_lines = have.split("\n"), want.split("\n")
     line = next((i for i, (a, b) in enumerate(zip(have_lines, want_lines)) if a != b),
                 min(len(have_lines), len(want_lines)))
-    return (f"{path} differs from render.py instructions from line {line + 1}: show the diff, "
+    return (f"{path} differs from compose.py instructions from line {line + 1}: show the diff, "
             "and move a hand-edited line into its setup/instructions.toml")
 
 

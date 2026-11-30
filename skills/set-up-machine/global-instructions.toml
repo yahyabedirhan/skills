@@ -1,7 +1,7 @@
 version = 1
 
 # The fixed parts of the shared global instructions file, `~/.config/agents/AGENTS.md`.
-# `scripts/render.py instructions` writes them around the topics and roles of each setup source's `setup/instructions.toml`.
+# `scripts/compose.py instructions` writes them around the topics and roles of each setup source's `setup/instructions.toml`.
 # `references/global-instructions.md` says what each part is for and what belongs in it.
 
 heading = "# Global agent instructions"

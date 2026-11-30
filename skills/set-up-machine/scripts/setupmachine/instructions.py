@@ -10,9 +10,9 @@ The steps:
 
 1. `load` reads one file and records a `SourceError` for each thing it refuses.
 2. `merge_errors` refuses a topic id or a role that two files both have, naming both.
-3. `render` puts the parts in their fixed order and returns the complete file text.
+3. `compose` puts the parts in their fixed order and returns the complete file text.
 
-`shared_file` runs the three for a loaded `sources.Setup`; `render.py instructions` prints its
+`shared_file` runs the three for a loaded `sources.Setup`; `compose.py instructions` prints its
 text, and `verify.py` compares the machine's shared file with it. Nothing here writes a file.
 
 It needs Python 3.11+ for `tomllib`. On an older Python, `load` records that as an error instead of
@@ -39,7 +39,7 @@ SECTION = "Default pattern > setup/instructions.toml"
 # their own: they follow the Environment defaults table.
 HEADINGS = {"agreement": "## Working agreement", "glossary": "## Glossary", "tool-glossary": None,
             "workflow": "## Personal workflow"}
-TITLED = {"tool-glossary", "workflow"}  # sections whose topics render as `### <title>`
+TITLED = {"tool-glossary", "workflow"}  # sections whose topics are composed as `### <title>`
 DEFAULTS = "## Environment defaults"
 TOP_KEYS = {"version", "roles", "topic"}
 TOPIC_KEYS = {"id", "section", "title", "text"}
@@ -198,7 +198,7 @@ def load(path: Path, shape: Shape | None = None, source: str = "") -> Loaded:
             error("bad-field", where, f"`section` is {section!r}", f"one of {', '.join(HEADINGS)}",
                     "set `section` to the shared file section the topic belongs in")
         elif section in TITLED and (not isinstance(title, str) or not title.strip()):
-            error("bad-field", where, f"a {section} topic has no `title`", "a `title`, rendered as `### <title>`",
+            error("bad-field", where, f"a {section} topic has no `title`", "a `title`, composed as `### <title>`",
                     "add `title = \"<topic>\"`")
         elif section not in TITLED and title is not None:
             error("bad-field", where, f"a {section} topic has a `title`", f"no `title` in the {section} section",
@@ -236,7 +236,7 @@ def merge_errors(sources: list) -> list:
     return errors
 
 
-def render(sources: list, source_rows: list, shape: Shape | None = None) -> str:
+def compose(sources: list, source_rows: list, shape: Shape | None = None) -> str:
     """The complete shared file from loaded sources that have no errors, in list order.
 
     `source_rows` is one (name, repository, clone) per source in the source list, in list order:
@@ -310,7 +310,7 @@ def shared_file(setup) -> tuple:
     errors += merge_errors(sources)
     if errors:
         return None, errors
-    return render(sources, setup.source_rows(), shape), []
+    return compose(sources, setup.source_rows(), shape), []
 
 
 def role_values(setup) -> dict:

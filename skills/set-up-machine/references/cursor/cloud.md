@@ -18,7 +18,7 @@ Present when `/run/cursor/api.sock` is a socket. That is the VM, so a `--home` f
 - **Cloud section:** tells the agent, before other work, to follow this skill for harness `cursor`, environment `cloud`, as a first-time setup or a reconcile; to run `verify.py --harness cursor --env cloud`; and to stop and ask when a step needs more access.
 - **Cloud instructions file:** the file the key `setup/harnesses.json` > `harnesses` > `cursor` > `environments` > `cloud` > `instructions` names. The agent follows its `## Instructions` lines for the session.
 
-`~/.config/agents/AGENTS.md` is the shared file, written by the agent as on any machine from the output of `scripts/render.py instructions`, and the `setup` line checks it. Do not append the cloud-only lines to the shared file.
+`~/.config/agents/AGENTS.md` is the shared file, written by the agent as on any machine from the output of `scripts/compose.py instructions`, and the `setup` line checks it. Do not append the cloud-only lines to the shared file.
 
 - **Audit:** `ok` when `.cursor/environment.json` is a JSON object with an `install` string, the cloud instructions file has an `## Instructions` section, and the repo `AGENTS.md` has a 'Cursor Cloud specific instructions' section that names that file's path. `FAIL` when the environment is declared and one of those is missing. `gap` when the repo has no environment file and `setup/harnesses.json` names no cloud instructions, or when there is no clone to read.
 

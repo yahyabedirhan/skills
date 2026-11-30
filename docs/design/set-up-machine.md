@@ -7,9 +7,9 @@ A newcomer needs three facts first:
 It reads every setup source in the source list, `~/.config/agents/sources.toml`, in order, and one reference per harness, proposes one diff, and writes it.
 A source with a `setup/` folder speaks for itself; the agent reads a source without one as a whole, and records what it takes in a machine record.
 No script writes a harness file.
-Code does the deterministic part: the agent never builds the shared global instructions file by hand, it writes what `render.py` prints.
+Code does the deterministic part: the agent never builds the shared global instructions file by hand, it writes what `compose.py` prints.
 - Four scripts exist.
-The **renderer**, `scripts/render.py`, prints the complete shared file from the sources' `setup/instructions.toml`, or their combined `installs.json`, and writes nothing, or each problem with a stable code.
+The **composer**, `scripts/compose.py`, prints the complete shared file from the sources' `setup/instructions.toml`, or their combined `installs.json`, and writes nothing, or each problem with a stable code.
 The **cloud bootstrap**, `scripts/cloud_bootstrap.py`, leaves a cloud session the steps to set itself up, and sets nothing up itself.
 The **hook**, `scripts/pre_tool_hook.py`, runs before every tool call and refuses what the rule table denies.
 The **verifier**, `scripts/verify.py`, reads the machine and prints one table: a harness environment on each row, a setup area in each of five columns, and the declared config in a sixth.
@@ -33,7 +33,7 @@ Everything about one harness sits in `harnesses/<harness>/` and `references/<har
 - **Machine record**: `~/.config/agents/sources/<name>/setup/`, the default-pattern files the agent recorded for one source on this machine, read in its source's list position; a record's file replaces the source's file of the same name.
 - **Default pattern**: the `setup/` files, each optional, and how sources combine, in `skills/set-up-machine/references/setup-source.md` > 'Default pattern'.
 - **Instruction topic**: one `[[topic]]` of a `setup/instructions.toml`, with an `id` unique across all sources and records, a `section`, a `title` where the section needs one, and its Markdown `text`. `instructions.Topic` holds it.
-- **Shared file render**: the complete shared file, from the fixed parts and roles in `global-instructions.toml`, the topics and roles of every source, and two rows per source from the source list. `instructions.render` builds it; `render.py` prints it and `verify.py` compares the machine's file with it.
+- **Shared file composition**: the complete shared file, from the fixed parts and roles in `global-instructions.toml`, the topics and roles of every source, and two rows per source from the source list. `instructions.render` builds it; `compose.py` prints it and `verify.py` compares the machine's file with it.
 - **Combined setup**: what every source and record asks for together, by the combine rules of 'Default pattern'. `sources.Setup` holds it, with its problems and notes.
 - **Problem**: one finding with a stable code; `problems.Problem` holds it, and every script prints it the same way.
 - **Harness**: one coding agent, with the environments it runs in; `skills/set-up-machine/SKILL.md` > 'Harnesses' lists them. Each environment knows its own paths, its hook payload, and how to check each setup area.
@@ -45,7 +45,7 @@ Everything about one harness sits in `harnesses/<harness>/` and `references/<har
 ```text
 agent ──reads──▶ SKILL.md ──▶ references/<harness>/<env>.md ──▶ writes the environment's files
 agent ──reads──▶ sources.toml ──▶ each source's setup/ + its machine record, in list order ──combine──▶ one Setup   (the skill never writes a source)
-agent ──runs──▶ render.py instructions ──▶ instructions.shared_file(Setup) ──▶ the text the agent diffs and writes
+agent ──runs──▶ compose.py instructions ──▶ instructions.shared_file(Setup) ──▶ the text the agent diffs and writes
 harness ──calls──▶ pre_tool_hook.py ──▶ hook.decide ──▶ rules + personal rows
 verify.py ──▶ global checks (source list, shared file == instructions.shared_file(Setup), rule samples)
           ──▶ for h in ALL: h.check_<area>() ──▶ table
@@ -71,7 +71,7 @@ skills/set-up-machine/
 └── scripts/
     ├── cloud_bootstrap.py      # cloud setup script: leaves the agent the bootstrap steps and one allow rule
     ├── pre_tool_hook.py        # entry: payload in → decide → the harness's answer out
-    ├── render.py               # entry: print the shared file or the combined installs; problems to stderr or --json, exit 1
+    ├── compose.py               # entry: print the shared file or the combined installs; problems to stderr or --json, exit 1
     ├── verify.py               # entry: global checks, the table, the exit code
     └── setupmachine/
         ├── rules.py            # load and validate rows; glob and MCP-name helpers
@@ -79,7 +79,7 @@ skills/set-up-machine/
         ├── hook.py             # decide(call, rows) → deny, ask, report or nothing
         ├── sources.py          # the source list, every source's and record's setup/ files, and how they combine
         ├── errors.py           # SourceError and Note: the code, source, file, place, fix and contract section
-        ├── instructions.py     # load setup/instructions.toml, refuse duplicates across sources, render the shared file
+        ├── instructions.py     # load setup/instructions.toml, refuse duplicates across sources, compose the shared file
         ├── checks.py           # Cell, Context and the helpers every harness check shares
         └── harnesses/
             ├── __init__.py     # ALL: the one list of environments; --harness and --env select from it
@@ -117,12 +117,12 @@ agent
   Inspect   read the source list; read each source as Source reading says, proposing a machine record
             for one without setup/; read each references/<h>.md for each harness found;
             ask once per optional install group this machine hasn't answered (machine.json)
-  Render    render.py instructions; on a problem, fix the source with its fix and rerun; ask only for a judgement
-  Diff      the shared file against the render; per harness: shared file link or copy, own instructions, rule entries, hook wiring,
+  Compose   compose.py instructions; on a problem, fix the source with its fix and rerun; ask only for a judgement
+  Diff      the shared file against the composed file; per harness: shared file link or copy, own instructions, rule entries, hook wiring,
             memory off, declared config keys, plugins, skills and commands from installs.json
   Approve   one approval (installs-only diffs need none)
   Back up   ~/.config/agents/backups/<UTC time>/
-  Write     exactly the approved diff; the shared file is the render, as it is
+  Write     exactly the approved diff; the shared file is the composed file, as it is
   Verify    python3 scripts/verify.py
   Live      a real session of each harness in the session host, one probe each,
             then the disk and the screen read (references/live-check.md)
@@ -159,7 +159,7 @@ pre_tool_hook.py --harness cursor
 
 - **One kind of source, combined, not one setup per source.** Any repo can be a source, and a machine reads any number of them in list order. Every source is read the same way: a `setup/` folder speaks for itself, and the agent reads a source without one and records what it takes in a machine record, in the same default pattern. Every check after the load sees one setup. A topic id, a role and a permission id have one owner across all sources and records, so a deny can't be loosened and nothing wins silently; installs are concatenated, and a harness file of one kind comes from the last source that names it. The skill never names a kind of source: each source's purpose is its owner's, in their own instructions.
 
-- **The shared file is rendered by code, checked by the same code.** The agent used to rebuild the shared file by hand and the verifier derived it again by slicing Markdown, so the two could disagree. Now `instructions.render` builds the whole file from TOML sources, and both `render.py` and `verify.py` call it: one derivation, no string matching. The agent keeps the judgement: the diff and its approval, errors the code reports, a hand-edited line to move into a source, a harness's format change, and the live check. A topic id or a role in two sources is an error, never a silent winner.
+- **The shared file is composed by code, checked by the same code.** The agent used to rebuild the shared file by hand and the verifier derived it again by slicing Markdown, so the two could disagree. Now `instructions.render` builds the whole file from TOML sources, and both `compose.py` and `verify.py` call it: one derivation, no string matching. The agent keeps the judgement: the diff and its approval, errors the code reports, a hand-edited line to move into a source, a harness's format change, and the live check. A topic id or a role in two sources is an error, never a silent winner.
 
 ## Extensibility
 

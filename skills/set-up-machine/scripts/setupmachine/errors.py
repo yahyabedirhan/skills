@@ -1,4 +1,4 @@
-"""The errors the source loader and the renderer report, in a form an agent can act on without asking.
+"""The errors the source loader and the composer report, in a form an agent can act on without asking.
 
 Each error has a stable code from `references/setup-source.md` > 'Error codes', the source it came
 from, the file, where in the file, what is wrong, what the contract expects, the contract section that

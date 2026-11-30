@@ -63,7 +63,7 @@ A record's file replaces the source's file of the same name, so a record can nar
 A record's other files are added to what the source gives.
 
 - **Writing:** the agent writes a record only on approval, shown in the run's diff as each file's full content.
-- **Instructions that change what scripts read:** when a source's `instructions` change what the scripts would read from the default pattern, such as leaving out the source's `setup/installs.json`, the agent records that in the record, such as a narrower `installs.json`. `render.py` and `verify.py` follow the record.
+- **Instructions that change what scripts read:** when a source's `instructions` change what the scripts would read from the default pattern, such as leaving out the source's `setup/installs.json`, the agent records that in the record, such as a narrower `installs.json`. `compose.py` and `verify.py` follow the record.
 - **Refreshing:** when the source or its `instructions` change, the agent reads the source again and proposes the record's changes in the diff.
 - **Ownership:** the agent never edits a source the user doesn't own. What it takes from such a source goes into the record.
 
@@ -94,7 +94,7 @@ A record's file of the same name replaces its source's file before they combine,
 
 ### `setup/instructions.toml`
 
-The roles and the instruction topics set-up-machine renders into the shared file, with the owner's notes on them as TOML comments:
+The roles and the instruction topics set-up-machine composes into the shared file, with the owner's notes on them as TOML comments:
 
 ```toml
 version = 1
@@ -117,14 +117,14 @@ text = """
 - **`[[topic]]`:** one piece of the shared file, with these keys and no other:
   - `id`: a name for the topic, unique across all sources and records, such as `git-commits`. It lets a topic move between sources whole, and lets an error name it.
   - `section`: `agreement` for the Working agreement, `glossary` for the Glossary, `tool-glossary` for a tool glossary after the Environment defaults table, or `workflow` for the Personal workflow.
-  - `title`: required for `tool-glossary` and `workflow`, where the topic renders as `### <title>`; absent for `agreement` and `glossary`, whose topics are joined by a blank line under their section.
+  - `title`: required for `tool-glossary` and `workflow`, where the topic is composed as `### <title>`; absent for `agreement` and `glossary`, whose topics are joined by a blank line under their section.
   - `text`: the topic's Markdown body, copied as it is, without its surrounding blank lines.
-- **Comments:** notes, such as why a role has its value, stay in the source; nothing renders them.
+- **Comments:** notes, such as why a role has its value, stay in the source; nothing composes them.
 - **The old format,** `setup/instructions.md`, is never read. A source that still has it is the error `old-instructions-md`.
 - There are no modes to extend, override or reorder another source's topic: a topic lives in one file.
 - Check every topic against the team test in `global-instructions.md` > 'Personal workflow'.
 
-`global-instructions.md` > 'Shared file generation' says how the agent writes the shared file from these files.
+`global-instructions.md` > 'Shared file composition' says how the agent writes the shared file from these files.
 
 ### `setup/permissions.json`
 
@@ -193,7 +193,7 @@ Without the file in any source, set-up-machine installs `<skills-repo>`.
   - An optional group installs only on a machine whose user said yes to it. Each machine keeps its answers in `~/.config/agents/machine.json`, as `{"groups": {"<group>": true}}`.
   - **When an optional group has no answer on this machine:** in Inspect, ask the user once per group, naming the group, its `summary` and its entries, and record the answer in `machine.json` with the diff. Until then `verify.py` reports the group on its `setup` line as a `gap`.
   - An entry of a group this machine said no to is an `n/a` line naming the group. Nothing installed is removed: a group the user drops later leaves its installs for the user to remove.
-- **Placeholders:** any string value in an entry, such as a skills `source` or a command's `check` and `install`, may name a role as `<role>`. A script replaces it with the role's value before it checks or uses the entry, and `render.py installs` prints the replaced list.
+- **Placeholders:** any string value in an entry, such as a skills `source` or a command's `check` and `install`, may name a role as `<role>`. A script replaces it with the role's value before it checks or uses the entry, and `compose.py installs` prints the replaced list.
   - The roles are the ones the shared file gives a value: each role a source's `setup/instructions.toml` sets, and each source's two rows, `<name>-repo` and `path-to-<name>-repo`. A role no source sets has no value.
   - A placeholder is exactly `<`, a name of lowercase letters, digits and `-` that starts with a letter or digit, and `>`. Every match is a placeholder, so a command never writes such a word in angle brackets as literal text. Other text in angle brackets, such as `< file`, `<X>` or `<a b>`, is not a placeholder and stays as written. Object keys are never replaced.
   - The value replaces the placeholder exactly as the shared file's Tool cell shows it, such as `~/code/setup`. A shell expands a leading `~/` only outside quotes, so write a path placeholder unquoted at the start of a word, such as `test -d <path-to-setup-repo>/tools`.
@@ -426,13 +426,13 @@ instructions = "Take only the review rules from home/AGENTS.md. Skip its install
 ```
 
 The agent takes only the review lines into the record's `instructions.toml`.
-When the team adds a `setup/installs.json` later, the agent records an empty `installs.json`, `{}`, in the record, which replaces the source's file, so `render.py installs` leaves the team's installs out.
+When the team adds a `setup/installs.json` later, the agent records an empty `installs.json`, `{}`, in the record, which replaces the source's file, so `compose.py installs` leaves the team's installs out.
 
 ## Error codes
 
-The scripts, `render.py` and `verify.py` through `scripts/setupmachine/sources.py` and `instructions.py`, report an error for a default-pattern file that exists but breaks its format or a combine rule.
+The scripts, `compose.py` and `verify.py` through `scripts/setupmachine/sources.py` and `instructions.py`, report an error for a default-pattern file that exists but breaks its format or a combine rule.
 Each error has the code, the source, the file, the place in the file, the detail, the expected value, the fix and the contract section.
-`render.py` prints them on stderr and exits 1; `render.py --json` prints the same fields as JSON; `verify.py` fails its `setup` line with each one.
+`compose.py` prints them on stderr and exits 1; `compose.py --json` prints the same fields as JSON; `verify.py` fails its `setup` line with each one.
 
 | Code | Meaning | Contract section | Fix |
 |---|---|---|---|
@@ -441,7 +441,7 @@ Each error has the code, the source, the file, the place in the file, the detail
 | `missing-clone` | A source isn't cloned at its `clone`, or `--source` names no folder. | 'Source list' | Clone the repository there, or fix `clone`. |
 | `duplicate-source` | Two sources have the same `name` or `repository`. | 'Source list' | Rename or remove one. |
 | `name-clash` | A source's rows would have the name of a defined role. | 'Source list' | Rename the source. |
-| `no-source` | `render.py` ran with a source list that names no source. | 'Source list' | Add a source, or keep the shared file as its own source. |
+| `no-source` | `compose.py` ran with a source list that names no source. | 'Source list' | Add a source, or keep the shared file as its own source. |
 | `bad-toml` | A TOML file isn't valid TOML. | 'Source list', or the file's section of 'Default pattern' | Correct the syntax at the line named. |
 | `bad-json` | A JSON file isn't valid JSON, or isn't an object. | The file's section of 'Default pattern' | Correct the syntax at the line and column named. |
 | `bad-version` | `version` is missing or isn't `1`. | The file's section | Set `version` to `1`. |

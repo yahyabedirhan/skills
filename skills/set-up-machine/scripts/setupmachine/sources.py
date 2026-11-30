@@ -11,7 +11,7 @@ of the same name, so the agent can narrow what a source gives this machine. A so
 and the agent records their effect in the machine record. The default-pattern files:
 
 - `setup/instructions.toml`: the roles and topics of the shared global instructions file, which
-  `instructions.py` reads and renders;
+  `instructions.py` reads and composes;
 - `setup/permissions.json`: personal permissions, rows in the rule table's format;
 - `setup/installs.json`: the skills, plugins and commands every machine gets, and its install groups;
 - `setup/harnesses.json`: where each harness's own instructions and declared config are;
@@ -23,7 +23,7 @@ The steps: read the source list, find each clone and record, read each default-p
 combine them by the rules in `references/setup-source.md` > 'Default pattern', and record one `SourceError`
 for each file that is malformed or breaks a combine rule, and one `Note` for each source with no
 `setup/` folder and no record, which the agent reads by judgement. Errors are recorded, never raised.
-The verifier prints them as FAIL lines, and `render.py` prints them and exits 1. The hook uses only
+The verifier prints them as FAIL lines, and `compose.py` prints them and exits 1. The hook uses only
 `personal_rows`.
 
 The old pointer, `~/.config/agents/source.md`, is read once, only to propose the source list with the
@@ -203,9 +203,9 @@ def read_sources(home: Path, overrides: dict | None = None) -> Setup:
     folder and no machine record. Errors are recorded, never raised.
 
     `overrides` maps a source name to a clone to read instead of the one the list names, as
-    `render.py --source` gives it; a name the list doesn't have is added at the end. With an
+    `compose.py --source` gives it; a name the list doesn't have is added at the end. With an
     override, a missing source list is no error. The source rows still come from the list,
-    so a render from another checkout describes this machine."""
+    so a composition from another checkout describes this machine."""
     setup, overrides = Setup(home=home, list_path=home / SOURCE_LIST), overrides or {}
     listed = _read_list(setup, bool(overrides))
     for source in setup.sources:

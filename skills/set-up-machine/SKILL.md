@@ -24,7 +24,7 @@ Set up every selected harness and environment from its sources, as [Harnesses](#
 
 ## Outputs
 
-- **Shared global instructions file**, `~/.config/agents/AGENTS.md`, which every harness reads: the output of `scripts/render.py instructions`, built from `global-instructions.toml` and `setup/instructions.toml`.
+- **Shared global instructions file**, `~/.config/agents/AGENTS.md`, which every harness reads: the output of `scripts/compose.py instructions`, built from `global-instructions.toml` and `setup/instructions.toml`.
 - **Harness instructions**, for a harness whose `instructions` file `setup/harnesses.json` names: Cursor's `~/.cursor/rules/harness-instructions.mdc` and Claude Code's `~/.claude/rules/harness-instructions.md`, as `references/setup-source.md` > 'Harness instructions file' describes.
 - Each harness's permission entries, from the rule table and the personal permissions.
 - The **pre-tool hook**, `scripts/pre_tool_hook.py`, run before every tool call.
@@ -59,7 +59,7 @@ Set up every selected harness and environment from its sources, as [Harnesses](#
      - for a source without one, read it as a whole, decide what fits the default pattern, and propose it as the source's machine record in the diff;
      - when a source's `instructions` change what the scripts would read from the default pattern, record that in the machine record too;
      - follow the owner's rules on each source's purpose; a line that doesn't fit is a note in the report.
-   - **The rendered shared file:** run `python3 <skill-folder>/scripts/render.py instructions`. Its output is what the shared file must hold; don't build the file by hand. `render.py installs` prints the combined install list the same way.
+   - **The composed shared file:** run `python3 <skill-folder>/scripts/compose.py instructions`. Its output is what the shared file must hold; don't build the file by hand. `compose.py installs` prints the combined install list the same way.
    - **When a script reports an error:** fix the file in the source with the error's fix and contract section, and run the script again. Ask the user only for a judgement: which source owns a role or a topic, or what to take from a source not in the default pattern. For a source the user doesn't own, put the fix in its machine record. Leave the shared file out of the diff until it renders.
    - **Codex and Pi:** use one resolved Codex config home, and one resolved Pi agent folder, throughout setup and verification.
    - **When `setup/installs.json` has an optional group this machine hasn't answered:** ask the user once per group, with its summary and entries, and record the answer in `~/.config/agents/machine.json` through the diff.
@@ -69,7 +69,7 @@ Set up every selected harness and environment from its sources, as [Harnesses](#
    - **When the machine is remote or headless, such as a VPS:** read `references/remote-machine.md` first.
    - **When the harness is Grok Bot:** its instructions go into memory, not files. Follow `references/grok-bot/desktop.md` > 'Instructions' for apply, reconcile and audit.
    - **When trying a change without touching the real machine:** run the steps against a copy of the home folder in the project's `.scratch/`, and check it with `verify.py --home <copy>`. Start no harness there, since it would read the real login.
-2. **Propose one diff** that brings each harness in line with the rule table, the shared file's shape and personal parts, the source list and machine records, memory off, the hook wired, each harness's declared config, and the installs: every skill and command `setup/installs.json` lists for this machine, each selected installation up to date. Include harness upgrades and plugin updates, not only missing installs. Give every harness found its own section, listing each gap its reference names and the hook's blind spots. For the shared file, the diff is the unified diff between the file and `render.py instructions`. A line only the shared file holds, such as a hand edit, is proposed as a topic in a `setup/instructions.toml` in the same diff, as `references/global-instructions.md` > 'Shared file generation' says. Read `references/global-instructions.md` whenever a global instructions file is in the diff.
+2. **Propose one diff** that brings each harness in line with the rule table, the shared file's shape and personal parts, the source list and machine records, memory off, the hook wired, each harness's declared config, and the installs: every skill and command `setup/installs.json` lists for this machine, each selected installation up to date. Include harness upgrades and plugin updates, not only missing installs. Give every harness found its own section, listing each gap its reference names and the hook's blind spots. For the shared file, the diff is the unified diff between the file and `compose.py instructions`. A line only the shared file holds, such as a hand edit, is proposed as a topic in a `setup/instructions.toml` in the same diff, as `references/global-instructions.md` > 'Shared file composition' says. Read `references/global-instructions.md` whenever a global instructions file is in the diff.
 
    Work out what each harness should hold, from `rules.json`, the personal permissions, the shared file's shape and the harness's reference, and compare it with what the machine holds. Write the whole diff: per harness and file, the exact entries or a unified diff, each line marked:
 
@@ -85,7 +85,7 @@ Set up every selected harness and environment from its sources, as [Harnesses](#
 3. **Ask once** for one approval of the whole diff. A change after that needs a new approval.
    - **When the diff holds only `added` and `updated` installs from `setup/installs.json`:** write it without asking, since the user approved that list by writing it.
 4. **Back up** every file the diff changes or removes. Before writing any file, copy each one into `~/.config/agents/backups/<UTC time as YYYYmmddTHHMMSSZ>/`, at its path relative to the home folder, such as `.claude/settings.json`. Copy a symlink as a link.
-5. **Write** exactly the approved diff. Write the shared file as the output of `render.py instructions`, as it is. Run any install command first, such as a skill the diff installs. If one fails, stop subsequent writes and report what changed before the failure. Check configuration and guardrail compatibility after upgrades; report failures rather than making an old snapshot the desired state. In JSON and TOML files, change only the keys the diff names and keep the rest. Write through a symlink to its target.
+5. **Write** exactly the approved diff. Write the shared file as the output of `compose.py instructions`, as it is. Run any install command first, such as a skill the diff installs. If one fails, stop subsequent writes and report what changed before the failure. Check configuration and guardrail compatibility after upgrades; report failures rather than making an old snapshot the desired state. In JSON and TOML files, change only the keys the diff names and keep the rest. Write through a symlink to its target.
 6. **Verify** with `python3 <skill-folder>/scripts/verify.py`, where `<skill-folder>` is this skill's installed folder. It needs Python 3.11+, for `tomllib`, and the standard library only, and it writes nothing; an older Python gets one line that says so. The run passes when [Verification](#verification) holds. Then inspect again until the diff changes nothing: no pending `added`, `updated`, `tightened` or `removed` line. Report the backup folder, what's wired, the gaps, and the stricter and extra entries.
 
    The verifier checks persisted configuration, not upstream releases. Complete the freshness checks from Inspect before you report that every installation is the latest.
@@ -98,7 +98,7 @@ Set up every selected harness and environment from its sources, as [Harnesses](#
 Two global lines, then one table, then one detail line per `FAIL` and `gap` cell:
 
 ```text
-setup  ok    shared (<owner>/<shared-repo>) + private (<owner>/<private-repo>): the shared file matches render.py instructions
+setup  ok    shared (<owner>/<shared-repo>) + private (<owner>/<private-repo>): the shared file matches compose.py instructions
 rules  ok    38 rows and 2 personal permissions, 197 samples
 
 harness      instructions  guardrails    sandbox       plugins       skills        config
@@ -108,7 +108,7 @@ Cursor       FAIL          ok            ok            ok            ok         
 FAIL  Cursor instructions: ~/.cursor/rules/global-instructions.mdc is stale; generate it again
 ```
 
-- **`setup`:** the source list and every default-pattern file of each source and record are readable and combine with no error, and the shared file equals the output of `render.py instructions`, checked through the same function. It names every source it read, and each note. `n/a` when the source list names none. `gap` when an optional install group has no answer on this machine yet. It checks structured data and drift only, never what a source holds or its purpose.
+- **`setup`:** the source list and every default-pattern file of each source and record are readable and combine with no error, and the shared file equals the output of `compose.py instructions`, checked through the same function. It names every source it read, and each note. `n/a` when the source list names none. `gap` when an optional install group has no answer on this machine yet. It checks structured data and drift only, never what a source holds or its purpose.
 - **`rules`:** every sample of every rule-table row and personal permission gets its row's answer from the hook.
 - **A row per harness present.** Each cell is `ok`, `FAIL`, `gap` when the harness can't do it or the check can't see it, or `n/a` when the area doesn't apply. The columns:
   - `instructions`: the harness reads the shared file, its own instructions from `setup/harnesses.json` when named, and memory is off;
@@ -173,7 +173,7 @@ A harness with environments has `references/<harness>/<env>.md` and `scripts/set
 
 ## References
 
-- [references/global-instructions.md](references/global-instructions.md): the shared file's shape, its generation by `render.py`, the roles in `global-instructions.toml`, the working agreement and glossaries, what counts as personal workflow, moving a harness's own file, and why memory stays off.
+- [references/global-instructions.md](references/global-instructions.md): the shared file's shape, its composition by `compose.py`, the roles in `global-instructions.toml`, the working agreement and glossaries, what counts as personal workflow, moving a harness's own file, and why memory stays off.
 - [references/rule-table.md](references/rule-table.md): a row's fields, its `match` kinds, the spellings a harness needs, and how personal permissions become harness entries.
 - [references/setup-source.md](references/setup-source.md): the setup source contract: the source list, source reading and machine records, the default pattern and how sources combine, source purpose, examples, and the error codes the scripts report.
 - [references/live-check.md](references/live-check.md): starting a real session of each harness, the probe, and reading what it did.
@@ -184,7 +184,7 @@ A harness with environments has `references/<harness>/<env>.md` and `scripts/set
 
 - [scripts/pre_tool_hook.py](scripts/pre_tool_hook.py): the pre-tool hook every harness calls before each tool call.
 - [scripts/cloud_bootstrap.py](scripts/cloud_bootstrap.py): run from a Claude Code cloud environment's setup script; it leaves the agent the steps to set the session up from its sources, as `references/claude-code/cloud.md` > 'Bootstrap' describes.
-- [scripts/render.py](scripts/render.py): prints what the sources generate, and writes nothing.
+- [scripts/compose.py](scripts/compose.py): prints what the sources compose, and writes nothing.
   - `instructions [--home <folder>] [--source <name>=<clone> ...] [--json]`: the complete shared file.
   - `installs` with the same options: every `setup/installs.json` combined, as JSON.
   - Notes on stderr. On an error, each one on stderr with its code, source, file, place, detail, expected value, fix and contract section, and exit 1; `--json` gives the same fields. Python 3.11+.
@@ -193,6 +193,6 @@ A harness with environments has `references/<harness>/<env>.md` and `scripts/set
   - `--grok-bot-rules`: prints the rule table and personal permissions as Grok Bot's Auto-review rules, as `references/grok-bot/desktop.md` > 'Guardrails' describes.
   - `--harness <harness> [--env <env>]`: keeps one harness's rows, or one environment's, such as `--harness cursor --env cloud`.
   - `--codex-trust-hash '<command>'`: prints the `trusted_hash` Codex needs for a hook command, as `references/codex/index.md` > 'Hook wiring' describes.
-- `scripts/setupmachine/`: the modules the scripts use. `sources.py` reads the source list and every source's and record's default-pattern files, and combines them. `instructions.py` loads and renders `setup/instructions.toml`. `errors.py` holds the error and the note every script reports. `harnesses/__init__.py` lists every environment in `ALL`. A harness is a package, `harnesses/<harness>/`, with one module per environment and the shared code in its `__init__.py`.
+- `scripts/setupmachine/`: the modules the scripts use. `sources.py` reads the source list and every source's and record's default-pattern files, and combines them. `instructions.py` loads `setup/instructions.toml` and composes the shared file. `errors.py` holds the error and the note every script reports. `harnesses/__init__.py` lists every environment in `ALL`. A harness is a package, `harnesses/<harness>/`, with one module per environment and the shared code in its `__init__.py`.
 - [references/opencode/opencode-plugin.js](references/opencode/opencode-plugin.js): the opencode plugin that calls the hook.
 - [references/pi/pi-extension.ts](references/pi/pi-extension.ts): the Pi extension that calls the hook and asks the user for ask rows.

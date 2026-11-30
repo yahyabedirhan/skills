@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""Print what the sources generate, so the agent shows it as a diff and writes it as it is.
+"""Print what the sources compose, so the agent shows it as a diff and writes it as it is.
 
-usage: `render.py instructions` [--home DIR] [--source NAME=PATH ...] [--json]
-       `render.py installs`     [--home DIR] [--source NAME=PATH ...] [--json]
+usage: `compose.py instructions` [--home DIR] [--source NAME=PATH ...] [--json]
+       `compose.py installs`     [--home DIR] [--source NAME=PATH ...] [--json]
 
 - `instructions` prints the complete shared global instructions file, `~/.config/agents/AGENTS.md`,
   from the sources' `setup/instructions.toml` and this skill's `global-instructions.toml`.
@@ -26,7 +26,7 @@ from __future__ import annotations
 import sys
 
 if sys.version_info < (3, 11):
-    sys.exit(f"render.py needs Python 3.11 or later, for tomllib; this is Python {sys.version.split()[0]}")
+    sys.exit(f"compose.py needs Python 3.11 or later, for tomllib; this is Python {sys.version.split()[0]}")
 
 import argparse  # noqa: E402
 import json  # noqa: E402
@@ -40,7 +40,7 @@ from setupmachine.errors import SourceError  # noqa: E402
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="Print what the sources generate. It writes nothing.")
+    parser = argparse.ArgumentParser(description="Print what the sources compose. It writes nothing.")
     parser.add_argument("what", choices=("instructions", "installs"))
     parser.add_argument("--home", type=Path, default=Path.home(), help="the home folder whose source list names the sources")
     parser.add_argument("--source", action="append", default=[], metavar="NAME=PATH",
@@ -60,7 +60,7 @@ def main() -> int:
     errors, output = list(setup.errors), None
     if not errors and not setup.sources:
         errors.append(SourceError("no-source", "source list", str(setup.list_path), "",
-                                "the source list names no source, so there is nothing to render",
+                                "the source list names no source, so there is nothing to compose",
                                 "one [[source]] or more", "Source list",
                                 "add a source to the list, or keep the shared file as its own source"))
     if not errors and args.what == "instructions":
