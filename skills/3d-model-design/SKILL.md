@@ -76,7 +76,11 @@ Then freeze the **ruler**, rescore the unchanged blockout to measure each view's
 
 Split the model into **parts**: pieces that one person could build alone and that the score can see separately, such as the roof, the facade columns and the stands of a stadium.
 For each part, write the technique that builds it, the references that show it, and the measure that proves it.
+Keep the parts as a **part tree**: the whole model at the root, its parts below it, and smaller named parts below those as the work goes deeper.
+Each part has its own **part ruler**, so the work on a small part is judged on that part.
 Find the repetition, such as seats, columns and windows, and plan it as one **module** placed many times, because repetition built by hand drifts and costs memory.
+When several parts or models share a module, such as one window type on four buildings, make it a **component**: one versioned module that each user pins.
+[construction.md](references/construction.md) > 'Part trees' and 'Components' have the rules.
 Order the passes from large to small: shape before materials, materials before details.
 [construction.md](references/construction.md) has the techniques and when each fits.
 
@@ -89,13 +93,15 @@ A blockout whose shape score is far from the target means the proportions or the
 ### Passes
 
 Raise the score one **pass** at a time.
-A pass names its one cause, such as "the roof edge is 2 m too low in the side view", changes only what that cause needs, rebuilds, and scores every view.
+A pass names its one cause and its one part, such as "the roof edge is 2 m too low in the side view", changes only what that cause needs, rebuilds, and scores every view.
+A pass on a part stays when the part's score rises beyond its noise band and the whole model's score does not fall beyond its own band, so a part cannot improve at the whole's cost.
 
 - **Before each pass:** read the **diagnosis maps** from the last score, find the largest loss, and name its cause.
 - **After each pass:** keep the change by the keep rule written before scoring: the overall score rose by more than its **noise band** and no check view fell by more than its band. Otherwise revert it and record why.
 - **When the ruler must change,** such as a new view or a better mask, make it a **ruler step** of its own and rescore the kept model on it, because a pass scored on a moved ruler proves nothing.
 - **Every few passes:** render the check views and the benchmark side by side, because the score can rise while the model gets worse where no score view looks.
 - **At a plateau:** stop and diagnose. Compute the **ceiling** of each measure, find which loss is structural and which is fixable, and either change the technique or report to the user that the measure has reached what this approach can give.
+- **When a part plateaus and covers enough pixels to measure,** split it into smaller named parts, each with its own part ruler, and continue on the part with the largest loss.
 - [materials-and-textures.md](references/materials-and-textures.md) covers material passes.
 
 ### Checkpoints

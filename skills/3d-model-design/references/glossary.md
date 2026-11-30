@@ -107,6 +107,14 @@ Use them the same way every time, and explain one to the user the first time it 
 
 **Keep rule**: the rule, written before a pass is scored, that decides whether the pass stays or is reverted.
 
+**Part tree**: the model's parts as a tree, with the whole model at the root. A part splits into smaller named parts when it plateaus.
+
+**Part ruler**: a ruler that scores one part inside its own mask in the model's views, with close crops where the part is small.
+
+**Component**: a module shared by several parts or models, with parameters, versions, its own references and a score taken over every place it is used. Each user **pins** one version.
+
+**Assembly**: a part or model built only by placing its children, so a child's change needs no change to the assembly.
+
 **Craft checklist**: the details a benchmark-quality model of the subject shows, each counted present or missing.
 
 **Journal**: the HTML page that tells how the model was built.

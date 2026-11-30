@@ -20,7 +20,8 @@ Open it in 3D Studio with `studio3d project open . --slug <project> --title "<Su
 ├── references/          # captures and photos, and manifest.json with each one's camera
 ├── scorecard/           # the score views, the measure code, targets and the self-test
 ├── build/               # Blender and Python scripts that build each part and the assembly
-├── parts/               # per-part notes, when a part needs more than its script says
+├── parts/               # the part tree, one folder per part with its notes and part ruler
+├── components/          # shared components, one folder per component with its versions and references
 ├── checkpoints/
 │   └── 003-roof-ring/   # one folder per checkpoint, numbered in order
 │       ├── score.json

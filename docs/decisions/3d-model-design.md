@@ -42,3 +42,11 @@ After each model built with the skill, compare its journal with the skill and fo
 - **Options:** Paid image-to-3D services: they cost money and lose the scale and repetition that architecture needs.
 - **Choice and why:** `toolkit.md` lists only free tools, and asks before any paid one.
 - **Consequences:** Generated meshes come only from local models and serve only as blockouts.
+
+## 2026-11-30: part trees, part rulers and components
+
+- **Status:** accepted
+- **Context:** In a world of many buildings, each object was improved and scored as one piece, so a detailed region, such as a gate's pavilions, could not show its own progress. Each object also rebuilt its own windows and cornices, so no improvement was shared.
+- **Options:** Score the whole model only: a small part's gain disappears in the whole's noise. Copy modules per model: a fix reaches one model only.
+- **Choice and why:** A part splits into named child parts when it plateaus and covers enough pixels to measure. Each part has a part ruler, and the whole model's score guards every part pass. A module used in two or more places becomes a versioned component that each user pins, and a new version lands only where the user's score holds.
+- **Consequences:** `construction.md` gains 'Part trees' and 'Components', and the project layout gains `components/`. A promoted part becomes a model of its own, and its parent becomes an assembly.
