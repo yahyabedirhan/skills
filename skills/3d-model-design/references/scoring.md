@@ -36,12 +36,13 @@ Score each reference against itself once: every measure must return 100. Anythin
 Materials blur away the grain, and lines need a camera within a few pixels, so neither sees joints, grain or weathering in a close photo whose camera solves only to decimetres.
 Add a fourth measure, **texture**, for such views:
 
-- **Compare statistics, not pixels.** Take each image's material classes from the image itself, inside its own silhouette, and sample patches of a fixed size in metres inside each class. Compare the radially averaged power spectrum, the local contrast and its histogram, and the dominant joint spacing and orientation from the autocorrelation. None of these needs the two images to align.
+- **Compare statistics, not pixels.** Sample patches of a fixed size in metres inside each image's own silhouette, and compare the radially averaged power spectrum, the relative contrast and its gradient histogram, and the joint spacing and orientation from the autocorrelation. None of these needs the two images to align.
+- **Leave colour out of it.** Divide each patch by its own mean luminance before every statistic, and group patches by each image's own luminance rank, not by colour classes. A first version on colour classes read a darker wall as better texture.
 - **Use the camera for the scale only:** the metres per pixel at the subject, read where the camera ray meets the object's volume. A 10 % error changes only the patch size.
-- **Score it on a render of the model as built.** A score render that reduces textures to flat classes, so that wallpaper earns nothing, also hides every grain and joint: one stone library changed no such render.
-- **Prove it before use.** The reference against itself scores 100; moved by 8 to 24 px it keeps 93 to 99; blurred at sigma 3 it falls to 54 to 66.
-- **Keep it off by default,** and turn it on per view as a ruler step. Report it beside the overall until its noise band is measured: five renders of one building gave a band of 1.0 to 1.3 points on its close views.
-- **Read it only where the grain is resolved,** as 'Close views for surfaces' below says. At 5 to 30 cm a pixel, one stone library moved texture by about 1 point either way; at 2.6 cm a pixel the same stone raised its joints from 66 to 78.
+- **Score it on a denoised render of the model as built.** A score render that reduces textures to flat classes hides every grain and joint, and an undenoised render's speckle reads as joints.
+- **Prove it before use.** The reference against itself scores 100; moved by 8 to 24 px it keeps above 90; blurred, tinted or re-exposed it must fall only for the blur; a flat wall, clean or speckled, must score as no texture.
+- **Keep it off by default,** and turn it on per view as a ruler step. Report it beside the overall until its noise band is measured: on the denoised render, five renders gave a band of 0.13 to 0.14 points, ten times tighter than on the undenoised score render.
+- **Read it only where the grain is resolved,** as 'Close views for surfaces' below says. At 5 to 30 cm a pixel, a library stone moved texture by about 1 point either way. At 2.6 cm a pixel the same stone raised its view by about 10 points.
 
 Weight each class by its share of the reference, so a large wall counts more than a small lamp.
 Average only the measures a view uses, and leave an unused measure empty rather than zero.
@@ -66,7 +67,7 @@ Without a band, any fall reads as a loss, so make no keep decision on a view wit
 Measure the band again when the albedo mode changes or a view is added.
 GPU renders differ on a few pixels between runs, so allow a small share of pixels to differ, or render the score on the CPU.
 A pass that changes the score by exactly 0.00 never reached the comparison: check that the build read the changed input, and never edit inputs while a checkpoint waits in a queue.
-A pass that gains far more than its change explains may have rendered something broken: a missing texture renders magenta with no error, and the texture measure read the magenta as +26 points. Compare each render's mean colour with its baseline's before you score it.
+A pass that gains far more than its change explains may have rendered something broken: a missing texture renders magenta with no error, and a texture measure read the magenta as +26 points. Check that every texture loads before you score a copied model. Compare each render's mean colour with its baseline's before you score it.
 
 ## Close views for surfaces
 
@@ -74,7 +75,7 @@ A measure sees a material only where the material is larger than a pixel and the
 Stone joints, grain and weathering live at centimetres, and far views see walls at decimetres a pixel, so a surface pass moves a far ruler only inside its noise: one stone library moved a far score by −0.02.
 
 - **Add close views as a ruler step** before the surface passes: photos at a few centimetres a pixel, with cameras solved on measured points on the surface itself, such as placed windows and columns. A camera solved on a coarse city mesh cannot be closer than the mesh's cells allow.
-- **Keep the far views as the guard,** and read a far ruler's revert and a close ruler's gain together. A weathering pass lost 1.03 on a far ruler and gained 36 texture points on a close view, where the photo's dark recesses show.
+- **Keep the far views as the guard,** and read a far ruler's revert and a close ruler's gain together. A weathering pass lost 1.03 on a far ruler and was reverted, yet gained clearly on a close view, where the photo's dark recesses show.
 - **Score grain and joints with the texture measure** above, on a render that carries them.
 
 ## The keep rule
