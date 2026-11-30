@@ -1851,3 +1851,23 @@ The spec is "Spec: every harness and project is set up and audited from the skil
   - The cloud bootstrap takes an optional dotfiles repo, attached and cloned before the setup repo. A named source that isn't cloned fails the `setup` line, and the cloud rows name it as a `gap`.
   - Grok Bot's instructions lock gains `dotfiles_sha`, the dotfiles repo's commit for its `setup/instructions.md`.
   - Where a change belongs between the two repos is `/maintain-environment`'s, as its decision of the same date says.
+
+## 2026-11-30: code renders the shared file from TOML sources; the agent keeps the judgement
+
+- **Status:** accepted
+- **Context:** The skill was agent-first: the agent rebuilt `~/.config/agents/AGENTS.md` by hand from each repo's `setup/instructions.md`, and `verify.py` derived the same parts again by slicing Markdown sections and table cells. The two derivations could disagree, a Markdown edit in a source could change what the slicer saw, and an agent spent a run reproducing text a script can produce exactly. This replaces the `instructions.md` merge rule of [2026-11-30: a dotfiles repo is a second setup source](#2026-11-30-a-dotfiles-repo-is-a-second-setup-source-read-before-the-workstation-repo), where a workstation role silently won over a dotfiles one, and the rule that the skill regenerates only the block between the `set-up-machine:rules` markers.
+- **Options:**
+  - Keep Markdown sources and the agent's rebuild, and harden the slicer. Rejected: two derivations of one file stay two places to drift, and the check still re-does the agent's work by string matching.
+  - Render from the Markdown sources in code. Rejected: a Markdown file has no keys, so an order, a title or an id would be read from headings and prose again.
+  - Structured TOML sources and one render function that both the agent's step and the verifier call.
+- **Choice and why:** TOML sources and one render. Each `setup/instructions.toml` has `[roles]` and `[[topic]]` entries with an `id`, a `section`, a `title` where the section needs one, and the Markdown `text`. `scripts/render.py instructions` prints the complete shared file, with the fixed parts and the roles' definitions from the skill's `global-instructions.toml`, and `verify.py` compares the file with the same function's output. Deterministic work is done by code; the agent does only what needs judgement: it shows the user the diff, gets approval, writes the output as it is, asks the user about an error the code reports, such as which repo a topic belongs in, proposes moving a hand-edited line into a source topic, follows a harness's format change, and runs the live check.
+  - A topic id or a role in both sources is an error naming both files, never a silent winner, so a public default can't be shadowed without notice; to override a dotfiles role, the key moves to the workstation repo.
+  - There are no `extend`, `override` or `after` modes: they wait for a real case.
+  - Unknown keys are errors, so a misspelt key fails instead of vanishing from the file.
+- **Consequences:**
+  - `verify.py` and `render.py` need Python 3.11 for `tomllib`, and say so on an older Python. The hook keeps Python 3.9, since it never reads TOML.
+  - A repo that still has `setup/instructions.md` fails the `setup` line until its parts move into `setup/instructions.toml`.
+  - Topics render in a fixed order, the dotfiles repo's before the workstation repo's in each section, so moving a topic between the repos can move it in the file.
+  - `handoff-folder` joins the roles, since the dotfiles repo sets it and an unknown role is an error.
+  - A hand edit to the shared file now fails the `setup` line with the first line that differs, and the agent proposes the line as a topic.
+  - Grok Bot's memory check compares the roles and topic texts, so a comment change leaves memory current.

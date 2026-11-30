@@ -6,7 +6,9 @@ A newcomer needs three facts first:
 - The **agent** sets up a machine.
 It reads the `setup/` folders of the two setup sources, the dotfiles repo and then the workstation repo, and one reference per harness, proposes one diff, and writes it.
 No script writes a harness file.
-- Three scripts exist.
+Code does the deterministic part: the agent never builds the shared global instructions file by hand, it writes what `render.py` prints.
+- Four scripts exist.
+The **renderer**, `scripts/render.py`, prints the complete shared file from the setup sources' `setup/instructions.toml`, or their merged `installs.json`, and writes nothing.
 The **cloud bootstrap**, `scripts/cloud_bootstrap.py`, leaves a cloud session the steps to set itself up, and sets nothing up itself.
 The **hook**, `scripts/pre_tool_hook.py`, runs before every tool call and refuses what the rule table denies.
 The **verifier**, `scripts/verify.py`, reads the machine and prints one table: a harness environment on each row, a setup area in each of five columns, and the declared config in a sixth.
@@ -29,6 +31,8 @@ Everything about one harness sits in `harnesses/<harness>/` and `references/<har
 - **Setup source**: a repo whose `setup/` folder the skill reads, found through the pointer `~/.config/agents/source.md`. There are two, either of which may be none:
   - the **dotfiles repo**, public, with the mechanics of the setup and nothing personal, read first;
   - the **workstation repo**, private, with everything personal, read second.
+- **Instruction topic**: one `[[topic]]` of a `setup/instructions.toml`, with an `id` unique across both sources, a `section`, a `title` where the section needs one, and its Markdown `text`. `instructions.Topic` holds it.
+- **Shared file render**: the complete shared file, from the fixed parts and roles in `global-instructions.toml` and the topics and roles of both sources. `instructions.render` builds it; `render.py` prints it and `verify.py` compares the machine's file with it.
 - **Merged setup**: what the two `setup/` folders ask for together, by the rules in `skills/set-up-machine/references/workstation.md` > 'Two sources'. `workstation.Setup` holds it.
 - **Harness**: one coding agent, with the environments it runs in; `skills/set-up-machine/SKILL.md` > 'Harnesses' lists them. Each environment knows its own paths, its hook payload, and how to check each setup area.
 - **Setup area**: instructions, guardrails, sandbox, plugins, skills. Five of the verifier's six columns.
@@ -39,8 +43,9 @@ Everything about one harness sits in `harnesses/<harness>/` and `references/<har
 ```text
 agent ──reads──▶ SKILL.md ──▶ references/<harness>/<env>.md ──▶ writes the environment's files
 agent ──reads──▶ dotfiles setup/ ──then──▶ workstation setup/ ──merge──▶ one Setup   (the skill never writes either repo)
+agent ──runs──▶ render.py instructions ──▶ instructions.shared_file(Setup) ──▶ the text the agent diffs and writes
 harness ──calls──▶ pre_tool_hook.py ──▶ hook.decide ──▶ rules + personal rows
-verify.py ──▶ global checks (pointer, shared file, rule samples)
+verify.py ──▶ global checks (pointer, shared file == instructions.shared_file(Setup), rule samples)
           ──▶ for h in ALL: h.check_<area>() ──▶ table
 ```
 
@@ -50,6 +55,7 @@ verify.py ──▶ global checks (pointer, shared file, rule samples)
 skills/set-up-machine/
 ├── SKILL.md                    # sources, outputs, the steps, verification
 ├── rules.json                  # the rule table, with samples per row
+├── global-instructions.toml    # the shared file's fixed parts, and each role's What it is and When none
 ├── references/
 │   ├── <harness>/              # one folder per harness
 │   │   ├── index.md            #   what its environments share, when it has more than one
@@ -63,12 +69,14 @@ skills/set-up-machine/
 └── scripts/
     ├── cloud_bootstrap.py      # cloud setup script: leaves the agent the bootstrap steps and one allow rule
     ├── pre_tool_hook.py        # entry: payload in → decide → the harness's answer out
+    ├── render.py               # entry: print the shared file or the merged installs; errors to stderr, exit 1
     ├── verify.py               # entry: global checks, the table, the exit code
     └── setupmachine/
         ├── rules.py            # load and validate rows; glob and MCP-name helpers
         ├── commands.py         # read shell text the way the shell runs it
         ├── hook.py             # decide(call, rows) → deny, ask, report or nothing
-        ├── workstation.py      # the pointer, both repos' setup/ files and their merge, the generated shared file
+        ├── workstation.py      # the pointer, both repos' setup/ files and their merge
+        ├── instructions.py     # load setup/instructions.toml, refuse duplicates across sources, render the shared file
         ├── checks.py           # Cell, Context and the helpers every harness check shares
         └── harnesses/
             ├── __init__.py     # ALL: the one list of environments; --harness and --env select from it
@@ -106,11 +114,12 @@ agent
   Inspect   read the dotfiles repo's setup/, then the workstation repo's, through the pointer,
             and each references/<h>.md for each harness found;
             ask once per optional install group this machine hasn't answered (machine.json)
-  Diff      per harness: shared file link or copy, own instructions, rule entries, hook wiring,
+  Render    render.py instructions; on an error, ask the user how to fix it at its source
+  Diff      the shared file against the render; per harness: shared file link or copy, own instructions, rule entries, hook wiring,
             memory off, declared config keys, plugins, skills and commands from installs.json
   Approve   one approval (installs-only diffs need none)
   Back up   ~/.config/agents/backups/<UTC time>/
-  Write     exactly the approved diff
+  Write     exactly the approved diff; the shared file is the render, as it is
   Verify    python3 scripts/verify.py
   Live      a real session of each harness in the session host, one probe each,
             then the disk and the screen read (references/live-check.md)
@@ -122,7 +131,7 @@ agent
 verify.main
   workstation.load(home)              → pointer, both repos' setup files merged, or FAIL naming the bad file
   global lines
-    setup    pointer + shared file match the generated text; names the sources read
+    setup    pointer + the shared file equals instructions.shared_file(setup); names the sources read
     rules    every rule sample gets its row's answer from hook.decide
   for h in ALL if h.present(home)
     row = [h.check_instructions(ctx), …, h.check_skills(ctx), h.check_config(ctx)]
@@ -147,6 +156,8 @@ pre_tool_hook.py --harness cursor
 
 - **Two setup sources, merged, not two setups.** The dotfiles repo can be public and read on any machine, such as a company machine, while the workstation repo stays private. Both have the same `setup/` layout, so one module reads both and merges them into one `Setup`. Every check after the merge sees one setup and doesn't know there were two. The workstation repo is read last, so it may override a public default where a rule allows it: a role's value, or a harness's file of one kind. Permission rows and install entries are never overridden: a duplicate is a `FAIL`, so a deny can't be loosened and an install can't be replaced without notice.
 
+- **The shared file is rendered by code, checked by the same code.** The agent used to rebuild the shared file by hand and the verifier derived it again by slicing Markdown, so the two could disagree. Now `instructions.render` builds the whole file from TOML sources, and both `render.py` and `verify.py` call it: one derivation, no string matching. The agent keeps the judgement: the diff and its approval, errors the code reports, a hand-edited line to move into a source, a harness's format change, and the live check. A topic id or a role in both sources is an error, never a silent winner.
+
 ## Extensibility
 
 | Change | What you touch |
@@ -154,6 +165,7 @@ pre_tool_hook.py --harness cursor
 | Add a harness | a row in `skills/set-up-machine/SKILL.md` > 'Harnesses'; `harnesses/<h>/<env>.py` with the names above; one line in `ALL`; `references/<h>/<env>.md` with the same headings |
 | Add an environment to a harness | its name in its row of `skills/set-up-machine/SKILL.md` > 'Harnesses'; `harnesses/<h>/<env>.py`, moving shared code into `harnesses/<h>/__init__.py`; one line in `ALL`; `references/<h>/<env>.md`, and `references/<h>/index.md` for what the environments share |
 | Add a Codex environment | add its adapter and reference page; keep local shared configuration separate from hosted execution |
+| Add a role | one `[[role]]` in `skills/set-up-machine/global-instructions.toml`; the table and the source check read it |
 | Add a global rule | one row with samples in `rules.json`; each harness reference already says how a row becomes native entries |
 | Add a setup area | the glossary's setup areas first; one `check_<area>` in every harness module; one column |
 | Declare a new config key | the `config` file in the dotfiles repo or the workstation repo only; the `config` column compares every key it sets |
