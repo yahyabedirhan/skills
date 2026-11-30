@@ -55,5 +55,27 @@ A file beside a skill's `SKILL.md` that the skill copies into a project and fill
 **Lock file**:
 The `skills-lock.json` file that the `skills` CLI writes for an install, naming where each installed skill came from.
 
+**Setup source**:
+Anything [set-up-machine](skills/set-up-machine/SKILL.md) reads to set up a machine, such as the user's own repo, a team's repo or an open-source repo.
+There is one kind of source; `skills/set-up-machine/references/setup-source.md` is its contract.
+_Avoid_: pointer, structured source
+
+**Source list**:
+The machine-local file `~/.config/agents/sources.toml`, which names each setup source a machine reads, in order, with its name, repository, clone and optional instructions.
+A machine may read any number of sources, or none.
+
+**Default pattern**:
+The `setup/` files a setup source may hold, each optional, which set-up-machine's scripts read and combine in source list order.
+
+**Source reading**:
+How set-up-machine reads every setup source: a source with a `setup/` folder speaks for itself, and the agent reads a source without one as a whole and records what it takes in the source's machine record.
+
+**Machine record**:
+The default-pattern files the agent records for one source on one machine, in `~/.config/agents/sources/<name>/setup/`, written only on approval.
+
+**Source purpose**:
+What a setup source is for, which its owner defines, usually in instructions some source provides.
+The skills here never define a purpose; a line that doesn't fit one is a note, never an error.
+
 **Marketplace**:
 This repo's Claude Code plugin list, in `.claude-plugin/marketplace.json`, from which some skills install as plugins.

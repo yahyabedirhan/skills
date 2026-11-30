@@ -1,6 +1,9 @@
 """Cursor cloud agents: one VM per run, the hook file at `/agent`, and the repo `AGENTS.md` cloud section,
 as `references/cursor/cloud.md` describes.
 
+The checks read the repo the agent runs on: the clone of the last source in the source list that is
+cloned. A source the list names that isn't cloned is a `gap`.
+
 The hook payload is Cursor's, so read and write are Cursor's. The project hook
 calls the script with `--harness cursor`.
 """
@@ -12,8 +15,8 @@ import shlex
 from pathlib import Path
 
 from . import read as _read, write as _write
-from ...checks import Cell, cell, na, read_json, skill_problems
-from ...workstation import HARNESS_SECTION, section
+from ...checks import Cell, cell, clone_gaps, na, read_json, skill_problems
+from ...sources import HARNESS_SECTION, section
 
 ID, LABEL = "cursor", "Cursor"
 ENV = "cloud"
@@ -52,16 +55,17 @@ def write(denials: list, asks=()) -> str:
 def check_instructions(ctx) -> Cell:
     """The clone has an environment file with an install command, and the repo `AGENTS.md` has
     Cursor's cloud section, which links the cloud instructions file the agent applies itself."""
+    gaps = clone_gaps(ctx)
     if ctx.setup.clone is None:
-        return Cell("gap", ["no workstation clone: can't see .cursor/environment.json or AGENTS.md"])
+        return cell(gaps + [("gap", "no clone of a source: can't see .cursor/environment.json or AGENTS.md")])
     env_path = ctx.setup.clone / ENV_FILE
     declared = ctx.setup.file(ID, "instructions", ENV)
     if not env_path.is_file():
         if declared is None:
-            return Cell("gap", ["this repo has no .cursor/environment.json"])
-        return Cell("FAIL", [f"no {ctx.show(env_path)}"])
+            return cell(gaps + [("gap", "this repo has no .cursor/environment.json")])
+        return cell(gaps + [("FAIL", f"no {ctx.show(env_path)}")])
     data = read_json(env_path)
-    problems = []
+    problems = gaps
     if not isinstance(data, dict) or not isinstance(data.get("install"), str) or not data["install"].strip():
         problems.append(("FAIL", f"{ctx.show(env_path)} needs an install command"))
     if declared is None:
@@ -71,7 +75,7 @@ def check_instructions(ctx) -> Cell:
         problems.append(("FAIL", f"{ctx.show(declared)} has no `{HARNESS_SECTION}` section"))
     agents = ctx.setup.clone / AGENTS
     body = section(agents.read_text(), CLOUD_SECTION) if agents.is_file() else ""
-    relative = declared.relative_to(ctx.setup.clone).as_posix()
+    relative = ctx.setup.relative(declared)
     if not body:
         problems.append(("FAIL", f"{ctx.show(agents)} has no `{CLOUD_SECTION}` section; the agent reads it at start"))
     elif relative not in body:
@@ -109,8 +113,8 @@ def check_plugins(ctx) -> Cell:
 def check_skills(ctx) -> Cell:
     """Each listed skill is in a folder the cloud agent scans."""
     folders = [ctx.home / ".cursor/skills", ctx.home / ".agents/skills"]
-    if ctx.setup.clone is not None:
-        folders += [ctx.setup.clone / ".cursor/skills", ctx.setup.clone / ".agents/skills"]
+    for source in (s for s in ctx.setup.sources if s.cloned()):
+        folders += [source.clone / ".cursor/skills", source.clone / ".agents/skills"]
     return cell(skill_problems(ctx, folders))
 
 

@@ -1,17 +1,20 @@
 #!/usr/bin/env python3
-"""set-up-machine's verifier: did every harness on this machine get what `<workstation-repo>`'s `setup/` asks for?
+"""set-up-machine's verifier: did every harness on this machine get what the sources' default-pattern files ask for?
 
 usage: `verify.py` [--home DIR] [--rules FILE] [--harness ID [--env ENV]]
        `verify.py` --codex-trust-hash COMMAND
 
 It reads the machine and writes nothing. The steps:
 
-1. Load the rule table and the workstation repo's `setup/` files, through the pointer,
-   `~/.config/agents/source.md`.
+1. Load the rule table and every source in the source list, `~/.config/agents/sources.toml`, with
+   each one's machine record, combined in list order through `setupmachine/sources.py`.
 2. Print two global lines:
-   - setup: the pointer and `setup/` files are readable, and the shared global instructions
-     file (`~/.config/agents/AGENTS.md`) carries what `setup/instructions.md` generates;
-     a gap when an optional install group has no answer in `~/.config/agents/machine.json`;
+   - setup: names every source; the source list and the default-pattern files are readable and
+     combine, and the shared global instructions file (`~/.config/agents/AGENTS.md`) equals what
+     `compose.py instructions` prints, through the same function, so nothing is derived twice;
+     a gap when an optional install group has no answer in `~/.config/agents/machine.json`.
+     It checks structured data and drift only: what a source holds and whether it fits the source's
+     purpose is the agent's judgement, and no check reads it;
    - rules: every sample of every rule-table row and personal permission gets its row's
      answer from the hook's decision.
 3. Print one table: a row per harness environment found, where its folder exists or its CLI is on PATH, and a --home
@@ -25,17 +28,22 @@ It reads the machine and writes nothing. The steps:
 machine. --env keeps one of them, such as `cloud`. A row reads harness / environment: `Cursor / cloud`.
 
 --codex-trust-hash prints the trusted_hash Codex needs in `config.toml` for a hook running
-COMMAND, as `references/codex/index.md` > 'Hook wiring' describes. Python 3.9+, standard library only.
+COMMAND, as `references/codex/index.md` > 'Hook wiring' describes. Python 3.11+, for tomllib, and the
+standard library only; an older Python gets one line that says so, and exit 1.
 """
 from __future__ import annotations
 
-import argparse
 import sys
-from pathlib import Path
+
+if sys.version_info < (3, 11):
+    sys.exit(f"verify.py needs Python 3.11 or later, for tomllib; this is Python {sys.version.split()[0]}")
+
+import argparse  # noqa: E402
+from pathlib import Path  # noqa: E402
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-from setupmachine import checks, hook, rules, workstation  # noqa: E402
+from setupmachine import checks, hook, instructions, rules, sources  # noqa: E402
 from setupmachine.harnesses import ALL, ENVIRONMENTS, codex, env_of, row_label  # noqa: E402
 from setupmachine.harnesses.grok_bot import desktop as grok_bot  # noqa: E402
 from setupmachine.harnesses.pi import cli as pi  # noqa: E402
@@ -45,7 +53,7 @@ AREAS = ("instructions", "guardrails", "sandbox", "plugins", "skills", "config")
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="Check every harness against the workstation repo's setup/.")
+    parser = argparse.ArgumentParser(description="Check every harness against the sources' default-pattern files.")
     parser.add_argument("--home", type=Path, default=Path.home(), help="the home folder to check (default: $HOME)")
     parser.add_argument("--rules", type=Path, default=rules.DEFAULT_TABLE)
     parser.add_argument("--grok-bot-rules", action="store_true",
@@ -67,7 +75,7 @@ def main() -> int:
     except rules.RuleTableError as exc:
         print(f"rules  FAIL  {exc}")
         return 1
-    setup = workstation.load(home, table, ENVIRONMENTS)
+    setup = sources.load(home, table, ENVIRONMENTS)
     ctx = checks.Context(home, setup, table + setup.rows, codex.config_home(home), pi.agent_dir(home))
     if args.grok_bot_rules:
         print(grok_bot.review_rules(ctx.rows), end="")
@@ -95,19 +103,41 @@ def select(harness, env) -> tuple:
 
 
 def setup_line(ctx) -> tuple:
-    """(status, text): the pointer and `setup/` files, and the shared file against `setup/instructions.md`."""
+    """(status, text): the source list and default-pattern files, and the shared file against `compose.py instructions`."""
     setup = ctx.setup
-    if setup.problems:
-        return "FAIL", "; ".join(setup.problems)
-    if not setup.repository:
-        return "n/a", "the pointer says there is no workstation repo, so the shared file is its own source"
-    problems = workstation.shared_file_problems(setup, ctx.home)
-    if problems:
-        return "FAIL", "; ".join(problems)
+    if setup.errors:
+        return "FAIL", "; ".join(p.short() for p in setup.errors)
+    gaps = []
     if setup.unanswered():
-        return "gap", (f"{setup.repository}: the shared file matches; this machine hasn't answered the optional groups "
-                       f"{', '.join(setup.unanswered())} in {workstation.MACHINE}: ask the user once")
-    return "ok", f"{setup.repository}: the shared file matches setup/instructions.md"
+        gaps.append(f"this machine hasn't answered the optional groups {', '.join(setup.unanswered())} in "
+                    f"{sources.MACHINE}: ask the user once")
+    notes = [f"note: {n.source}: {n.text}" for n in setup.notes]
+    if not setup.sources:
+        text = "the source list names no source, so the shared file is its own source"
+        return ("gap", f"{text}; " + "; ".join(gaps)) if gaps else ("n/a", text)
+    want, errors = instructions.shared_file(setup)
+    if errors:
+        return "FAIL", "; ".join(p.short() for p in errors)
+    error = shared_file_drift(ctx.home / sources.SHARED, want)
+    if error:
+        return "FAIL", error
+    text = "; ".join([f"{setup.names()}: the shared file matches compose.py instructions"] + notes)
+    return ("gap", f"{text}; " + "; ".join(gaps)) if gaps else ("ok", text)
+
+
+def shared_file_drift(path: Path, want: str):
+    """None when the shared file is exactly the composed text, else what differs, with its first line."""
+    try:
+        have = path.read_text()
+    except OSError:
+        return f"no {path}: write the output of compose.py instructions there"
+    if have == want:
+        return None
+    have_lines, want_lines = have.split("\n"), want.split("\n")
+    line = next((i for i, (a, b) in enumerate(zip(have_lines, want_lines)) if a != b),
+                min(len(have_lines), len(want_lines)))
+    return (f"{path} differs from compose.py instructions from line {line + 1}: show the diff, "
+            "and move a hand-edited line into its setup/instructions.toml")
 
 
 def rules_line(ctx, table_size: int) -> tuple:

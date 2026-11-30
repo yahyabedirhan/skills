@@ -21,7 +21,7 @@ It explores, presents, takes one approval, then writes.
 - **Seed templates**: the files beside `SKILL.md` that the agent copies into `docs/agents/`.
 - **Project harness files**: `.claude/settings*.json`, `.cursor/cli.json`, `opencode.json`, `.codex/config.toml`.
 - **Rule table**: read from the installed set-up-machine skill.
-- **Shared release rules**: `setup/releasing.md` in the user's workstation repo, found through the pointer; optional.
+- **Shared release rules**: `setup/releasing.md` of the last setup source in the source list that has one.
 
 ```text
 set-up-project ──runs──▶ set-up-machine's verify.py (pass: exit 0)

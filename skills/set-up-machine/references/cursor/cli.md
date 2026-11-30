@@ -28,7 +28,7 @@ Present when `~/.cursor/cli-config.json` exists or `cursor-agent` is on `PATH`.
 
 #### Personal permissions
 
-A personal permission, as the section `../workstation.md` > `setup/permissions.json` defines it, becomes CLI entries the way a table row of its kind does above, each marked `personal`; an `allow` row goes to `allow`, as an `allow-and-report` row does, and the hook refuses an `ask` row's calls, as it does a table row's.
+A personal permission, as the section `../setup-source.md` > `setup/permissions.json` defines it, becomes CLI entries the way a table row of its kind does above, each marked `personal`; an `allow` row goes to `allow`, as an `allow-and-report` row does, and the hook refuses an `ask` row's calls, as it does a table row's.
 
 - **Its tool exists** for a command row when one of its programs is on `PATH`, for a file row always, and for an MCP-tool row when `cursor-agent mcp list-tools` lists a tool it matches, which becomes `Mcp(<server>:<tool>)`; otherwise the row is `n/a` here.
 - **Covered already:** the CLI unions the Claude Code lists, so a personal entry written to `~/.claude/settings.json` that covers this one makes it `present, personal`.
@@ -46,7 +46,7 @@ Auto-review with the sandbox on is the mode this skill sets for anyone who has C
 
 ### Config
 
-When `setup/harnesses.json` names a Cursor `config`, as `../workstation.md` > 'Declared config' describes, merge each key it sets, such as `hasChangedDefaultModel`, `model` and `selectedModel`, into `~/.cursor/cli-config.json`, the file that holds the CLI's permissions and run mode too. Write each declared key whole, keep every other key, and add `"version": 1` to a new file. Mark each key `present, personal` or `updated, personal`.
+When `setup/harnesses.json` names a Cursor `config`, as `../setup-source.md` > 'Declared config' describes, merge each key it sets, such as `hasChangedDefaultModel`, `model` and `selectedModel`, into `~/.cursor/cli-config.json`, the file that holds the CLI's permissions and run mode too. Write each declared key whole, keep every other key, and add `"version": 1` to a new file. Mark each key `present, personal` or `updated, personal`.
 
 - **Drift:** the CLI rewrites these keys itself when the user picks another model in it, so the `config` cell then fails. Ask the user whether to change the declared file or the machine; don't overwrite the choice silently.
 - **Activation:** a new `cursor-agent` session reads it. The IDE keeps its own model choice, which this file doesn't set.

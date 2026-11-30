@@ -390,3 +390,13 @@ Entries follow the shape in [index.md](index.md).
 - **Options:** Drop the lists from the README and rely on git history, or move them to one page in `docs/`.
 - **Choice and why:** Move them to `FORKS.md`, one entry per fork with its upstream, commit, licence and licence file, and every change. The README row keeps only the upstream link and the commit pin, with one sentence on what changed that links the entry. The licences of sources the README credits without forking also live there, and the README's License section points to the page. An upgrade still has one written list to check against.
 - **Consequences:** A fork change updates its entry in `FORKS.md` in the same pull request.
+
+## 2026-11-30: a change's setup source is chosen by the user's own rules
+
+- **Status:** accepted
+- **Context:** `/set-up-machine` now reads any number of setup sources, of one kind, from a source list. A change needs a choice of source before its file. [2026-10-12: the workstation reference covers only starting a repo](#2026-10-12-the-workstation-reference-covers-only-starting-a-repo) still holds: a source's own documents say which file.
+- **Options:**
+  - A test in this skill that sends each kind of change to a named kind of source. Rejected: which source holds what is one person's way of working, and a reusable skill can't define it.
+  - A list of which file goes in which source. Rejected: it repeats each source's own documents and drifts.
+- **Choice and why:** Follow the user's own rules, which they keep as instructions in a source, so every agent reads them in the shared file. Without a rule, ask the user, and offer to record the answer as a rule. One 'Source creation' procedure creates any kind of source: ask its name, repository and clone, read the contract's default pattern, purpose and examples, create only the files it needs, and add it to the source list.
+- **Consequences:** `references/workstation.md` becomes `references/setup-sources.md`, with 'Where a change belongs' and 'Source creation', and its starting layout goes. A permission row and a topic each live in one source, since `/set-up-machine` fails an id two sources use.

@@ -91,7 +91,7 @@ Pi has no sandbox and no approval setting, so the verifier's `sandbox` cell is `
 
 ### Plugins
 
-The plugins setup area, from `plugins` in `setup/installs.json`, as the section `../workstation.md` > `setup/installs.json` defines it. Docs: `packages.md` and `mcp.md`.
+The plugins setup area, from `plugins` in `setup/installs.json`, as the section `../setup-source.md` > `setup/installs.json` defines it. Docs: `packages.md` and `mcp.md`.
 
 - **A bundle** names an installable Pi package, not necessarily a repository root. The entry names only `pi`. Use `npm:<name>@latest`, a `git:<host>/<owner>/<repo>` source, or an `https://` Git URL. Review the latest source before installing or updating it. A package can expose extensions, skills, prompt templates and themes.
 - **Write a bundle** into the `packages` array of `<agent-dir>/settings.json`. Pi names an extension by its npm name, or by its git host and repository path, so two source strings can name one extension.
@@ -117,7 +117,7 @@ The plugins setup area, from `plugins` in `setup/installs.json`, as the section 
 
 ### Config
 
-The optional Pi `config` that `setup/harnesses.json` in `<workstation-repo>` names declares Pi settings, as `../workstation.md` > 'Declared config' and `../workstation.md` > 'Pi config' describe. Compare each key it declares with `<agent-dir>/settings.json`:
+The optional Pi `config` that a source's `setup/harnesses.json` names declares Pi settings, as `../setup-source.md` > 'Declared config' describes. Compare each key it declares with `<agent-dir>/settings.json`:
 
 - `present, personal` when the values are equal; otherwise `updated, personal`, showing the current and the declared value.
 - Write only the declared keys, and keep every other key as it is. Pi writes runtime state into the same file, such as `lastChangelogVersion` and `deviceId`, and other tools add their own keys.
