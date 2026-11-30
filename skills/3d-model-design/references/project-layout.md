@@ -52,7 +52,9 @@ A model project makes many large files, and every git worktree checks out its ow
 A project with ten worktrees of 8 GB each fills a laptop's disk in a night, as it did on this project's first long run.
 Set these rules up when the project starts:
 
-- **Renders stay out of Git.** Score renders, diagnosis images, caches and intermediate files go to `.scratch/`, which `.gitignore` lists. A checkpoint commits only its side-by-side images, its score and its notes, because a script regenerates the rest from the build.
+- **Renders stay out of Git.** Score renders, caches and intermediate files go to `.scratch/`, which `.gitignore` lists, because a script regenerates them from the build.
+- **Checkpoint images live in one store outside the worktrees.** Git keeps each checkpoint's scores and notes; its images, such as side-by-side and diagnosis images, go to a store that every worktree reads, and a symlink keeps each image's old path so reports and handoffs still open it. On the first long run, 11 worktrees that each held every committed render filled the disk.
+- **Ignore checkpoint images by file pattern, not by folder name,** because one folder, such as `diagnosis/`, holds notes for Git beside images for the store.
 - **Large files live once on disk.** Track `.blend`, `.glb`, `.exr`, video and sealed version copies with Git LFS, whose store all worktrees of one repository share. On a copy-on-write file system, such as APFS, replace each worktree's checked-out large file with a clone of its store object, so the worktree holds no second copy.
 - **Old renders retire.** Keep each object's kept checkpoint and its last three checkpoints with images; older checkpoints keep their scores and notes as text. Keep each component's last two sealed versions and every version the current world names.
 - **Check the disk before a long run.** Measure the free space and the size of a new worktree, and plan the run's renders and versions within it.
