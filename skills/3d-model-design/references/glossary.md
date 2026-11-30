@@ -17,7 +17,19 @@ Use them the same way every time, and explain one to the user the first time it 
 
 **Part**: a piece of a model that can be built, scored and versioned on its own, such as a roof or a wheel.
 
+**Part tree**: the parts of an object as a tree, grown by splitting a part that plateaus into named children.
+
+**Part mask**: the pixels where one part shows in a view, in the model and in the reference.
+
+**Part ruler**: the score of one part inside its part mask, with close crops where the part is small.
+
+**Object**: a model with its own references, scorecard and checkpoints. A part that outgrows its parent is promoted to an object.
+
+**Assembly**: an object that places its child objects and owns only what joins them.
+
 **Module**: a part that repeats, such as a seat, a column or a window, built once and placed many times.
+
+**Component**: a module shared by several objects, with parameters, versions and a score over every place it is used. An object **pins** the version it uses.
 
 **Instancing**: drawing many copies of one module from one mesh and a list of positions, which costs one draw call instead of one per copy.
 
@@ -99,21 +111,13 @@ Use them the same way every time, and explain one to the user the first time it 
 
 **Ceiling**: the best score a measure can reach with the current approach, found by scoring the approach's own ideal input, such as the traced material maps, against the reference.
 
-**Plateau**: three scored passes that together raise the overall score by less than 1 point.
+**Plateau**: three scored passes that together raise the overall score, or a part's score, by less than 1 point.
 
 **Ruler**: everything that turns a model into a score: the views, cameras, masks, seeds, score light and measure code. A **ruler step** changes one of them and rescores the kept model.
 
-**Noise band**: how far a view's score moves when an unchanged model is scored again on the same ruler.
+**Noise band**: how far a score moves when the same model is scored again with fresh renders. A change inside it is noise.
 
 **Keep rule**: the rule, written before a pass is scored, that decides whether the pass stays or is reverted.
-
-**Part tree**: the model's parts as a tree, with the whole model at the root. A part splits into smaller named parts when it plateaus.
-
-**Part ruler**: a ruler that scores one part inside its own mask in the model's views, with close crops where the part is small.
-
-**Component**: a module shared by several parts or models, with parameters, versions, its own references and a score taken over every place it is used. Each user **pins** one version.
-
-**Assembly**: a part or model built only by placing its children, so a child's change needs no change to the assembly.
 
 **Craft checklist**: the details a benchmark-quality model of the subject shows, each counted present or missing.
 

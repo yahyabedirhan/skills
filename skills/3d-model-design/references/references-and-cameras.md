@@ -57,6 +57,20 @@ Keep one file, such as `references/manifest.json`, with one entry per reference:
 
 `role` is `score`, `check` or `fact`: a fact reference gives a dimension or a detail but is never compared pixel by pixel.
 
+## The reference quality bar
+
+A score view or check view must meet a bar, because a poor reference moves the score by its own fault and not by the model's.
+Check each view against four parts of the bar before it joins the scorecard:
+
+- **Resolution:** the image's short side is 720 px or more. A smaller image blurs the edges that the lines measure reads.
+- **Date:** the manifest records when the image shows the subject: an EXIF date, or a bound such as "before 2023-09-28" for a city mesh. A view with no date can show another state of the subject.
+- **Period:** the date lies in the subject's period, the state that the model shows, such as the stadium after its renaming. A bound date before the period may stay in a view that scores shape only, when the shape did not change.
+- **Camera error:** the solved camera misses by no more than the lines measure's edge tolerance, 3 px, for a view that scores lines, and by no more than 1 % of the short side for a shape-only view. Read the error from an independent check, such as the offsets of placed elements, before the solve's own residual. A residual over fewer than six points does not count: a fit through four points nearly meets each of them, and the South-West photo of one building gave 1.08 px over four points and 5.37 px over its windows.
+
+A view that misses the bar for a known reason records the reason in its manifest entry as `bar_exception`.
+Otherwise, re-solve its camera, find a better image, or make it a fact reference.
+Record each view's verdict at every checkpoint, so a weak score view is visible next to the score it moves.
+
 ## Solving a camera
 
 Solve the camera of every score view and check view.

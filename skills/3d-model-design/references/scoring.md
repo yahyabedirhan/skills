@@ -33,19 +33,22 @@ Average only the measures a view uses, and leave an unused measure empty rather 
 
 ## The ruler
 
-The ruler is everything that turns a model into a score: the views, their cameras, masks and seeds, the score light and the measure code.
+The **ruler** is everything that turns a model into a score apart from the model itself: the views, the measures each view scores, each view's solved camera, its score light (sun, sky, exposure and white balance), its masks and seeds, and the albedo mode.
 The ruler never moves with the model, because a score from a moved ruler cannot be compared with the one before it.
 
-- **Freeze the ruler before the passes:** the masks, the seeds, the keypoints and the light. Never derive the light or a mask from a fact the passes test.
-- **Change the ruler only in a ruler step:** one change to masks, views, light or seeds, recorded as its own checkpoint. Rescore the kept model on the new ruler before the next pass, so the next pass has a fair baseline. Write a new camera into the manifest only with its ruler step.
-- **Put the ruler's identity in every score:** a hash of its masks, cameras and light, so a score from another ruler is never compared by mistake.
+- **Freeze the ruler before the passes.** Never derive the light or a mask from a fact the passes test.
+- **Record the ruler's identity in every checkpoint,** with a digest per view of its camera, light and masks, so a score from another ruler is never compared by mistake.
+- **A ruler step.** A checkpoint whose ruler differs from its baseline's, on an unchanged model, is a ruler step: keep it as the new baseline, and report its change without judging it. A light refit, a mask fix, a new view or a re-solved camera is a ruler step. The keep rule would otherwise read the score's movement as a pass and revert it. Write a new camera into the manifest only with its ruler step.
+- **Never both.** A checkpoint that changes the ruler and the model together cannot tell either change apart from the other. Score the baseline's model on the new ruler first, then the pass against it.
 - **Calibrate the ruler with shifted copies of each reference,** such as 2, 4 and 8 px shifts. A small subject lost 12 points at 8 px where a large one lost 5, so set targets per object, not one target for all.
 - **Have an independent agent rescore from the written method** once the ruler is frozen. One such rescore found 3 faults in a ruler that its author trusted.
 
 ## The noise band
 
-Rescore an unchanged model on the current ruler and scene, and record the spread of each view's score as its **noise band**.
-Measure the band again whenever the ruler changes or a view joins the score, because a view with no band turns every small change into a verdict: two good passes were reverted for a fall of 0.08 on a view with no band.
+Measure each object's noise before its first keep decision: render the same model five times, varying the seed and the scene order, and take each view's and each total's standard deviation.
+A change smaller than two times the noise is within noise.
+Without a band, any fall reads as a loss, so make no keep decision on a view without one: two good passes were reverted for a fall of 0.08 on a view added after the band was measured.
+Measure the band again when the albedo mode changes or a view is added.
 GPU renders differ on a few pixels between runs, so allow a small share of pixels to differ, or render the score on the CPU.
 A pass that changes the score by exactly 0.00 never reached the comparison: check that the build read the changed input, and never edit inputs while a checkpoint waits in a queue.
 

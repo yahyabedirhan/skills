@@ -1,0 +1,78 @@
+# Parts and components
+
+A model improves fastest where its score can see the improvement.
+A score taken over a whole object hides a small part's progress: a better pavilion moves a gate's score by a fraction of its noise.
+So the plan is a **part tree** that grows as the model improves, each part judged by its own **part ruler**, and the patterns that repeat across objects live once, as shared **components**.
+
+## The part tree
+
+The plan starts with a few large parts, as the Plan stage says.
+Each part is a node of the tree, with a name, the build code that makes it, its references, and its own score.
+A part grows children only when it splits; the leaves are the parts that passes work on.
+
+Write the tree in the object's folder as `parts.md`, one line per node: its path (`gate/pavilions/cap`), its build function, its ruler, its latest score and its state (`open`, `plateau`, `split`).
+Keep the tree in sync with the checkpoints, because the tree is how the user sees where an object stands.
+
+### The split rule
+
+Split a part when both hold:
+
+1. **It plateaus:** three scored passes on the part raise its part score by less than 1 point together.
+2. **Its children can be measured:** each child covers enough pixels in at least one view to score on its own, about 2,000 pixels in a view or a close crop of the reference at native resolution.
+
+A part that plateaus with children too small to measure is not split. Diagnose it as the Passes stage says, and move on to the next part.
+Split along the subject's own construction, such as a gate into its arch, its columns, its entablature, its attic and crown, and its pavilions, because a builder recognises those pieces and the references name them.
+
+### Promotion to an object
+
+A part becomes an **object** of its own when its tree is deep enough to need its own references, scorecard and checkpoints, such as a palace's wing or a gate of a palace's walls.
+The parent then becomes an **assembly**: it places its children and owns only what joins them.
+
+1. Move the part's build code, facts, references and masks into the new object's folder, and give it its own checkpoint series.
+2. Make the parent build the child through the child's own entry point, at the same place.
+3. Render the parent's score views before and after the move: the assembly must score the same within its noise band, because a promotion changes where code lives, not what the world shows.
+
+## The part ruler
+
+A part ruler scores one part inside its own **part mask**, in the object's views:
+
+- **The part mask:** the pixels where the part shows, in each view, cut to the part's own region in the reference. Make it from two sources: the model's part render (a pass that renders only the part, with everything else as a holdout) and a segmentation of the reference, such as SAM masks prompted from the part's projected outline. A view where the part covers too few pixels has no part mask.
+- **Close crops:** where a part is small in the object's views, crop each view round the part's mask and score the crop at the reference's native resolution, because a downscaled view leaves a cornice two pixels high.
+- **The measures:** shape, materials and lines, as [scoring.md](scoring.md) defines them, computed inside the part mask. Shape is the IoU of the model's part pixels and the reference's part pixels; materials and lines are taken only where both masks agree, so a neighbour's error does not count against the part.
+- **The noise band:** measure it inside the part mask as [scoring.md](scoring.md) > 'The noise band' says, before the part's first pass.
+
+Score the reference against itself inside the part mask first. It must return 100, or the mask is broken.
+
+### The keep rule for a part pass
+
+Keep a part pass when both hold:
+
+1. The part's score rises by more than its noise band.
+2. The whole object's score does not drop by more than the whole object's noise band.
+
+Otherwise revert it and record why.
+The second condition guards the whole: a part must not win at the cost of the parts around it, such as a taller cap that now covers a wall behind it.
+
+### Working on parts
+
+- **Change one part per pass.** Five parts changed in one pass scored −0.08, because their gains and losses cancelled and no part could be judged.
+- **Land a fix together with the neighbour it exposes,** such as a wall moved out together with the roof edge it uncovers. One fix landed alone cost 0.28.
+- **Give each surface one owner.** Two parts that both cap one roof fight in the depth buffer, and their false edges stand in for real detail.
+- **Seed one box per real wing or mass,** read from a plan as overlapping rectangles split at the walls, not at height levels. Check every part from above before its first score.
+- **Keep relief inside the fitted envelope,** and put new modules on the outline face, so detail never pushes the silhouette out.
+
+## Components
+
+A **component** is a module shared by several objects, such as an arched window, a pilaster, a cornice, a balustrade or a window bay.
+Repetition inside one object is a module, as the Plan stage says; repetition across objects is a component, like a library that several programs import.
+
+- **Where it lives:** a components area beside the objects, one folder per component, with its build code, its **parameters** (width, height, profile, count), its references and its score.
+- **Its parameters:** each object passes the values it needs, such as a bay's width and a sill's height, from its own facts. The component's shape lives in one place; the measurements stay with the object.
+- **Its versions:** every change makes a new version, and the old versions stay buildable. Objects **pin** the version they use.
+- **Its score:** the mean of its part scores at every place it is used, in every object that uses it, so an improvement that helps one building and hurts another does not count as one.
+- **The landing rule:** a new component version lands in an object only when that object's whole score does not drop beyond its noise band. An object that drops keeps its pin on the old version and records why.
+- **Its owner:** one agent owns each component and makes its versions. Builders of objects request changes from the owner, because two builders who edit one cornice undo each other's work.
+
+Extract a component when the same pattern appears in two objects, or when one object's module would serve another. Keep it a module while only one object uses it.
+Decompose a front into its elements before you share them: columns, bays, niches and the passage, each on its own plane. One decomposed front raised its lines from 2 to 60. Then make the elements that repeat into components.
+Hash each object's meshes before and after a new component version, so an object the version does not touch is proven unchanged.
