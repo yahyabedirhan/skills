@@ -24,10 +24,10 @@ ENV = "desktop"
 FOLDER = Path("agent-data/workflows")
 # Like `~/.agents/.skill-lock.json`: {"skills": {name: {"source", "skillPath", "skillFolderHash"}}}.
 LOCK = Path(".local/state/agents/grok-bot-skill-lock.json")
-# {"sha", "dotfiles_sha", "date", "sources": {"`setup/instructions.toml`": [fact]}, "agents": {name: {"sha", "date", "facts", "profile"}}}:
+# {"shas": {source name: commit}, "date", "sources": {"`setup/instructions.toml`": [fact]}, "agents": {name: {"sha", "date", "facts", "profile"}}}:
 # what user memory and each agent's memory hold, and from which commit. The box is shared, so one lock holds every agent.
-# `sha` is the workstation repo's commit and `dotfiles_sha` the dotfiles repo's, for user memory; an agent's `sha` is
-# a commit of the repo that holds Grok Bot's own instructions file.
+# `shas` holds each source's commit, for user memory; an agent's `sha` is a commit of the repo that holds Grok Bot's
+# own instructions file.
 INSTRUCTIONS_LOCK = Path(".local/state/agents/grok-bot-instructions-lock.json")
 
 
@@ -66,10 +66,11 @@ def check_instructions(ctx) -> Cell:
     `setup/instructions.toml` it compares the facts, the roles and topic texts, so a comment that
     changed leaves memory current."""
     if not ctx.setup.sources:
-        return Cell("gap", ["no setup source: the check can't see memory"])
+        return Cell("gap", ["no source: the check can't see memory"])
     lock_path = ctx.home / INSTRUCTIONS_LOCK
     lock = read_json(lock_path)
-    if not lock or not isinstance(lock.get("sha"), str):
+    shas = lock.get("shas") if lock and isinstance(lock.get("shas"), dict) else {}
+    if not lock or not shas:
         return Cell("gap", [f"no {ctx.show(lock_path)}: write the facts into memory, then the lock and the applied state page "
                             "(references/grok-bot/desktop.md, *First-time apply*)"])
     agents = lock.get("agents") if isinstance(lock.get("agents"), dict) else {}
@@ -79,10 +80,12 @@ def check_instructions(ctx) -> Cell:
         relative = ctx.setup.relative(source)
         # User memory follows the lock's own commit for its repo; each agent's memory follows its entry's commit.
         own = relative != SOURCE_FILE.as_posix() and agents
-        top = lock.get("dotfiles_sha") if origin.name == "dotfiles" else lock["sha"]
-        shas = {name: entry.get("sha") for name, entry in agents.items() if isinstance(entry, dict)} if own \
-            else {"": top}
-        for name, sha in shas.items():
+        if origin.record:  # a machine record is no git repo, so no commit shows what memory holds
+            problems.append(("gap", f"{ctx.show(source)} is in a machine record, which has no commit to compare"))
+            continue
+        commits = {name: entry.get("sha") for name, entry in agents.items() if isinstance(entry, dict)} if own \
+            else {"": shas.get(origin.name)}
+        for name, sha in commits.items():
             then = subprocess.run(["git", "-C", str(origin.clone), "show", f"{sha}:{relative}"],
                                   capture_output=True, text=True) if isinstance(sha, str) else None
             if then is None or then.returncode != 0 or not _same(source, then.stdout):
@@ -95,7 +98,7 @@ def check_instructions(ctx) -> Cell:
 def sources(ctx) -> list:
     """The files memory facts come from: each cloned source's `setup/instructions.toml` for user memory, and
     Grok Bot's own instructions from `setup/harnesses.json` for agent memory."""
-    files = [s.clone / SOURCE_FILE for s in ctx.setup.sources if s.cloned()]
+    files = [path for _, path in ctx.setup.paths(SOURCE_FILE.name)]
     files.append(ctx.setup.file(ID, "instructions", ENV))
     return [f for f in files if f is not None and f.is_file()]
 

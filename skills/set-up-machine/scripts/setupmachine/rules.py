@@ -48,6 +48,10 @@ class RuleTableError(ValueError):
     pass
 
 
+class DuplicateRuleError(RuleTableError):
+    """One file uses a row id twice."""
+
+
 @dataclass(frozen=True)
 class Rule:
     id: str
@@ -103,7 +107,7 @@ def load(path: Path = DEFAULT_TABLE, personal: bool = False) -> list:
     for i, row in enumerate(rows):
         rule = _parse_row(row, f"{path}: rules[{i}]", PERSONAL_LEVELS if personal else LEVELS)
         if rule.id in seen:
-            raise RuleTableError(f"{path}: duplicate rule id {rule.id!r}")
+            raise DuplicateRuleError(f"{path}: duplicate rule id {rule.id!r}")
         seen.add(rule.id)
         rules.append(rule)
     return rules

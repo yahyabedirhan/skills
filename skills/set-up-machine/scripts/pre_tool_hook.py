@@ -6,7 +6,7 @@ usage: `pre_tool_hook.py` [--harness claude-code|codex|cursor|grok-bot|opencode|
 The steps:
 
 1. Read the payload with the harness module's `read`, into one tool call.
-2. Load the rule table (`rules.json`) and the personal permissions from the dotfiles and workstation repos.
+2. Load the rule table (`rules.json`) and the personal permissions of every source in the source list.
 3. Decide the call with hook.decide.
 4. A denied call: print the harness's refusal, naming each refused part, its rule and instruction.
 5. Otherwise, write a report line for each allow-and-report row it hits, and print the harness's
@@ -14,7 +14,8 @@ The steps:
 
 It exits 1 when it can't read the call or the rule table. Each harness's wiring then lets the call
 through to its native rules, except Pi's, which has none and refuses it, as `references/pi/cli.md` > 'Hook wiring' describes.
-Python 3.9+, standard library only.
+Python 3.9+, standard library only; personal permissions need 3.11+, for tomllib, and are skipped with a
+stderr line on an older Python, leaving the rule table's rows in force.
 """
 import argparse
 import json
@@ -24,7 +25,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-from setupmachine import hook, rules, workstation  # noqa: E402
+from setupmachine import hook, rules, sources  # noqa: E402
 from setupmachine.harnesses import BY_ID  # noqa: E402
 
 
@@ -44,7 +45,7 @@ def main() -> int:
         return 1
     # A broken personal file leaves the rule table's rows in force; `verify.py` reports the file.
     try:
-        table += workstation.personal_rows(Path.home(), table)
+        table += sources.personal_rows(Path.home(), table)
     except Exception as exc:
         print(f"set-up-machine hook: personal permissions skipped: {exc}", file=sys.stderr)
     try:

@@ -1,22 +1,22 @@
 #!/usr/bin/env python3
-"""Leave a Claude Code cloud session the steps to set itself up from its setup sources: the workstation repo, and the dotfiles repo when there is one.
+"""Leave a Claude Code cloud session the steps to set itself up from its sources.
 
 A cloud environment's setup script runs as root before Claude Code starts, on whatever repo the session is on.
 At that point only public repos can be cloned: a private repo is reachable only after the agent attaches it with `add_repo`.
 So this script does not set anything up. It writes two files that let the agent do it, as references/claude-code/cloud.md > 'Bootstrap' describes:
 
-1. `~/.claude/CLAUDE.md`: before any other work, attach and clone the dotfiles repo when one is given, attach the setup repo, clone it, run its setup command, and attach any repo that command reports it can't reach.
+1. `~/.claude/CLAUDE.md`: before any other work, attach and clone each other source, attach the setup repo, clone it, run its setup command, and attach any repo that command reports it can't reach.
 2. `~/.claude/settings.json`: an allow rule for exactly that setup command, so auto mode doesn't refuse it. Every other key is kept.
 
 Usage, from the environment's setup script field:
 
-    curl -fsSL https://raw.githubusercontent.com/<owner>/<skills-repo>/main/skills/set-up-machine/scripts/cloud_bootstrap.py | python3 - <setup-repo> <setup-command> [<dotfiles-repo>]
+    curl -fsSL https://raw.githubusercontent.com/<owner>/<skills-repo>/main/skills/set-up-machine/scripts/cloud_bootstrap.py | python3 - <setup-repo> <setup-command> [<source-repo> ...]
 
-`<setup-repo>` is `<owner>/<repo>`: the workstation repo, or the dotfiles repo on a machine with no workstation repo.
+`<setup-repo>` is `<owner>/<repo>`: the source that holds the cloud setup command.
 `<setup-command>` is a script path inside that repo; it runs as `bash <clone>/<setup-command> <clone>`.
-`<dotfiles-repo>`, also `<owner>/<repo>`, is given only beside a workstation repo: the session attaches and clones it first, since the setup reads it before the workstation repo.
+Each `<source-repo>`, also `<owner>/<repo>`, is another source in the source list: the session attaches and clones each first, in the order given.
 Each clone is `/home/user/<repo>`, where a cloud session keeps its repos.
-A dotfiles repo the session can't attach or clone is a gap the agent names in its report; the setup goes on with the workstation repo alone, and `verify.py` reports the missing clone.
+A source the session can't attach or clone is a gap the agent names in its report; the setup goes on without it, and `verify.py` reports the missing clone.
 
 It is safe to run again, and prints what it wrote. It always exits 0, printing the usage on bad arguments:
 a setup script that exits non-zero stops the session from starting, and a session without these files still starts, only without the setup.
@@ -28,14 +28,13 @@ import sys
 from pathlib import Path
 
 REPO = re.compile(r"[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+")
-if len(sys.argv) not in (3, 4) or not REPO.fullmatch(sys.argv[1]) \
-        or sys.argv[2].startswith("/") or ".." in sys.argv[2].split("/") \
-        or (len(sys.argv) == 4 and (not REPO.fullmatch(sys.argv[3]) or sys.argv[3] == sys.argv[1])):
-    print("usage: cloud_bootstrap.py <owner>/<repo> <setup-command path inside the repo> [<owner>/<dotfiles-repo>]; "
+args = sys.argv[1:]
+if len(args) < 2 or not REPO.fullmatch(args[0]) or args[1].startswith("/") or ".." in args[1].split("/") \
+        or not all(REPO.fullmatch(r) for r in args[2:]) or len(set([args[0]] + args[2:])) != len(args) - 1:
+    print("usage: cloud_bootstrap.py <owner>/<repo> <setup-command path inside the repo> [<owner>/<source-repo> ...]; "
           "nothing written")
     sys.exit(0)
-repo, command = sys.argv[1], sys.argv[2]
-dotfiles = sys.argv[3] if len(sys.argv) == 4 else None
+repo, command, others = args[0], args[1], args[2:]
 clone = f"/home/user/{repo.split('/')[1]}"
 run = f"bash {clone}/{command} {clone}"
 claude = Path.home() / ".claude"
@@ -43,12 +42,10 @@ claude.mkdir(parents=True, exist_ok=True)
 
 # The instruction. The setup command later replaces this file with the full instructions, so it holds only the bootstrap.
 # A repo the command can't reach, such as a private skill source, is attached by name from its log, so this file never lists one.
-# The dotfiles repo is the exception: the setup reads it before the setup repo, so it is attached first, by name.
-steps = []
-if dotfiles:
-    dotfiles_clone = f"/home/user/{dotfiles.split('/')[1]}"
-    steps.append(f"Call `add_repo` for `{dotfiles}` with read access, and clone it to `{dotfiles_clone}` unless it is "
-                 "already there. If it can't be attached or cloned, go on, and name it as a gap in your report.")
+# The other sources are the exception: the setup reads them with the setup repo, so each is attached first, by name.
+steps = [f"Call `add_repo` for `{other}` with read access, and clone it to `/home/user/{other.split('/')[1]}` unless it "
+         "is already there. If it can't be attached or cloned, go on, and name it as a gap in your report."
+         for other in others]
 steps += [
     f"Call `add_repo` for `{repo}` with read access, and clone it to `{clone}` unless it is already there.",
     f"Run `{run}`.",
@@ -56,7 +53,7 @@ steps += [
     f"and run step {len(steps) + 2} again, once.",
     "Read `~/.claude/CLAUDE.md` and the files in `~/.claude/rules/` again, and follow them.",
 ]
-sources = f"`{dotfiles}` and `{repo}`" if dotfiles else f"`{repo}`"
+sources = ", ".join(f"`{r}`" for r in others + [repo])
 (claude / "CLAUDE.md").write_text(f"""# Cloud bootstrap
 
 Written by the set-up-machine skill's cloud_bootstrap.py, from the cloud environment's setup script.

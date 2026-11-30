@@ -1,19 +1,20 @@
 #!/usr/bin/env python3
-"""set-up-machine's verifier: did every harness on this machine get what the setup sources' `setup/` asks for?
+"""set-up-machine's verifier: did every harness on this machine get what the sources' default-pattern files ask for?
 
 usage: `verify.py` [--home DIR] [--rules FILE] [--harness ID [--env ENV]]
        `verify.py` --codex-trust-hash COMMAND
 
 It reads the machine and writes nothing. The steps:
 
-1. Load the rule table and the `setup/` files of `<dotfiles-repo>` and `<workstation-repo>`, merged,
-   through the pointer, `~/.config/agents/source.md`.
+1. Load the rule table and every source in the source list, `~/.config/agents/sources.toml`, with
+   each one's machine record, combined in list order through `setupmachine/sources.py`.
 2. Print two global lines:
-   - setup: the pointer and `setup/` files are readable, and the shared global instructions
-     file (`~/.config/agents/AGENTS.md`) equals what `render.py instructions` prints, through the
-     same function, so nothing is derived twice;
-     a gap when the pointer hasn't asked about a dotfiles repo yet, or an optional install group
-     has no answer in `~/.config/agents/machine.json`;
+   - setup: names every source; the source list and the default-pattern files are readable and
+     combine, and the shared global instructions file (`~/.config/agents/AGENTS.md`) equals what
+     `render.py instructions` prints, through the same function, so nothing is derived twice;
+     a gap when an optional install group has no answer in `~/.config/agents/machine.json`.
+     It checks structured data and drift only: what a source holds and whether it fits the source's
+     purpose is the agent's judgement, and no check reads it;
    - rules: every sample of every rule-table row and personal permission gets its row's
      answer from the hook's decision.
 3. Print one table: a row per harness environment found, where its folder exists or its CLI is on PATH, and a --home
@@ -42,7 +43,7 @@ from pathlib import Path  # noqa: E402
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-from setupmachine import checks, hook, instructions, rules, workstation  # noqa: E402
+from setupmachine import checks, hook, instructions, rules, sources  # noqa: E402
 from setupmachine.harnesses import ALL, ENVIRONMENTS, codex, env_of, row_label  # noqa: E402
 from setupmachine.harnesses.grok_bot import desktop as grok_bot  # noqa: E402
 from setupmachine.harnesses.pi import cli as pi  # noqa: E402
@@ -52,7 +53,7 @@ AREAS = ("instructions", "guardrails", "sandbox", "plugins", "skills", "config")
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="Check every harness against the setup sources' setup/.")
+    parser = argparse.ArgumentParser(description="Check every harness against the sources' default-pattern files.")
     parser.add_argument("--home", type=Path, default=Path.home(), help="the home folder to check (default: $HOME)")
     parser.add_argument("--rules", type=Path, default=rules.DEFAULT_TABLE)
     parser.add_argument("--grok-bot-rules", action="store_true",
@@ -74,7 +75,7 @@ def main() -> int:
     except rules.RuleTableError as exc:
         print(f"rules  FAIL  {exc}")
         return 1
-    setup = workstation.load(home, table, ENVIRONMENTS)
+    setup = sources.load(home, table, ENVIRONMENTS)
     ctx = checks.Context(home, setup, table + setup.rows, codex.config_home(home), pi.agent_dir(home))
     if args.grok_bot_rules:
         print(grok_bot.review_rules(ctx.rows), end="")
@@ -102,27 +103,25 @@ def select(harness, env) -> tuple:
 
 
 def setup_line(ctx) -> tuple:
-    """(status, text): the pointer and `setup/` files, and the shared file against `render.py instructions`."""
+    """(status, text): the source list and default-pattern files, and the shared file against `render.py instructions`."""
     setup = ctx.setup
     if setup.problems:
-        return "FAIL", "; ".join(setup.problems)
+        return "FAIL", "; ".join(p.short() for p in setup.problems)
     gaps = []
-    if not setup.dotfiles_asked:
-        gaps.append(f"{workstation.POINTER} has no `- Dotfiles repository:` line: ask the user once for a dotfiles repo, "
-                    "or none")
     if setup.unanswered():
         gaps.append(f"this machine hasn't answered the optional groups {', '.join(setup.unanswered())} in "
-                    f"{workstation.MACHINE}: ask the user once")
+                    f"{sources.MACHINE}: ask the user once")
+    notes = [f"note: {n.source}: {n.text}" for n in setup.notes]
     if not setup.sources:
-        text = "the pointer names no setup source, so the shared file is its own source"
+        text = "the source list names no source, so the shared file is its own source"
         return ("gap", f"{text}; " + "; ".join(gaps)) if gaps else ("n/a", text)
     want, problems = instructions.shared_file(setup)
     if problems:
-        return "FAIL", "; ".join(problems)
-    problem = shared_file_drift(ctx.home / workstation.SHARED, want)
+        return "FAIL", "; ".join(p.short() for p in problems)
+    problem = shared_file_drift(ctx.home / sources.SHARED, want)
     if problem:
         return "FAIL", problem
-    text = f"{setup.names()}: the shared file matches render.py instructions"
+    text = "; ".join([f"{setup.names()}: the shared file matches render.py instructions"] + notes)
     return ("gap", f"{text}; " + "; ".join(gaps)) if gaps else ("ok", text)
 
 

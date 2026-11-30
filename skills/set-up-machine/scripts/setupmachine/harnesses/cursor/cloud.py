@@ -1,8 +1,8 @@
 """Cursor cloud agents: one VM per run, the hook file at `/agent`, and the repo `AGENTS.md` cloud section,
 as `references/cursor/cloud.md` describes.
 
-The checks read the repo the agent runs on: the workstation repo's clone, or the dotfiles repo's when
-the pointer names no workstation repo. A source the pointer names that isn't cloned is a `gap`.
+The checks read the repo the agent runs on: the clone of the last source in the source list that is
+cloned. A source the list names that isn't cloned is a `gap`.
 
 The hook payload is Cursor's, so read and write are Cursor's. The project hook
 calls the script with `--harness cursor`.
@@ -16,7 +16,7 @@ from pathlib import Path
 
 from . import read as _read, write as _write
 from ...checks import Cell, cell, clone_gaps, na, read_json, skill_problems
-from ...workstation import HARNESS_SECTION, section
+from ...sources import HARNESS_SECTION, section
 
 ID, LABEL = "cursor", "Cursor"
 ENV = "cloud"
@@ -57,7 +57,7 @@ def check_instructions(ctx) -> Cell:
     Cursor's cloud section, which links the cloud instructions file the agent applies itself."""
     gaps = clone_gaps(ctx)
     if ctx.setup.clone is None:
-        return cell(gaps + [("gap", "no clone of a setup source: can't see .cursor/environment.json or AGENTS.md")])
+        return cell(gaps + [("gap", "no clone of a source: can't see .cursor/environment.json or AGENTS.md")])
     env_path = ctx.setup.clone / ENV_FILE
     declared = ctx.setup.file(ID, "instructions", ENV)
     if not env_path.is_file():

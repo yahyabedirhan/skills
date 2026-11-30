@@ -2,9 +2,9 @@
 
 Nothing in `~/.claude/` on the user's machine reaches the VM. The repo's SessionStart hook only installs the skills and tools; the agent then applies the setup itself, as the repo's cloud section tells it, and the repo's PreToolUse hook runs the pre-tool hook with `--harness claude-code`.
 
-The checks read the repo the session runs on: the workstation repo's clone, or the dotfiles repo's when the pointer names no workstation repo. A source the pointer names that isn't cloned on the VM is a `gap` in the instructions cell.
+The checks read the repo the session runs on: the clone of the last source in the source list that is cloned. A source the list names that isn't cloned on the VM is a `gap` in the instructions cell.
 
-When `~/.local/share/agents/environment-setup.json` exists, the cloud environment's setup script, which `<workstation-repo>` renders, set the session up instead: it wrote the user-level files before Claude Code launched, and the checks read those files. `references/claude-code/cloud.md` > 'Environment setup' describes this setup.
+When `~/.local/share/agents/environment-setup.json` exists, the cloud environment's setup script, which the source that holds the cloud setup renders, set the session up instead: it wrote the user-level files before Claude Code launched, and the checks read those files. `references/claude-code/cloud.md` > 'Environment setup' describes this setup.
 """
 from __future__ import annotations
 
@@ -14,7 +14,7 @@ from pathlib import Path
 from . import FOLDER, HARNESS_INSTRUCTIONS, read, write  # noqa: F401
 from ...checks import (Cell, any_wired_problem, as_list, cell, clone_gaps, dig, harness_instructions_problem,
                        link_problem, na, read_json, skill_problems)
-from ...workstation import HARNESS_SECTION, section
+from ...sources import HARNESS_SECTION, section
 
 ID, LABEL = "claude-code", "Claude Code"
 ENV = "cloud"
@@ -44,7 +44,7 @@ def check_instructions(ctx) -> Cell:
     if environment_setup(ctx.home):
         return _environment_instructions(ctx)
     if ctx.setup.clone is None:
-        return cell(clone_gaps(ctx) + [("gap", "no clone of a setup source: can't see the repo's CLAUDE.md "
+        return cell(clone_gaps(ctx) + [("gap", "no clone of a source: can't see the repo's CLAUDE.md "
                                                "or .claude/settings.json")])
     declared = ctx.setup.file(ID, "instructions", ENV)
     problems = clone_gaps(ctx)
@@ -74,7 +74,7 @@ def check_guardrails(ctx) -> Cell:
     if environment_setup(ctx.home):
         path = ctx.home / FOLDER / "settings.json"
     elif ctx.setup.clone is None:
-        return Cell("gap", ["no clone of a setup source: can't see .claude/settings.json"])
+        return Cell("gap", ["no clone of a source: can't see .claude/settings.json"])
     else:
         path = ctx.setup.clone / PROJECT_SETTINGS
     settings = read_json(path)
