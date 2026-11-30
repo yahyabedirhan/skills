@@ -17,7 +17,7 @@ The file has these parts, in this order. This skill writes the heading, the rule
 5. **`## Environment defaults`**:
    - **Line:** "What this person uses for each role. A project's own environment defaults override a row. When a row is `none`, do what its last column says."
    - **Table:** `| Role | Tool | What it is | When none |`, one row per role below.
-   - **Tool column:** from the workstation repo, except the `workstation-repo` and `path-to-workstation-repo` rows, which the pointer fills; the user's own when there is no workstation repo.
+   - **Tool column:** from the setup sources, the dotfiles repo and the workstation repo, except the `dotfiles-repo`, `path-to-dotfiles-repo`, `workstation-repo` and `path-to-workstation-repo` rows, which the pointer fills; the user's own when there is no setup source.
    - **What it is and When none columns:** this skill writes them from the roles table below, so every skill that names a role finds its meaning and its fallback here, in context.
    - **Tool glossaries:** optional `### <tool-name> glossary` subsections after the table, such as `### Herdr glossary`, as 'Tool glossaries' below says.
 6. **The generated block**, rewritten to match this template on every run:
@@ -37,9 +37,9 @@ The file has these parts, in this order. This skill writes the heading, the rule
    Keep the rule inventory, reasons and alternatives in `rules.json`, personal permission rows and harness configuration; the hook supplies details on rejection. Add an example here only when a real session gets stuck without it. The secrets instruction covers routes that command matching cannot see.
 7. **`## Personal workflow`**, with concise rules under `###` topic headings, such as Privacy, Git and delivery, Machine access, and Research. Group and shorten rules at their source, preserving their meaning; omit empty categories.
 
-The personal parts are the working agreement, the glossary, the Tool column, the tool glossaries and the personal workflow. A new file gets the required parts, every role `none` and the workflow section empty, unless a workstation repo fills them. On an existing file, update the rule line, add missing required sections, role rows as `none` or columns, rewrite the What it is and When none columns from the roles table, and regenerate the block. Remove this skill's old fixed Personal workflow intro.
+The personal parts are the working agreement, the glossary, the Tool column, the tool glossaries and the personal workflow. A new file gets the required parts, every role `none` and the workflow section empty, unless a setup source fills them. On an existing file, update the rule line, add missing required sections, role rows as `none` or columns, rewrite the What it is and When none columns from the roles table, and regenerate the block. Remove this skill's old fixed Personal workflow intro.
 
-- **With a workstation repo:** write the personal parts from it, as `references/workstation.md` says. First add to the repository any line only the shared file holds, so nothing is lost. Then copy each optional section the repository has, and leave out each one it lacks.
+- **With a setup source:** write the personal parts from the dotfiles repo and the workstation repo, merged as `references/workstation.md` > 'Two sources' says. First add to the workstation repo any line only the shared file holds, so nothing is lost. Then copy each optional section either repository has, and leave out each one both lack.
 - **With none:** keep the personal parts as they are, since the shared file is their only copy. Move a part only to restore the order.
 
 If the start marker is there without its end marker, stop the run and ask the user to restore the end marker, since without it you can't tell where the block ends.
@@ -56,10 +56,12 @@ The one definition of each role.
 | `notification-method` | how a notification reaches this person: a command, or the harness's own tool | The harness's notification tool, else a line in the chat. |
 | `skills-repo` | this person's own skills repo, as `<owner>/<repo>` | Ask the user. |
 | `path-to-skills-repo` | where that repo is cloned | Ask the user. |
+| `dotfiles-repo` | this person's public repo for the mechanics of their agent setup: tools, configs and the setup sources any machine can read, as `<owner>/<repo>` | Read only the workstation repo. |
+| `path-to-dotfiles-repo` | where that repo is cloned | Read only the workstation repo. |
 | `workstation-repo` | this person's own repo for their personal agent setup, usually private, as `<owner>/<repo>` | Keep personal lines in this file. Offer `/maintain-environment` to start a workstation repo when a change needs one. |
 | `path-to-workstation-repo` | where that repo is cloned | Keep personal lines in this file. |
 
-A value is a tool name or the exact command. This skill fills the Tool column of `workstation-repo` and `path-to-workstation-repo` from the pointer, `~/.config/agents/source.md`, as `references/workstation.md` says. A project's `AGENTS.md` may hold its own environment defaults, whose rows override these.
+A value is a tool name or the exact command. This skill fills the Tool column of `dotfiles-repo`, `path-to-dotfiles-repo`, `workstation-repo` and `path-to-workstation-repo` from the pointer, `~/.config/agents/source.md`, as `references/workstation.md` says. A project's `AGENTS.md` may hold its own environment defaults, whose rows override these.
 
 ### Working agreement
 
@@ -67,7 +69,7 @@ How this person and their agents work together: how they split the work, what ea
 
 ### Glossary
 
-The core words this person and their agents share, such as the names for a piece of work or a session, one short definition each. Write every definition so it holds in any harness and any session host; how a word maps onto one tool goes in that tool's glossary. Keep here only the core words every session needs. With a workstation repo, they come from `setup/instructions.md`, which this skill copies here as it is; the repository may keep a full glossary elsewhere.
+The core words this person and their agents share, such as the names for a piece of work or a session, one short definition each. Write every definition so it holds in any harness and any session host; how a word maps onto one tool goes in that tool's glossary. Keep here only the core words every session needs. With a setup source, they come from the `setup/instructions.md` files, which this skill copies here as they are, the dotfiles repo's first; each repository may keep a full glossary elsewhere.
 
 ### Tool glossaries
 
@@ -89,7 +91,7 @@ A line belongs here only when it's about this person, not the work, and holds fo
 When a harness still keeps its own global file, such as a `~/.claude/CLAUDE.md` that isn't a link or an old `~/.codex/AGENTS.md`, move it line by line before the harness's file becomes a link:
 
 1. Choose where each line goes, using the list above: a role's row, a working agreement, glossary or personal workflow line, a skill, a project's `AGENTS.md`, or dropped because a skill or rule already carries it. Name the skill or project.
-2. Write each role's value and the other lines into their sections of `<path-to-workstation-repo>/setup/instructions.md`, except the two rows the pointer fills, or into the shared file when there is none; make each skill edit at its source, as `/maintain-environment` says.
+2. Write each role's value and the other lines into their sections of `<path-to-workstation-repo>/setup/instructions.md`, except the four rows the pointer fills, or into the shared file when there is no setup source; a mechanic with nothing personal in it may go to `<path-to-dotfiles-repo>/setup/instructions.md` instead, as `/maintain-environment` says; make each skill edit at its source.
 3. Leave the harness's file holding only its link to the shared file.
 
 ### Memory

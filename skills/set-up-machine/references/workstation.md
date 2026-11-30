@@ -1,33 +1,70 @@
 # Workstation repo
 
-What this skill reads from `<workstation-repo>`, and the pointer that names the repository and its clone. `<workstation-repo>` holds the user's personal agent setup. `/maintain-environment` starts one: its `references/workstation.md` covers starting a workstation repo. After that, the repository's own `DESIGN.md` says where each thing lives and how to change it.
+What this skill reads from the **setup sources**, and the pointer that names each repository and its clone.
+There are two setup sources, and either may be `none`:
 
-The workstation repo is the source and the machine's files are output: every run rewrites the generated parts of the shared file, and a personal permission's entries in each harness's settings, from the repository.
+- **Dotfiles repo**, `<dotfiles-repo>`: the mechanics of the user's agent setup, what is set up and how tools are driven, with no personal information, preferences, reasons or team conventions. It can be public, and any machine can read it, such as a company machine that uses it alone.
+- **Workstation repo**, `<workstation-repo>`: everything personal, usually private.
 
-**When the user has no workstation repo,** set up the machine without one. The personal parts of the shared file are then their own source, and this skill keeps them as they are. Say in the report that `/maintain-environment` can start a workstation repo.
+`/maintain-environment` starts either one: its `references/workstation.md` covers starting a workstation repo and a dotfiles repo, and where a change belongs.
+After that, each repository's own `DESIGN.md` says where each thing lives and how to change it.
+
+The setup sources are the source and the machine's files are output: every run rewrites the generated parts of the shared file, and a personal permission's entries in each harness's settings, from the repositories.
+
+**When the user has no setup source,** set up the machine without one. The personal parts of the shared file are then their own source, and this skill keeps them as they are. Say in the report that `/maintain-environment` can start a dotfiles repo or a workstation repo.
 
 ## Pointer
 
-`~/.config/agents/source.md` names `<workstation-repo>` and `<path-to-workstation-repo>` on this machine. This skill needs it to find the repository before it generates anything. It sits outside every repository, so it stays private by being local.
+`~/.config/agents/source.md` names `<dotfiles-repo>`, `<path-to-dotfiles-repo>`, `<workstation-repo>` and `<path-to-workstation-repo>` on this machine, in the order this skill reads them.
+This skill needs it to find the repositories before it generates anything.
+It sits outside every repository, so it stays private by being local.
 
 ```markdown
-# Workstation repo
+# Setup sources
 
-Where this machine's personal agent setup comes from. Written by set-up-machine.
+Where this machine's agent setup comes from, in the order set-up-machine reads them. Written by set-up-machine.
 
+- Dotfiles repository: `<dotfiles-repo>`
+- Dotfiles clone: `<path-to-dotfiles-repo>`
 - Repository: `<workstation-repo>`
 - Clone: `<path-to-workstation-repo>`
 ```
 
-The clone path starts `~/` or `/`. A person with no workstation repo has `- Repository: none` and no `Clone:` line, so the next run doesn't ask again. The pointer's two values are the Tool column of the `workstation-repo` and `path-to-workstation-repo` rows in the shared file, written as the pointer writes them, or `none`.
+`- Repository:` and `- Clone:` name the workstation repo, so a pointer written before the dotfiles repo, titled `# Workstation repo`, still reads.
+Each clone path starts `~/` or `/`.
+A person with no dotfiles repo has `- Dotfiles repository: none` and no `Dotfiles clone:` line; a person with no workstation repo has `- Repository: none` and no `Clone:` line, so the next run doesn't ask again.
+The pointer's four values are the Tool column of the `dotfiles-repo`, `path-to-dotfiles-repo`, `workstation-repo` and `path-to-workstation-repo` rows in the shared file, written as the pointer writes them, or `none`.
+The same repository can't be both.
 
-- **When the pointer is missing:** ask the user once, in Inspect, for `<workstation-repo>` and `<path-to-workstation-repo>`, or whether they have none. The diff writes the pointer as an `added` line, the same as any other file.
-- **When the pointer records none and the user names a workstation repo:** the diff rewrites the pointer with both values as an `updated` line.
-- **When the clone path doesn't exist:** the diff clones the repository there, as an install command run before any file is written.
+- **When the pointer is missing:** ask the user once, in Inspect, for `<dotfiles-repo>` and `<path-to-dotfiles-repo>`, and `<workstation-repo>` and `<path-to-workstation-repo>`, or whether they have none of either. The diff writes the pointer as an `added` line, the same as any other file.
+- **When the pointer has no `- Dotfiles repository:` line:** it was written before the dotfiles repo, and the user hasn't been asked. Ask once, in Inspect, and the diff adds both dotfiles lines, `none` too, as an `updated` line. Until then `verify.py` reports it on its `setup` line as a `gap`, and leaves out the two dotfiles rows when it compares the shared file.
+- **When the pointer records none and the user names a repo:** the diff rewrites the pointer with both values as an `updated` line.
+- **When a clone path doesn't exist:** the diff clones the repository there, as an install command run before any file is written. Until then `verify.py` fails the `setup` line, naming the clone.
+
+## Two sources
+
+This skill reads the dotfiles repo's `setup/` first, then the workstation repo's, and merges them into one setup.
+Every file is optional in each repository.
+The workstation repo may override a public default of the dotfiles repo where a rule below says so, and nowhere else.
+
+| File | How the two merge | A problem |
+|---|---|---|
+| `setup/instructions.md` | The Environment defaults table is the union of both files' rows; for a role both files fill, the workstation value wins. The Working agreement, the Glossary, the tool glossaries and the Personal workflow are each the dotfiles part, a blank line, then the workstation part, each copied as it is; a part only one file has is that part. | A pointer role in either file that differs from the pointer. No file in either repository. |
+| `setup/permissions.json` | The rows of both files. A row is never overridden, so a deny can't be loosened silently. | An id both files use, or an id the rule table uses: a `FAIL` naming both files. |
+| `setup/installs.json` | `groups`, `skills`, `ignore`, `plugins` and `commands` are each concatenated, the dotfiles entries first, and checked as one file. An entry may name a group the other file defines. | A group name defined twice, a plugin name given twice to one harness, a `commands` name used twice, or an `ignore` name a `skills` entry installs. Each problem names the file each entry came from. |
+| `setup/harnesses.json` | Each path resolves inside its own repository's clone. For the same harness, environment and kind, the workstation file wins. | A path out of its own repository, as below. |
+
+`~/.config/agents/machine.json` is one file per machine, for both repositories.
+
+Keep anything personal out of the dotfiles repo: what goes in each is `/maintain-environment`'s `references/workstation.md` > 'Where a change belongs'.
 
 ## Repository layout
 
-This skill reads only the `setup/` folder at the repository's root, and the files `setup/harnesses.json` points at. The rest of the repository is the user's, as `/maintain-environment`'s `references/workstation.md` describes. `scripts/setupmachine/workstation.py` is the one module that reads these paths. There is no fallback to an older layout: a file outside `setup/` that `setup/harnesses.json` doesn't point at is never read.
+Both repositories have the same layout.
+This skill reads only the `setup/` folder at each repository's root, and the files each `setup/harnesses.json` points at.
+The rest of each repository is the user's, as `/maintain-environment`'s `references/workstation.md` describes.
+`scripts/setupmachine/workstation.py` is the one module that reads these paths, in both repositories.
+There is no fallback to an older layout: a file outside `setup/` that `setup/harnesses.json` doesn't point at is never read.
 
 ### `setup/instructions.md`
 
@@ -64,7 +101,7 @@ The values this skill writes into the shared file, and the person's notes on the
 - **Working agreement:** how this person and their agents work together, optional, one agreement per line: `<agreement-name>` is a short label, `<agreement>` the agreement itself.
 - **Glossary:** the words this person and their agents share, optional: `<term>` is the word, and its `<definition>` holds in any harness.
 - **Copying:** Each is copied as it is into the shared file's section of the same name, up to the next `## ` heading. A section that is missing or empty is left out of the shared file.
-- **Environment defaults:** one row per role the person fills, named as `global-instructions.md` > 'Roles' names them. `<tool>` is a tool name or the exact command; `<reason>` is why this choice, kept here as a note. Only the Role and Tool columns are read; any other column, such as Why, is notes that stay in the repository. A role left out, or given `none`, is `none` in the shared file. Leave out `workstation-repo` and `path-to-workstation-repo`: the pointer fills them, and `verify.py` fails a row here that differs from it.
+- **Environment defaults:** one row per role the person fills, named as `global-instructions.md` > 'Roles' names them. `<tool>` is a tool name or the exact command; `<reason>` is why this choice, kept here as a note. Only the Role and Tool columns are read; any other column, such as Why, is notes that stay in the repository. A role left out of both files, or given `none`, is `none` in the shared file. Leave out `dotfiles-repo`, `path-to-dotfiles-repo`, `workstation-repo` and `path-to-workstation-repo`: the pointer fills them, and `verify.py` fails a row here that differs from it. In the dotfiles repo, a row is a public default; the Why column stays out of it, since a reason is personal.
 - **Tool glossaries:** optional `### <tool-name> glossary` subsections after the table, where `<tool-name>` is the tool's name; each `<tool-definition>` says what the term is in that tool. Everything from the first `### ` heading to the next `## ` heading is copied as it is after the shared file's table. Notes between the table and that heading stay in the repository.
 - **Personal workflow:** concise rules for how this person works, each `<rule>` under a `### <topic>` heading, where `<topic>` names a group of rules. Everything under the heading, up to the next `## ` heading, is copied as it is into the shared file's Personal workflow section, including its `###` topic headings. Notes on when and how to use a tool the person added count as workflow lines.
 - Any other text in the file is notes, and stays in the repository. Check every copied line against the team test in `global-instructions.md`.
@@ -88,7 +125,7 @@ Where each harness's own files are in the repository, so that each can sit in th
 - **`version`:** required, and `1`.
 - **`harnesses`:** one entry per harness that has a file of its own. `<harness>` is a harness id from `SKILL.md` > 'Harnesses', as in `installs.json`. An entry takes `instructions`, `config`, `environments`, or some of them. A harness with nothing to point at has no entry.
 - **`environments`:** the files only one environment has, keyed by one of that harness's environments in `SKILL.md` > 'Harnesses'. A harness with none there has no `environments`. An environment's file wins over the harness's shared one of the same kind; without one, the environment uses the shared file.
-- **`<path>`:** relative to the repository's root, such as `harnesses/cursor/instructions.md`. It stays inside the repository: an absolute path, a path through `..` out of the repository, or a link that leads out of it is refused.
+- **`<path>`:** relative to the root of the repository that holds this `setup/harnesses.json`, such as `harnesses/cursor/instructions.md`. It stays inside that repository: an absolute path, a path through `..` out of the repository, into the other repository too, or a link that leads out of it is refused.
 - **`instructions`:** the harness's instructions file, below.
 - **`config`:** the harness's declared config, such as its default model, below. Every harness can have one.
 - **Without the file,** no harness has instructions or declared config of its own.
@@ -110,7 +147,7 @@ The file `setup/harnesses.json` points at with a harness's `instructions`. It ho
 ```
 
 - **Copying:** everything under `## Instructions`, up to the next `## ` heading, is copied as it is into the harness's own instructions file. Other text is notes and stays in the repository. A file with no `## Instructions` section, or an empty one, is a `FAIL`.
-- **Where it goes:** each harness's `index.md` > 'Global instructions' describes its file. Each generated file's header names the path `setup/harnesses.json` gives.
+- **Where it goes:** each harness's `index.md` > 'Global instructions' describes its file. Each generated file's header names the repository, the dotfiles repo or the workstation repo, and the path `setup/harnesses.json` gives.
   - **Cursor:** `~/.cursor/rules/harness-instructions.mdc`. A Cursor cloud agent reads its lines from the source file itself at session start, through the repo `AGENTS.md` cloud section, and the verifier checks that section points at it, as `cursor/cloud.md` > 'Instructions' describes.
   - **Claude Code:** `~/.claude/rules/harness-instructions.md` on every environment, the cloud too. A Claude Code cloud session reads its lines through the repo `CLAUDE.md` cloud section, as `claude-code/cloud.md` > 'Instructions' describes.
   - **Codex, opencode and Pi:** they read the shared file through a link, so they have no place for it: an `instructions` entry for one of them is a `gap` line.
@@ -176,7 +213,7 @@ The file `setup/harnesses.json` points at with `pi`'s `config`, such as `harness
 
 ### `setup/installs.json`
 
-What each machine installs beyond the harnesses' configuration: skills, plugins, and anything else that needs a command, such as a session host's integration. With the file, it is the whole list, including the user's own skills repo, so a machine gets nothing it leaves out. Without it, the skill installs `<skills-repo>`.
+What each machine installs beyond the harnesses' configuration: skills, plugins, and anything else that needs a command, such as a session host's integration. With the file in either repository, the two files together are the whole list, including the user's own skills repo, so a machine gets nothing they leave out. Without it in either, the skill installs `<skills-repo>`.
 
 ```json
 {
@@ -242,7 +279,7 @@ What each machine installs beyond the harnesses' configuration: skills, plugins,
   - An optional group installs only on a machine whose user said yes to it. Each machine keeps its own answers in `~/.config/agents/machine.json`, as `{"groups": {"<group>": true}}`.
   - **When an optional group has no answer on this machine:** in Inspect, ask the user once per group, naming the group, its `summary` and its entries, and record the answer in `machine.json` with the diff, `added` too. Until then `verify.py` reports the group on its `setup` line as a `gap`.
   - An entry of a group this machine said no to is an `n/a` line naming the group. Nothing installs, and nothing installed is removed: a group the user drops later leaves its installs for the user to remove.
-- All five arrays are optional. Refuse the file, with a `gap` line and no installs from it, when it isn't valid JSON, an entry has an unknown key or misses a required one, an entry names a group `groups` doesn't define, or an `ignore` name is also one a `skills` entry installs, since a guessed entry could install the wrong thing.
+- All five arrays are optional. Refuse the file, with a `gap` line and no installs from it, when it isn't valid JSON, an entry has an unknown key or misses a required one, an entry names a group `groups` doesn't define, a group or a `commands` name is defined twice, or an `ignore` name is also one a `skills` entry installs, since a guessed entry could install the wrong thing. With two repositories, the two files are checked as one, as 'Two sources' says, and a refusal refuses both.
 
 Check each entry that applies, then put what's missing in the diff:
 
@@ -262,12 +299,12 @@ Never put a secret in the file: it is a repository, and the commands run as writ
 
 ## Shared file generation
 
-With a workstation repo, the shared file's personal parts are generated from `setup/instructions.md`: the Working agreement, the Glossary, the Tool column of the Environment defaults table except the two rows the pointer fills, the tool glossaries after it, and the Personal workflow section. Each sits in the order `global-instructions.md` gives. The rules block follows `global-instructions.md`'s compact template. The roles' What it is and When none columns still come from this skill's roles table.
+With a setup source, the shared file's personal parts are generated from the `setup/instructions.md` files, merged as 'Two sources' says: the Working agreement, the Glossary, the Tool column of the Environment defaults table except the four rows the pointer fills, the tool glossaries after it, and the Personal workflow section. Each sits in the order `global-instructions.md` gives. The rules block follows `global-instructions.md`'s compact template. The roles' What it is and When none columns still come from this skill's roles table.
 
-- **When the shared file holds a Tool value, or a line of another personal part, that the workstation repo lacks:** add it to the clone's `setup/instructions.md` in the same diff, before the shared file is rewritten, so nothing is lost. In the report, name the file for the user to commit and push in their own repository.
-- **When `setup/instructions.md` doesn't exist yet:** the diff creates it from the shared file's current values in the shape above.
+- **When the shared file holds a Tool value, or a line of another personal part, that neither repository has:** add it to the workstation clone's `setup/instructions.md` in the same diff, before the shared file is rewritten, so nothing is lost; to the dotfiles clone's only when there is no workstation repo and the line passes 'Where a change belongs'. In the report, name the file for the user to commit and push in their own repository.
+- **When `setup/instructions.md` doesn't exist yet in either repository:** the diff creates it in the workstation repo, else in the dotfiles repo, from the shared file's current values in the shape above.
 
-`verify.py` checks the result on its `setup` line: `ok` when the shared file carries the repository's values and sections, `n/a` when the pointer says there is no repository, and `FAIL` when the pointer is missing, a section differs, a `workstation-repo` or `path-to-workstation-repo` row is missing or differs from the pointer, or the shared file has an optional section the repository lacks or lacks one it has.
+`verify.py` checks the result on its `setup` line: `ok` when the shared file carries the merged values and sections, naming the sources, such as `<dotfiles-repo> + <workstation-repo>`; `n/a` when the pointer names neither; `gap` when the pointer hasn't asked about a dotfiles repo yet; and `FAIL` when the pointer is missing, a named clone is missing, a section differs, a row the pointer fills is missing or differs from the pointer, or the shared file has an optional section neither repository has or lacks one they have.
 
 ## Personal permissions generation
 
@@ -275,7 +312,7 @@ Turn each personal permission into each harness's entries the way that harness's
 
 - **Scope:** a command row applies where one of its programs is on `PATH`; an MCP-tool row in a harness that lists a tool it matches, by the listing that harness's reference gives; a file row in every harness. Elsewhere it's an `n/a` line naming the missing tool, and nothing is written there, since an entry for a tool the harness lacks only adds noise.
 - **Rejection guidance:** keep personal permissions' details in the permission file and harness entries. The hook supplies their reasons and alternatives; do not append them to the shared file's compact rules block. Notes on when to use a tool belong in the personal workflow.
-- **When the machine holds an `extra` entry that is the person's own choice,** such as an allow for a tool they added by hand: propose it as a personal permission in the clone's `setup/permissions.json` in the same diff, so the next machine gets it too, and name the file in the report for the user to commit there.
+- **When the machine holds an `extra` entry that is the person's own choice,** such as an allow for a tool they added by hand: propose it as a personal permission in the workstation clone's `setup/permissions.json`, or the dotfiles clone's when it passes 'Where a change belongs' and there is no workstation repo, in the same diff, so the next machine gets it too, and name the file in the report for the user to commit there.
 - **When a personal permission is removed:** the entries it left behind are `extra`, for the user to remove.
 
-`verify.py` runs each personal permission's samples through the hook with the table's on its `rules` line, and fails the `setup` line for a malformed file. Each harness's `guardrails` cell is `FAIL` when a personal permission lacks its native entry there. It skips a row whose tool the harness lacks, an MCP-tool row, whose entries wait for a tool listing, and a kind of command row no native entry can express.
+`verify.py` runs each personal permission's samples through the hook with the table's on its `rules` line, and fails the `setup` line for a malformed file, or an id both repositories use. Each harness's `guardrails` cell is `FAIL` when a personal permission lacks its native entry there. It skips a row whose tool the harness lacks, an MCP-tool row, whose entries wait for a tool listing, and a kind of command row no native entry can express.

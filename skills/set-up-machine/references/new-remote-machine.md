@@ -81,7 +81,7 @@ When Docker is installed, check the dedicated user isn't in the `docker` group w
 
 ### 1. Session host integration
 
-Once the steps in `SKILL.md` have written the harness settings, install the session host's own integration, which writes its own hooks, such as `herdr integration install claude` and `herdr integration install codex`, plus its skill. Skip what `setup/installs.json` in `<workstation-repo>` lists, since the steps installed it.
+Once the steps in `SKILL.md` have written the harness settings, install the session host's own integration, which writes its own hooks, such as `herdr integration install claude` and `herdr integration install codex`, plus its skill. Skip what `setup/installs.json` in `<dotfiles-repo>` or `<workstation-repo>` lists, since the steps installed it.
 
 - Result: the session host's integration install reports success for each harness.
 

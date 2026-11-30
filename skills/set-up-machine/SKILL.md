@@ -1,6 +1,6 @@
 ---
 name: set-up-machine
-description: Set up or audit a machine's coding-agent harnesses from one rule table and the user's workstation repo - the shared global instructions every harness reads, the global rules each one enforces as deny, ask or allow-and-report, the pre-tool hook, memory kept off, each harness's declared config such as its default model, the plugins each harness gets, and the skills and tools the workstation repo lists to install. Use for a new machine or VPS, to audit this machine's agent setup, or when another skill says to check the machine.
+description: Set up or audit a machine's coding-agent harnesses from one rule table and the user's dotfiles and workstation repos - the shared global instructions every harness reads, the global rules each one enforces as deny, ask or allow-and-report, the pre-tool hook, memory kept off, each harness's declared config such as its default model, the plugins each harness gets, and the skills and tools those repos list to install. Use for a new machine or VPS, to audit this machine's agent setup, or when another skill says to check the machine.
 ---
 
 # Set up machine
@@ -10,7 +10,11 @@ Set up every selected harness and environment from its sources, as [Harnesses](#
 ## Sources
 
 - **Rule table**, [`rules.json`](rules.json).
-- **Workstation repo**, `<workstation-repo>`, found through the **pointer**, `~/.config/agents/source.md`, which names the repository and its clone. Each of these files is optional:
+- **Setup sources**, found through the **pointer**, `~/.config/agents/source.md`, which names each repository and its clone, or none:
+  - **Dotfiles repo**, `<dotfiles-repo>`: the mechanics of the agent setup, with nothing personal, read first;
+  - **Workstation repo**, `<workstation-repo>`: everything personal, read second, so its values win where `references/workstation.md` > 'Two sources' says.
+
+  Both have the same `setup/` folder, and the two are merged. Each of these files is optional in each:
   - `setup/instructions.md`: the working agreement, the glossaries, which tool fills each role, and the personal workflow;
   - `setup/permissions.json`: the **personal permissions**, rows each harness carries beside the rule table's;
   - `setup/installs.json`: the skills, plugins and commands every machine gets, and the groups they belong to, some of them optional;
@@ -38,8 +42,10 @@ Set up every selected harness and environment from its sources, as [Harnesses](#
 
 ## Parameters
 
-- `<skills-repo>`: the user's own skills repo on GitHub, as `owner/repo`. Installed only when the workstation repo has no `setup/installs.json`.
-- `<workstation-repo>`: the user's own repo for their personal agent setup, usually private, as `owner/repo`.
+- `<skills-repo>`: the user's own skills repo on GitHub, as `owner/repo`. Installed only when neither setup source has a `setup/installs.json`.
+- `<dotfiles-repo>`: the user's public repo for the mechanics of their agent setup, as `owner/repo`, or none.
+- `<path-to-dotfiles-repo>`: where that repo is cloned, e.g. `~/code/dotfiles`.
+- `<workstation-repo>`: the user's own repo for their personal agent setup, usually private, as `owner/repo`, or none.
 - `<path-to-workstation-repo>`: where that repo is cloned, e.g. `~/code/agent-setup`.
 - `<session-host>`: where agent sessions run, such as `herdr`. The live check starts a session of each harness there.
 
@@ -48,11 +54,12 @@ Set up every selected harness and environment from its sources, as [Harnesses](#
 1. **Inspect.**
    - **Harnesses and tools:** find each selected one, compare its installed version with the latest source, and read its current documentation. Preserve its installation channel.
    - **Harness references:** read each one, then the non-secret configuration fields it needs. Leave credentials, authentication stores and runtime state unread. Inspect each harness's optional `config` as its reference directs.
-   - **Shared file and pointer:** read both. When the pointer names a workstation repo, read `references/workstation.md`, then `setup/instructions.md`, `setup/permissions.json`, `setup/installs.json` and `setup/harnesses.json` in `<path-to-workstation-repo>`, then each file `setup/harnesses.json` points at.
+   - **Shared file and pointer:** read both. When the pointer names a setup source, read `references/workstation.md`, then `setup/instructions.md`, `setup/permissions.json`, `setup/installs.json` and `setup/harnesses.json` in `<path-to-dotfiles-repo>`, then in `<path-to-workstation-repo>`, then each file each `setup/harnesses.json` points at, and merge them as 'Two sources' says.
    - **Codex and Pi:** use one resolved Codex config home, and one resolved Pi agent folder, throughout setup and verification.
    - **When `setup/installs.json` has an optional group this machine hasn't answered:** ask the user once per group, with its summary and entries, and record the answer in `~/.config/agents/machine.json` through the diff.
-   - **When the pointer is missing:** read `references/workstation.md`, then ask the user once for `<workstation-repo>` and `<path-to-workstation-repo>`, or whether they have none. The diff writes the pointer, recording "none" too, so the next run doesn't ask.
-   - **When the pointer records no workstation repo:** set up the machine as `references/workstation.md` says for a run without one, or, when the user names one now, as it says for rewriting the pointer.
+   - **When the pointer is missing:** read `references/workstation.md`, then ask the user once for `<dotfiles-repo>` and `<path-to-dotfiles-repo>`, and `<workstation-repo>` and `<path-to-workstation-repo>`, or whether they have none of either. The diff writes the pointer, recording "none" too, so the next run doesn't ask.
+   - **When the pointer has no `- Dotfiles repository:` line:** ask the user once for `<dotfiles-repo>` and `<path-to-dotfiles-repo>`, or none, and the diff adds the two lines, as `references/workstation.md` > 'Pointer' says.
+   - **When the pointer records no setup source:** set up the machine as `references/workstation.md` says for a run without one, or, when the user names one now, as it says for rewriting the pointer.
    - **When the machine is remote or headless, such as a VPS:** read `references/remote-machine.md` first.
    - **When the harness is Grok Bot:** its instructions go into memory, not files. Follow `references/grok-bot/desktop.md` > 'Instructions' for apply, reconcile and audit.
    - **When trying a change without touching the real machine:** run the steps against a copy of the home folder in the project's `.scratch/`, and check it with `verify.py --home <copy>`. Start no harness there, since it would read the real login.
@@ -67,7 +74,7 @@ Set up every selected harness and environment from its sources, as [Harnesses](#
    - `n/a`, not applicable, for a personal permission whose tool this harness lacks, with why: nothing is written for it there.
 
    Use `removed` only for memory files, a harness's own global file whose every line is already in the shared file (it becomes a link), and this skill's own wiring that points at an old script. An entry a dropped row, the table's or a personal one, left behind is `extra`, for the user to remove.
-   - **When the workstation repo has `setup/installs.json`:** the diff holds a line per entry that applies to this machine, and an `n/a` line, with why, per entry that doesn't. The file is the whole list: install nothing it leaves out. `references/workstation.md` gives the format, the checks and the commands.
+   - **When a setup source has `setup/installs.json`:** the diff holds a line per entry that applies to this machine, and an `n/a` line, with why, per entry that doesn't. The two files together are the whole list: install nothing they leave out. `references/workstation.md` gives the format, the checks and the commands.
    - **Without the file, with a `<skills-repo>` value:** the diff installs that repo's skills globally: `npx --yes skills add <owner>/<repo> -g -a codex -a claude-code -y`, leaving out `-a claude-code` when `~/.claude/skills` is a link to `~/.agents/skills`. Compare the installed skill hashes with the source's latest default branch, as `references/workstation.md` describes. Presence in the lock file alone does not prove freshness. With no value, it's a `none` line.
 3. **Ask once** for one approval of the whole diff. A change after that needs a new approval.
    - **When the diff holds only `added` and `updated` installs from `setup/installs.json`:** write it without asking, since the user approved that list by writing it.
@@ -85,7 +92,7 @@ Set up every selected harness and environment from its sources, as [Harnesses](#
 Two global lines, then one table, then one detail line per `FAIL` and `gap` cell:
 
 ```text
-setup  ok    <owner>/<repo>: the shared file matches setup/instructions.md
+setup  ok    <dotfiles-repo> + <workstation-repo>: the shared file matches setup/instructions.md
 rules  ok    38 rows and 2 personal permissions, 197 samples
 
 harness      instructions  guardrails    sandbox       plugins       skills        config
@@ -95,7 +102,7 @@ Cursor       FAIL          ok            ok            ok            ok         
 FAIL  Cursor instructions: ~/.cursor/rules/global-instructions.mdc is stale; generate it again
 ```
 
-- **`setup`:** the pointer and every `setup/` file are readable, and the shared file carries what `setup/instructions.md` generates. `n/a` when the pointer says there is no workstation repo. `gap` when an optional install group has no answer on this machine yet.
+- **`setup`:** the pointer and every `setup/` file of each setup source are readable, their merge has no conflict, and the shared file carries what the `setup/instructions.md` files generate. It names the sources it read. `n/a` when the pointer names neither. `gap` when the pointer hasn't asked about a dotfiles repo yet, or an optional install group has no answer on this machine yet.
 - **`rules`:** every sample of every rule-table row and personal permission gets its row's answer from the hook.
 - **A row per harness present.** Each cell is `ok`, `FAIL`, `gap` when the harness can't do it or the check can't see it, or `n/a` when the area doesn't apply. The columns:
   - `instructions`: the harness reads the shared file, its own instructions from `setup/harnesses.json` when named, and memory is off;
@@ -109,7 +116,7 @@ The run passes when no line or cell is `FAIL`; the verifier then exits 0. Report
 
 ## Rule table
 
-`rules.json` holds each global rule once, by meaning, not in any harness's form. Each field of a row, each `match` kind, and the spellings are in [references/rule-table.md](references/rule-table.md). Each harness reference turns a row into that harness's entries. The hook and `verify.py` read the same rows through `scripts/setupmachine/rules.py`, which refuses a malformed row. A workstation repo's `setup/permissions.json` holds personal permissions in the same format, which every harness, the hook and `verify.py` take beside the table's, as the section `references/workstation.md` > `setup/permissions.json` describes.
+`rules.json` holds each global rule once, by meaning, not in any harness's form. Each field of a row, each `match` kind, and the spellings are in [references/rule-table.md](references/rule-table.md). Each harness reference turns a row into that harness's entries. The hook and `verify.py` read the same rows through `scripts/setupmachine/rules.py`, which refuses a malformed row. Each setup source's `setup/permissions.json` holds personal permissions in the same format, which every harness, the hook and `verify.py` take beside the table's, as the section `references/workstation.md` > `setup/permissions.json` describes.
 
 ## Pre-tool hook
 
@@ -145,7 +152,7 @@ Name these once in every audit:
 
 ## Harnesses
 
-The one list of the harnesses and environments this skill sets up. The id is what `setup/harnesses.json`, `installs.json`, `verify.py --harness` and the hook's `--harness` take; an environment is what `--env` and `environments` in `setup/harnesses.json` take. Which of them a person uses is the workstation repo's.
+The one list of the harnesses and environments this skill sets up. The id is what `setup/harnesses.json`, `installs.json`, `verify.py --harness` and the hook's `--harness` take; an environment is what `--env` and `environments` in `setup/harnesses.json` take. Which of them a person uses is the setup sources'.
 
 | Harness (id) | Environments | Reference |
 |---|---|---|
@@ -162,7 +169,7 @@ A harness with environments has `references/<harness>/<env>.md` and `scripts/set
 
 - [references/global-instructions.md](references/global-instructions.md): the shared file's shape, the roles table, the working agreement and glossaries, what counts as personal workflow, moving a harness's own file, and why memory stays off.
 - [references/rule-table.md](references/rule-table.md): a row's fields, its `match` kinds, and the spellings a harness needs.
-- [references/workstation.md](references/workstation.md): what this skill reads from the workstation repo: the pointer, the `setup/` files, the files `setup/harnesses.json` points at, and their format, generating the shared file's personal parts and the personal permissions from them, the installs list, and the run without one.
+- [references/workstation.md](references/workstation.md): what this skill reads from the setup sources, the dotfiles repo and the workstation repo: the pointer, how the two merge, the `setup/` files, the files `setup/harnesses.json` points at, and their format, generating the shared file's personal parts and the personal permissions from them, the installs list, and the run without one.
 - [references/live-check.md](references/live-check.md): starting a real session of each harness, the probe, and reading what it did.
 - [references/remote-machine.md](references/remote-machine.md): running agents on any remote or headless machine: signing in without a browser, per-machine settings, keeping sessions alive, and containing a misled agent.
   - [references/new-remote-machine.md](references/new-remote-machine.md): for a brand-new machine, first: the base it needs, done with the user as root, from key access, the dedicated user, keys-only SSH, the firewall, updates, swap and the docker group to the session host's integration, git credentials, `PATH` over SSH and a headless browser.
@@ -170,7 +177,7 @@ A harness with environments has `references/<harness>/<env>.md` and `scripts/set
 ## Scripts
 
 - [scripts/pre_tool_hook.py](scripts/pre_tool_hook.py): the pre-tool hook every harness calls before each tool call.
-- [scripts/cloud_bootstrap.py](scripts/cloud_bootstrap.py): run from a Claude Code cloud environment's setup script; it leaves the agent the steps to set the session up from the workstation repo, as `references/claude-code/cloud.md` > 'Bootstrap' describes.
+- [scripts/cloud_bootstrap.py](scripts/cloud_bootstrap.py): run from a Claude Code cloud environment's setup script; it leaves the agent the steps to set the session up from the setup sources, as `references/claude-code/cloud.md` > 'Bootstrap' describes.
 - [scripts/verify.py](scripts/verify.py): the check above. It writes nothing.
   - `--home <folder>`: checks a copy of a home folder, where a harness is detected by its folder only, not by a CLI on `PATH`.
   - `--grok-bot-rules`: prints the rule table and personal permissions as Grok Bot's Auto-review rules, as `references/grok-bot/desktop.md` > 'Guardrails' describes.

@@ -88,11 +88,14 @@ The cloud environment's setup script, which `<workstation-repo>` renders, sets t
 A setup script runs before Claude Code starts, so it can clone only public repos: a private `<workstation-repo>` is reachable only after the agent attaches it with `add_repo`. The bootstrap splits the work at that point. The setup script runs `scripts/cloud_bootstrap.py` from this skill's public repo, and the agent does the rest:
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/<owner>/<skills-repo>/main/skills/set-up-machine/scripts/cloud_bootstrap.py | python3 - <workstation-repo> <setup-command>
+curl -fsSL https://raw.githubusercontent.com/<owner>/<skills-repo>/main/skills/set-up-machine/scripts/cloud_bootstrap.py | python3 - <workstation-repo> <setup-command> <dotfiles-repo>
 ```
 
+- **Arguments:** the first is the repo whose setup command sets the session up: `<workstation-repo>`, or `<dotfiles-repo>` on a machine with no workstation repo. The last, `<dotfiles-repo>`, is given only beside a workstation repo, and is left out when there is no dotfiles repo.
+
 - **Before Claude Code starts:** the script writes `~/.claude/CLAUDE.md` with the bootstrap steps, and adds one allow rule to `~/.claude/settings.json` for `bash <clone>/<setup-command> <clone>`. It holds nothing personal: the repo and the command are its arguments.
-- **At session start:** the agent attaches `<workstation-repo>`, clones it to `/home/user/<repo>` and runs the setup command. When the command reports a repo it can't reach, such as a private skill source, the agent attaches that repo and runs the command once more.
+- **At session start:** the agent attaches `<dotfiles-repo>`, when given, and clones it to `/home/user/<repo>`. Then it attaches `<workstation-repo>`, clones it the same way and runs the setup command. When the command reports a repo it can't reach, such as a private skill source, the agent attaches that repo and runs the command once more.
+- **When the dotfiles repo can't be attached or cloned:** the agent goes on with the workstation repo alone and names it as a gap in its report. `verify.py` fails the `setup` line for the missing clone, and the `instructions` cell names it as a `gap`.
 - **Why the allow rule:** in auto mode, the auto mode check refused the setup command in one of two test sessions, as code from an outside source.
 - **Gap:** the guard starts when the setup command has written the hook, not with the session's first command.
 
