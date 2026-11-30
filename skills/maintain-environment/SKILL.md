@@ -1,6 +1,6 @@
 ---
 name: maintain-environment
-description: Change what agents run with - a permission rule, a global or project instruction, or a skill, to create, install, update, move, fork, publish, remove or audit it with `npx skills` - and carry the change to every harness, machine and install. Use when the user wants a rule or instruction added or changed, asks where one belongs, wants a skill created or changed, asks which skills they use or which name a default tool, or wants a workstation repo for their personal setup.
+description: Change what agents run with - a permission rule, a global or project instruction, or a skill, to create, install, update, move, fork, publish, remove or audit it with `npx skills` - and carry the change to every harness, machine and install. Use when the user wants a rule or instruction added or changed, asks where one belongs, wants a skill created or changed, asks which skills they use or which name a default tool, or wants a workstation repo for their personal setup or a dotfiles repo for its mechanics.
 ---
 
 # Maintain the environment
@@ -8,13 +8,15 @@ description: Change what agents run with - a permission rule, a global or projec
 The environment is what agents run with: permissions, global instructions, project instructions and skills. This skill is the starting point for a change to it. Choose the source the change belongs in, then follow that source's own guide. To set up a machine or a project, use `/set-up-machine` or `/set-up-project` instead.
 
 - **Write each change once, at its source,** so changing it later is a one-place edit.
-- **Keep personal detail out of public files.** The skills repo and most projects are public. Names, accounts, paths on the user's machine and other projects go only in the workstation repo, or in the shared global instructions file on a machine without one. In a skill or a public `AGENTS.md`, generalise the detail or make it a parameter.
+- **Keep personal detail out of public files.** The skills repo and most projects are public. Names, accounts, paths on the user's machine and other projects go only in the workstation repo, or in the shared global instructions file on a machine without one. The dotfiles repo is public too: it holds mechanics, never personal detail. In a skill or a public `AGENTS.md`, generalise the detail or make it a parameter.
 - **Keep harness memory features off.** A memory is invisible to every other harness and lives outside any repository. Write what it would hold into a source instead.
 
 ## Parameters
 
 - `<skills-repo>`: the user's own skills repo on GitHub, as `owner/repo`.
 - `<path-to-skills-repo>`: where that repo is cloned.
+- `<dotfiles-repo>`: the user's public repo for the mechanics of their agent setup, as `owner/repo`.
+- `<path-to-dotfiles-repo>`: where that repo is cloned, e.g. `~/code/dotfiles`.
 - `<workstation-repo>`: the user's own repo for their personal agent setup, usually private, as `owner/repo`.
 - `<path-to-workstation-repo>`: where that repo is cloned, e.g. `~/code/agent-setup`.
 
@@ -25,12 +27,14 @@ Two questions choose the source. Who needs it: only this user, anyone on one pro
 | Change | Source | Guide |
 |---|---|---|
 | A rule for anybody: deny, ask or allow-and-report | `/set-up-machine`'s `rules.json`, in `<skills-repo>` | `<path-to-skills-repo>/docs/design/set-up-machine.md`, also for any other change to `/set-up-machine` |
-| Anything only this user wants: a working-agreement or workflow line, a tool for a role, a personal permission, a harness default, a plugin, what every machine installs | `<workstation-repo>`, in its clone at `<path-to-workstation-repo>` | that repo's `DESIGN.md`: copy the shape of the files it names |
+| A mechanic of this user's setup with nothing personal in it: what is set up and how a tool is driven, such as a tool for a role, a tool glossary, a harness config, a plugin or an install any machine can take | `<dotfiles-repo>`, in its clone at `<path-to-dotfiles-repo>` | that repo's `DESIGN.md`, and [references/workstation.md](references/workstation.md) > 'Where a change belongs' |
+| Anything personal: a preference, a reason, a team convention, a working-agreement or workflow line, a personal permission, a name, account or path | `<workstation-repo>`, in its clone at `<path-to-workstation-repo>` | that repo's `DESIGN.md`: copy the shape of the files it names |
 | What a teammate needs on one project | the project's `AGENTS.md`, with `CLAUDE.md` holding `@AGENTS.md`; a project may only add allows | the project's `AGENTS.md` |
 | How to do a task, for any team's tools | a skill in `<skills-repo>`, or a local skill in one project | `<path-to-skills-repo>/docs/design/<skill>.md` when it exists, and [references/skill-operations.md](references/skill-operations.md) |
 
 - **When the detail is only for some runs of a skill:** put it in a reference beside the `SKILL.md`. The body says when to read it, and a closing `## References` line says what it covers.
 - **When the user has no workstation repo:** write a personal instruction in the shared file itself. A personal permission has no home there, so offer to start a workstation repo, as [references/workstation.md](references/workstation.md) says.
+- **When the user has no dotfiles repo:** a mechanic goes in the workstation repo. Offer to start a dotfiles repo when the user wants a machine to take their mechanics without their personal setup, such as a company machine.
 - **When this machine has no pointer** (`~/.config/agents/source.md`): run `/set-up-machine` first, which writes it.
 - **When the user asks to improve their workflow:** read `<path-to-workstation-repo>/AGENTS.md` and the documents it names, such as their principles. Name each principle the change conflicts with before you make it.
 
@@ -53,9 +57,10 @@ Two questions choose the source. Who needs it: only this user, anyone on one pro
 |---|---|
 | A rule for anybody, or a set-up skill | After the merge, `npx skills update`, then rerun `/set-up-machine` on each machine, or `/set-up-project` in each project. |
 | A personal change | The user commits and pushes it. Each machine pulls it and reruns `/set-up-machine`. |
-| A global instruction with no workstation repo | Rerun `/set-up-machine` on each machine. |
+| A change to the dotfiles repo | The user commits and pushes it. Each machine that names it in its pointer pulls it and reruns `/set-up-machine`. |
+| A global instruction with no setup source | Rerun `/set-up-machine` on each machine. |
 | A project instruction or permission | Commit it in the project. For a standard every project shares, change `/set-up-project` and rerun it in each project. |
-| A skill in a source repo | After the merge, `npx skills update <name>` in every scope that installs it, on every machine. A machine whose workstation repo lists it also gets it from `/set-up-machine`. |
+| A skill in a source repo | After the merge, `npx skills update <name>` in every scope that installs it, on every machine. A machine whose dotfiles repo or workstation repo lists it also gets it from `/set-up-machine`. |
 | A local skill | Commit it with the project. |
 
 When the user asks what a skill costs to run, follow [references/efficiency-analysis.md](references/efficiency-analysis.md).
@@ -64,7 +69,7 @@ When the user asks what a skill costs to run, follow [references/efficiency-anal
 
 - [references/skill-operations.md](references/skill-operations.md): the kinds of skill, and creating, installing, updating, moving, removing, forking, shipping, auditing and publishing them.
 - [references/efficiency-analysis.md](references/efficiency-analysis.md): measuring what one run of a skill costs, and making the next run cheaper.
-- [references/workstation.md](references/workstation.md): what a workstation repo is for, and how to start one.
+- [references/workstation.md](references/workstation.md): what a workstation repo and a dotfiles repo are for, where a change belongs between them, and how to start each.
 
 ## Scripts
 

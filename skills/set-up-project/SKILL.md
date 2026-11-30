@@ -11,7 +11,7 @@ Scaffold and audit the per-repo configuration the skills assume:
 - **Issue tracker**: where issues live. GitHub is the default, and local markdown also works out of the box.
 - **Triage labels**: the strings used for the five canonical triage roles
 - **Domain docs**: where `GLOSSARY.md` and ADRs live, and the consumer rules for reading them
-- **Release lifecycle**: `docs/agents/releasing.md` explains how the project releases a version, so everyone who releases it follows the same steps. It starts from the user's shared release rules when their workstation repo has them.
+- **Release lifecycle**: `docs/agents/releasing.md` explains how the project releases a version, so everyone who releases it follows the same steps. It starts from the user's shared release rules when a setup source has them.
 - **Merge approval**: one line in the project-level instructions names the branches whose merges wait for the maintainer's approval, or says that none do.
 - **Folder standard**: the `.gitignore` lines of [orchestrating/folder-standard.md](../orchestrating/folder-standard.md)
 - **Allow-only project permissions**: the global rules are the machine's safety rails, and a project's own harness files only add convenience. The **audit** flags every project file that weakens a global rule.
@@ -38,7 +38,7 @@ Look at the current repo to understand its starting state. Read whatever exists;
 - Is the `triage` skill installed? It is when a `triage` skill folder sits beside this one, or `triage` is in your available skills. This decides whether Section B runs at all.
 - Monorepo signals: a `pnpm-workspace.yaml`, a `workspaces` field in `package.json`, or a populated `packages/*` with its own `src/`. These are present only in a genuinely large multi-package repo; their absence means single-context, which is almost every repo.
 - How the project releases today: look for a `CHANGELOG.md`, the files that hold a version, the tags and the GitHub releases that `gh release list` shows, anything that publishes to a registry, and release steps already written in `AGENTS.md` or another doc. A `package.json` without `"private": true`, a Homebrew cask and a release workflow each publish to a registry. These signals decide whether Section F runs.
-- The user's shared release rules: when the pointer `~/.config/agents/source.md` names a workstation repo, read `<path-to-workstation-repo>/setup/releasing.md` if it exists. Without the pointer or the file, the seed template alone is the starting point.
+- The user's shared release rules: when the pointer `~/.config/agents/source.md` names a setup source, read `setup/releasing.md` in `<path-to-dotfiles-repo>`, then in `<path-to-workstation-repo>`, each if it exists. Use both, the workstation file's rules winning where the two differ. Without the pointer or either file, the seed template alone is the starting point.
 - Merge approval today: a line in `AGENTS.md` that names the branches whose merges wait, and any `release/*` branches.
 - A tool the project's own docs require for a role skills name, such as a worktree tool in a `docs/worktrees.md` or a session host its scripts assume. This decides whether Section D runs.
 
