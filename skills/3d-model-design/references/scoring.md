@@ -30,6 +30,19 @@ The view's score is the mean of the three; the overall score is the mean over vi
 A semantic similarity, such as the cosine of DINOv2 features, can break ties between two passes with near-equal scores, but it is never the gate, because it rewards looking similar in kind, not being right.
 
 Score each reference against itself once: every measure must return 100. Anything less means the classifier or the mask is broken.
+
+### The texture measure
+
+Materials blur away the grain, and lines need a camera within a few pixels, so neither sees joints, grain or weathering in a close photo whose camera solves only to decimetres.
+Add a fourth measure, **texture**, for such views:
+
+- **Compare statistics, not pixels.** Take each image's material classes from the image itself, inside its own silhouette, and sample patches of a fixed size in metres inside each class. Compare the radially averaged power spectrum, the local contrast and its histogram, and the dominant joint spacing and orientation from the autocorrelation. None of these needs the two images to align.
+- **Use the camera for the scale only:** the metres per pixel at the subject, read where the camera ray meets the object's volume. A 10 % error changes only the patch size.
+- **Score it on a render of the model as built.** A score render that reduces textures to flat classes, so that wallpaper earns nothing, also hides every grain and joint: one stone library changed no such render.
+- **Prove it before use.** The reference against itself scores 100; moved by 8 to 24 px it keeps 93 to 99; blurred at sigma 3 it falls to 54 to 66.
+- **Keep it off by default,** and turn it on per view as a ruler step. Report it beside the overall until its noise band is measured: five renders of one building gave a band of 1.0 to 1.3 points on its close views.
+- **Read it only where the grain is resolved,** as 'Close views for surfaces' below says. At 5 to 30 cm a pixel, one stone library moved texture by about 1 point either way; at 2.6 cm a pixel the same stone raised its joints from 66 to 78.
+
 Weight each class by its share of the reference, so a large wall counts more than a small lamp.
 Average only the measures a view uses, and leave an unused measure empty rather than zero.
 
@@ -53,7 +66,7 @@ Without a band, any fall reads as a loss, so make no keep decision on a view wit
 Measure the band again when the albedo mode changes or a view is added.
 GPU renders differ on a few pixels between runs, so allow a small share of pixels to differ, or render the score on the CPU.
 A pass that changes the score by exactly 0.00 never reached the comparison: check that the build read the changed input, and never edit inputs while a checkpoint waits in a queue.
-A pass that gains far more than its change explains may have rendered something broken: a missing texture renders magenta with no error, and one texture measure read the magenta as +26 points. Compare each render's mean colour with its baseline's before you score it.
+A pass that gains far more than its change explains may have rendered something broken: a missing texture renders magenta with no error, and the texture measure read the magenta as +26 points. Compare each render's mean colour with its baseline's before you score it.
 
 ## Close views for surfaces
 
@@ -62,7 +75,7 @@ Stone joints, grain and weathering live at centimetres, and far views see walls 
 
 - **Add close views as a ruler step** before the surface passes: photos at a few centimetres a pixel, with cameras solved on measured points on the surface itself, such as placed windows and columns. A camera solved on a coarse city mesh cannot be closer than the mesh's cells allow.
 - **Keep the far views as the guard,** and read a far ruler's revert and a close ruler's gain together. A weathering pass lost 1.03 on a far ruler and gained 36 texture points on a close view, where the photo's dark recesses show.
-- **Score grain and joints on a render that carries them,** not on a flat-albedo score render that shows no tile at all.
+- **Score grain and joints with the texture measure** above, on a render that carries them.
 
 ## The keep rule
 

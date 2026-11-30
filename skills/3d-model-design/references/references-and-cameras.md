@@ -68,6 +68,8 @@ Check each view against four parts of the bar before it joins the scorecard:
 - **Period:** the date lies in the subject's period, the state that the model shows, such as the stadium after its renaming. A bound date before the period may stay in a view that scores shape only, when the shape did not change.
 - **Camera error:** the solved camera misses by no more than the lines measure's edge tolerance, 3 px, for a view that scores lines, and by no more than 1 % of the short side for a shape-only view. Read the error from an independent check, such as the offsets of placed elements, before the solve's own residual. A residual over fewer than six points does not count: a fit through four points nearly meets each of them, and the South-West photo of one building gave 1.08 px over four points and 5.37 px over its windows.
 
+A **texture-only** view is exempt from the camera part: it scores the texture measure alone, which needs the camera only for the metres per pixel and for a render of the same surface, so a pose within decimetres is enough.
+Solve it on a few sharp features with known world points, let the focal length go free from the EXIF start, and keep a second photo taken from the same place on that camera's centre.
 A view that misses the bar for a known reason records the reason in its manifest entry as `bar_exception`.
 A view whose camera misses the lines tolerance after every refit can still score shape and materials: drop only its lines, because removing the whole view loses a sample the other measures need.
 Otherwise, re-solve its camera, find a better image, or make it a fact reference.

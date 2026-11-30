@@ -117,6 +117,8 @@ Use them the same way every time, and explain one to the user the first time it 
 
 **Noise band**: how far a score moves when the same model is scored again with fresh renders. A change inside it is noise.
 
+**Texture measure**: a score that compares the statistics of grain, contrast and joint spacing inside each material class, so it needs the camera only for scale.
+
 **Keep rule**: the rule, written before a pass is scored, that decides whether the pass stays or is reverted.
 
 **Craft checklist**: the details a benchmark-quality model of the subject shows, each counted present or missing.

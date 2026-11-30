@@ -66,7 +66,7 @@ Gather the facts a modeller needs, such as dimensions, counts and materials, eac
 Define the score before building, so every later pass is judged by the same ruler:
 
 - **The views:** the score views, with their solved cameras, and at least two check views that the score never uses, because a model tuned only on score views overfits them.
-- **The measures:** shape, materials and lines per view, each from 0 to 100, plus the overall score as their mean. [scoring.md](references/scoring.md) defines each measure and how to render a fair comparison.
+- **The measures:** shape, materials and lines per view, each from 0 to 100, plus the overall score as their mean. Close views of surfaces can add a fourth measure, **texture**, as a ruler step. [scoring.md](references/scoring.md) defines each measure and how to render a fair comparison.
 - **The craft checklist:** the details a benchmark-quality model of this subject shows, each counted present or missing at every checkpoint.
 - **The targets** per measure, set from the quality level, and the **plateau rule**: when the overall score rises less than 1 point across three scored passes, stop and diagnose before the next pass.
 
