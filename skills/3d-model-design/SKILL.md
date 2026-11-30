@@ -55,7 +55,8 @@ Write down, in a few lines, what the model is and what it is for:
 
 ### References
 
-Collect just enough reference to know the subject from every side that matters: front, sides, back, top, the diagonals, and the inside when the inside is in scope.
+Collect at least 10 high-quality photos of the subject's exact version before any modelling pass, because one image fixes one side and leaves every other side a guess.
+Cover every side that matters: front, sides, back, the three-quarters, a high view, close-ups of its parts, its moving parts opened where it has them, and the inside when the inside is in scope.
 Record each one in the **reference manifest** with its source, date, what it shows, and whether it is a **score view** or a **check view**.
 Solve a **camera** for every reference you will compare against: its position, direction and focal length, so a render from that camera lands on the reference pixel for pixel.
 Gather the facts a modeller needs, such as dimensions, counts and materials, each with its source, and mark what no source states as a gap.

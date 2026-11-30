@@ -1,7 +1,7 @@
 # References and cameras
 
 A reference is only useful for scoring when you know the camera that took it.
-Collect few references, solve each one's camera, and record both in the reference manifest.
+Collect enough references to see every side, solve each one's camera, and record both in the reference manifest.
 
 ## Sources
 
@@ -16,6 +16,18 @@ Go down this list, and stop when every side of the subject that is in scope is c
 Capture public pages only, with the user's browser when a page needs it.
 A page that asks for a sign-in or a consent is a step for the user: ask the user to open it, and never accept it for them.
 Use the newest references for a subject that changes, and record the date of each, because a model mixing two eras matches neither.
+
+## The reference set
+
+One reference image is never enough. Before any modelling pass, a subject needs at least 10 high-quality photos of its exact version, such as one model year and trim of a car:
+
+- every side, and the three-quarters between them
+- a high view that shows the top
+- close-ups of its parts, such as lamps, wheels and fittings
+- its moving parts opened, where it has them, such as doors, hatches and covers
+
+Give each photo a solved camera and a role, score or check, in the manifest.
+A photo of another version is a fact reference at most, because versions of one product differ in exactly the parts a pass works on.
 
 ## Reference quality
 
