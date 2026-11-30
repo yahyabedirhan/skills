@@ -5,7 +5,8 @@ The pointer, `~/.config/agents/source.md`, names each repo and its clone, or say
 `<workstation-repo>` and `<path-to-workstation-repo>`, everything personal. This module reads
 each repo's `setup/` folder through it, and merges the two:
 
-- `setup/instructions.md`: the personal parts of the shared global instructions file;
+- `setup/instructions.toml`: the roles and topics of the shared global instructions file, which
+  `instructions.py` reads and renders;
 - `setup/permissions.json`: personal permissions, rows in the rule table's format;
 - `setup/installs.json`: the skills and plugins every machine gets, and its install groups;
 - `setup/harnesses.json`: where each harness's own instructions and declared config are.
@@ -30,11 +31,7 @@ from . import rules as rule_table
 POINTER = Path(".config/agents/source.md")
 SHARED = Path(".config/agents/AGENTS.md")
 MACHINE = Path(".config/agents/machine.json")  # this machine's answers: {"groups": {"<group>": true | false}}
-DEFAULTS, AGREEMENT, GLOSSARY, WORKFLOW = (
-    "## Environment defaults", "## Working agreement", "## Glossary", "## Personal workflow")
-WORKFLOW_INTRO = ("Rules for how this person works that pass the team test. "
-                  "Anything a project or a skill needs goes there instead.")
-# The roles the pointer fills, as (role, source name, which value): `setup/instructions.md` leaves them out.
+# The roles the pointer fills, as (role, source name, which value): `setup/instructions.toml` leaves them out.
 POINTER_ROLES = (("dotfiles-repo", "dotfiles", "repository"), ("path-to-dotfiles-repo", "dotfiles", "clone_text"),
                  ("workstation-repo", "workstation", "repository"),
                  ("path-to-workstation-repo", "workstation", "clone_text"))
@@ -61,6 +58,9 @@ class Setup:
     dotfiles: Source = field(default_factory=lambda: Source("dotfiles"))
     workstation: Source = field(default_factory=lambda: Source("workstation"))
     dotfiles_asked: bool = False  # whether the pointer has a `- Dotfiles repository:` line, `none` too
+    # {pointer role: value} as the pointer gives it, before any --source override; without a pointer, every one is
+    # `none`; the dotfiles rows are left out until the pointer has asked about a dotfiles repo
+    pointer_rows: dict = field(default_factory=dict)
     problems: list = field(default_factory=list)  # one sentence per missing, malformed or conflicting file
     rows: list = field(default_factory=list)  # personal permissions from both repos, as rule-table Rules
     installs: dict = field(default_factory=dict)  # both `installs.json` files merged, or {} without either
@@ -126,16 +126,7 @@ class Setup:
 def load(home: Path, table: list, harness_ids) -> Setup:
     """The pointer and every `setup/` file it leads to, merged. Problems are recorded, never raised.
     `harness_ids` maps each harness id to the environments it has."""
-    setup = Setup()
-    try:
-        setup.dotfiles, setup.workstation, setup.dotfiles_asked = read_pointer(home)
-    except ValueError as exc:
-        setup.problems.append(str(exc))
-        return setup
-    for source in setup.sources:
-        if not source.cloned():
-            setup.problems.append(f"the pointer names {source.repository}, but its {source.name} clone, "
-                                  f"{source.clone_text}, doesn't exist: clone it there")
+    setup = read_sources(home)
     present = [s for s in setup.sources if s.cloned()]
     if not present:
         return setup
@@ -143,12 +134,47 @@ def load(home: Path, table: list, harness_ids) -> Setup:
         setup.rows = personal_rows(home, table)
     except ValueError as exc:
         setup.problems.append(str(exc))
-    setup.installs = _installs([s.clone / "setup/installs.json" for s in present], set(harness_ids), setup.problems)
+    setup.installs = merged_installs(setup, harness_ids, setup.problems)
     setup.groups = {g["name"]: g for g in setup.installs.get("groups", [])}
     setup.answers = _answers(home / MACHINE, set(setup.groups), setup.problems)
     for source in present:  # the workstation repo is read last, so its files win
         _merge_files(setup.harness_files, _harness_files(source.clone, dict(harness_ids), setup.problems))
     return setup
+
+
+def read_sources(home: Path, overrides: dict | None = None) -> Setup:
+    """The two sources from the pointer, each clone checked; problems are recorded, never raised.
+
+    `overrides` maps a source name, `dotfiles` or `workstation`, to a clone to read instead of the one
+    the pointer names, as `render.py --source` gives it. With an override, a missing pointer is no
+    problem. The pointer rows always come from the pointer itself, so a render from another checkout
+    still describes this machine."""
+    setup, overrides = Setup(), overrides or {}
+    try:
+        setup.dotfiles, setup.workstation, setup.dotfiles_asked = read_pointer(home)
+        setup.pointer_rows = {role: getattr(getattr(setup, name), value) or "none"
+                              for role, name, value in POINTER_ROLES if name == "workstation" or setup.dotfiles_asked}
+    except ValueError as exc:
+        if not overrides or (home / POINTER).is_file():
+            setup.problems.append(str(exc))
+            return setup
+        setup.pointer_rows = {role: "none" for role, _, _ in POINTER_ROLES}
+    for name, clone in overrides.items():
+        source = getattr(setup, name)
+        source.repository = source.repository or f"{name} source at {clone}"
+        source.clone = Path(clone).expanduser().resolve()
+        source.clone_text = source.clone_text or str(source.clone)
+    for source in setup.sources:
+        if not source.cloned():
+            setup.problems.append(f"the pointer names {source.repository}, but its {source.name} clone, "
+                                  f"{source.clone_text}, doesn't exist: clone it there"
+                                  if source.name not in overrides else f"{source.clone} isn't a folder")
+    return setup
+
+
+def merged_installs(setup: Setup, harness_ids, problems: list) -> dict:
+    """Both cloned sources' `installs.json`, merged and checked as one list, as 'Two sources' says."""
+    return _installs([s.clone / "setup/installs.json" for s in setup.sources if s.cloned()], set(harness_ids), problems)
 
 
 def read_pointer(home: Path) -> tuple:
@@ -212,59 +238,7 @@ def personal_rows(home: Path, table: list) -> list:
     return rows
 
 
-# --- the shared global instructions file ------------------------------------------------
-
-
-def shared_file_problems(setup: Setup, home: Path) -> list:
-    """How the shared file differs from what the `setup/instructions.md` files generate; [] when it matches.
-
-    Compared: the Tool column of the Environment defaults table (with the roles the pointer fills),
-    the tool glossaries after it, and the Working agreement, Glossary and Personal workflow sections.
-    Each repo's file is optional. The table is the union of both files' rows, the workstation
-    repo's value winning a role both name; each other part is the dotfiles repo's, a blank line,
-    then the workstation repo's, as `references/workstation.md` > 'Two sources' says.
-    """
-    shared = home / SHARED
-    sources = [s.clone / "setup/instructions.md" for s in setup.sources if s.cloned()]
-    sources = [p for p in sources if p.is_file()]
-    if not sources:
-        return [f"no setup/instructions.md in {setup.names()}"]
-    try:
-        texts, have_text = [p.read_text() for p in sources], shared.read_text()
-    except OSError as exc:
-        return [f"can't read {exc.filename}"]
-    named = " + ".join(str(p) for p in sources)
-    tables = [tools_table(t) for t in texts]
-    have = tools_table(have_text)
-    if all(t is None for t in tables):
-        return [f"{named}: no `{DEFAULTS}` table with Role and Tool columns"]
-    if have is None:
-        return [f"{shared} has no `{DEFAULTS}` table with Role and Tool columns"]
-    problems, want, came_from = [], {}, {}
-    from_pointer = {role: getattr(getattr(setup, name), value) or "none" for role, name, value in POINTER_ROLES
-                    if name == "workstation" or setup.dotfiles_asked}
-    for source, table in zip(sources, tables):
-        for role, value in (table or {}).items():
-            if role in dict((r, n) for r, n, _ in POINTER_ROLES):
-                if value not in ("none", from_pointer.get(role, value)):
-                    problems.append(f"`{role}` is in {source}, but the pointer fills it: leave it out")
-                continue
-            if value != "none":
-                want[role], came_from[role] = value, source  # the workstation file is read last, so it wins
-    want.update(from_pointer)
-    came_from.update(dict.fromkeys(from_pointer, home / POINTER))
-    for role in sorted(set(want) | set(have)):
-        if have.get(role) != want.get(role, "none"):
-            problems.append(f"`{role}` is `{have.get(role)}` in {shared}, "
-                            f"`{want.get(role, 'none')}` from {came_from.get(role, named)}")
-    for name in (AGREEMENT, GLOSSARY, WORKFLOW, "tool glossaries"):
-        mine = "\n\n".join(part for part in (_part(t, name) for t in texts) if part) or None
-        theirs = _part(have_text, name)
-        if name == WORKFLOW and theirs and theirs.startswith(WORKFLOW_INTRO):
-            theirs = theirs[len(WORKFLOW_INTRO):].strip()
-        if mine != theirs:
-            problems.append(f"`{name}` in {shared} differs from {named}")
-    return problems
+# --- Markdown helpers ----------------------------------------------------------------------
 
 
 def section(text: str, heading: str):
@@ -279,43 +253,6 @@ def section(text: str, heading: str):
             break
         body.append(line)
     return "\n".join(body).strip()
-
-
-def tools_table(text: str):
-    """{role: Tool value} from the Environment defaults table, or None without one."""
-    rows = [_cells(line) for line in (section(text, DEFAULTS) or "").split("\n") if line.strip().startswith("|")]
-    header = [_plain(c).lower() for c in rows[0]] if rows else []
-    if "role" not in header or "tool" not in header:
-        return None
-    role_at, tool_at = header.index("role"), header.index("tool")
-    return {_plain(row[role_at]): _plain(row[tool_at]) or "none" for row in rows[1:]
-            if len(row) > max(role_at, tool_at) and not all(set(c.strip()) <= set("-: ") for c in row)}
-
-
-def _part(text: str, name: str):
-    """One optional part of the instructions: a section, or the tool glossaries; None when absent or empty."""
-    if name != "tool glossaries":
-        return section(text, name) or None
-    lines = (section(text, DEFAULTS) or "").split("\n")
-    start = next((i for i, line in enumerate(lines) if line.startswith("### ")), None)
-    return "\n".join(lines[start:]).strip() or None if start is not None else None
-
-
-def _cells(line: str) -> list:
-    """A table row's cells; a `|` inside backticks, or escaped, belongs to its cell."""
-    cells, cell, code, i, line = [], "", False, 0, line.strip()
-    while i < len(line):
-        if line.startswith("\\|", i):
-            cell, i = cell + "|", i + 2
-            continue
-        code ^= line[i] == "`"
-        if line[i] == "|" and not code:
-            cells.append(cell)
-            cell = ""
-        else:
-            cell += line[i]
-        i += 1
-    return (cells + [cell])[1:-1]
 
 
 def _field(text: str, name: str):

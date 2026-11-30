@@ -10,7 +10,8 @@ It reads the machine and writes nothing. The steps:
    through the pointer, `~/.config/agents/source.md`.
 2. Print two global lines:
    - setup: the pointer and `setup/` files are readable, and the shared global instructions
-     file (`~/.config/agents/AGENTS.md`) carries what the `setup/instructions.md` files generate;
+     file (`~/.config/agents/AGENTS.md`) equals what `render.py instructions` prints, through the
+     same function, so nothing is derived twice;
      a gap when the pointer hasn't asked about a dotfiles repo yet, or an optional install group
      has no answer in `~/.config/agents/machine.json`;
    - rules: every sample of every rule-table row and personal permission gets its row's
@@ -26,17 +27,22 @@ It reads the machine and writes nothing. The steps:
 machine. --env keeps one of them, such as `cloud`. A row reads harness / environment: `Cursor / cloud`.
 
 --codex-trust-hash prints the trusted_hash Codex needs in `config.toml` for a hook running
-COMMAND, as `references/codex/index.md` > 'Hook wiring' describes. Python 3.9+, standard library only.
+COMMAND, as `references/codex/index.md` > 'Hook wiring' describes. Python 3.11+, for tomllib, and the
+standard library only; an older Python gets one line that says so, and exit 1.
 """
 from __future__ import annotations
 
-import argparse
 import sys
-from pathlib import Path
+
+if sys.version_info < (3, 11):
+    sys.exit(f"verify.py needs Python 3.11 or later, for tomllib; this is Python {sys.version.split()[0]}")
+
+import argparse  # noqa: E402
+from pathlib import Path  # noqa: E402
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-from setupmachine import checks, hook, rules, workstation  # noqa: E402
+from setupmachine import checks, hook, instructions, rules, workstation  # noqa: E402
 from setupmachine.harnesses import ALL, ENVIRONMENTS, codex, env_of, row_label  # noqa: E402
 from setupmachine.harnesses.grok_bot import desktop as grok_bot  # noqa: E402
 from setupmachine.harnesses.pi import cli as pi  # noqa: E402
@@ -96,7 +102,7 @@ def select(harness, env) -> tuple:
 
 
 def setup_line(ctx) -> tuple:
-    """(status, text): the pointer and `setup/` files, and the shared file against the `setup/instructions.md` files."""
+    """(status, text): the pointer and `setup/` files, and the shared file against `render.py instructions`."""
     setup = ctx.setup
     if setup.problems:
         return "FAIL", "; ".join(setup.problems)
@@ -110,11 +116,29 @@ def setup_line(ctx) -> tuple:
     if not setup.sources:
         text = "the pointer names no setup source, so the shared file is its own source"
         return ("gap", f"{text}; " + "; ".join(gaps)) if gaps else ("n/a", text)
-    problems = workstation.shared_file_problems(setup, ctx.home)
+    want, problems = instructions.shared_file(setup)
     if problems:
         return "FAIL", "; ".join(problems)
-    text = f"{setup.names()}: the shared file matches setup/instructions.md"
+    problem = shared_file_drift(ctx.home / workstation.SHARED, want)
+    if problem:
+        return "FAIL", problem
+    text = f"{setup.names()}: the shared file matches render.py instructions"
     return ("gap", f"{text}; " + "; ".join(gaps)) if gaps else ("ok", text)
+
+
+def shared_file_drift(path: Path, want: str):
+    """None when the shared file is exactly the rendered text, else what differs, with its first line."""
+    try:
+        have = path.read_text()
+    except OSError:
+        return f"no {path}: write the output of render.py instructions there"
+    if have == want:
+        return None
+    have_lines, want_lines = have.split("\n"), want.split("\n")
+    line = next((i for i, (a, b) in enumerate(zip(have_lines, want_lines)) if a != b),
+                min(len(have_lines), len(want_lines)))
+    return (f"{path} differs from render.py instructions from line {line + 1}: show the diff, "
+            "and move a hand-edited line into its setup/instructions.toml")
 
 
 def rules_line(ctx, table_size: int) -> tuple:
