@@ -1831,43 +1831,45 @@ The spec is "Spec: every harness and project is set up and audited from the skil
   - A group the user later says no to leaves what it installed, for the user to remove, since removing installs is outside this skill's diff.
   - An entry that names an undefined group refuses the whole file, like any malformed entry.
 
-## 2026-11-30: a dotfiles repo is a second setup source, read before the workstation repo
-
-- **Status:** accepted
-- **Context:** The workstation repo held every part of a machine's agent setup, the mechanics and the personal parts together, so it had to stay private. A company machine should take the mechanics, what is set up and how each tool is driven, without the user's personal setup. The user started a separate dotfiles repo for the mechanics, which can be public.
-- **Options:**
-  - One repo with a public and a private folder. Rejected: one repo is either public or private, so the personal folder would leak or the public one would stay hidden.
-  - Two setups, the verifier checking each one apart. Rejected: every harness check would run twice, and a value one repo sets and the other overrides would fail one of the two.
-  - Make the dotfiles repo an install the workstation repo lists. Rejected: a machine with no workstation repo, such as a company machine, would have nothing to start from.
-- **Choice and why:** Two setup sources with the same `setup/` layout, merged into one setup. The pointer gains `- Dotfiles repository:` and `- Dotfiles clone:` lines and a neutral title. `- Repository:` and `- Clone:` keep naming the workstation repo, so an old pointer still reads, and a pointer without the dotfiles lines means the user hasn't been asked yet. The dotfiles repo is read first and the workstation repo second, so a personal value can override a public default. The merge rules, in `references/workstation.md` > 'Two sources':
-  - `instructions.md`: the Environment defaults table is the union of rows, the workstation value winning a role both fill; each other part is the dotfiles part, a blank line, then the workstation part.
-  - `permissions.json`: the rows of both; an id in both, or in the rule table, is a `FAIL` naming both files. A row is never overridden, so a deny can't be loosened silently.
-  - `installs.json`: each array concatenated, then checked as one file, so a group, a command name or a plugin name for one harness defined twice is a problem, and so is an `ignore` name a `skills` entry installs.
-  - `harnesses.json`: each path stays in its own repo; for the same harness, environment and kind, the workstation file wins.
-  - `dotfiles-repo` and `path-to-dotfiles-repo` join the roles table, filled from the pointer like the workstation pair.
-- **Consequences:**
-  - A machine set up before this change shows a `gap` on its `setup` line until Inspect asks about a dotfiles repo once.
-  - A generated harness instructions file names the repo it came from, so a file whose source moves between the two repos is rewritten.
-  - The cloud bootstrap takes an optional dotfiles repo, attached and cloned before the setup repo. A named source that isn't cloned fails the `setup` line, and the cloud rows name it as a `gap`.
-  - Grok Bot's instructions lock gains `dotfiles_sha`, the dotfiles repo's commit for its `setup/instructions.md`.
-  - Where a change belongs between the two repos is `/maintain-environment`'s, as its decision of the same date says.
-
 ## 2026-11-30: code renders the shared file from TOML sources; the agent keeps the judgement
 
 - **Status:** accepted
-- **Context:** The skill was agent-first: the agent rebuilt `~/.config/agents/AGENTS.md` by hand from each repo's `setup/instructions.md`, and `verify.py` derived the same parts again by slicing Markdown sections and table cells. The two derivations could disagree, a Markdown edit in a source could change what the slicer saw, and an agent spent a run reproducing text a script can produce exactly. This replaces the `instructions.md` merge rule of [2026-11-30: a dotfiles repo is a second setup source](#2026-11-30-a-dotfiles-repo-is-a-second-setup-source-read-before-the-workstation-repo), where a workstation role silently won over a dotfiles one, and the rule that the skill regenerates only the block between the `set-up-machine:rules` markers.
+- **Context:** The skill was agent-first: the agent rebuilt `~/.config/agents/AGENTS.md` by hand from each repo's `setup/instructions.md`, and `verify.py` derived the same parts again by slicing Markdown sections and table cells. The two derivations could disagree, a Markdown edit in a source could change what the slicer saw, and an agent spent a run reproducing text a script can produce exactly.
 - **Options:**
   - Keep Markdown sources and the agent's rebuild, and harden the slicer. Rejected: two derivations of one file stay two places to drift, and the check still re-does the agent's work by string matching.
   - Render from the Markdown sources in code. Rejected: a Markdown file has no keys, so an order, a title or an id would be read from headings and prose again.
   - Structured TOML sources and one render function that both the agent's step and the verifier call.
-- **Choice and why:** TOML sources and one render. Each `setup/instructions.toml` has `[roles]` and `[[topic]]` entries with an `id`, a `section`, a `title` where the section needs one, and the Markdown `text`. `scripts/render.py instructions` prints the complete shared file, with the fixed parts and the roles' definitions from the skill's `global-instructions.toml`, and `verify.py` compares the file with the same function's output. Deterministic work is done by code; the agent does only what needs judgement: it shows the user the diff, gets approval, writes the output as it is, asks the user about an error the code reports, such as which repo a topic belongs in, proposes moving a hand-edited line into a source topic, follows a harness's format change, and runs the live check.
-  - A topic id or a role in both sources is an error naming both files, never a silent winner, so a public default can't be shadowed without notice; to override a dotfiles role, the key moves to the workstation repo.
+- **Choice and why:** TOML sources and one render. Each `setup/instructions.toml` has `[roles]` and `[[topic]]` entries with an `id`, a `section`, a `title` where the section needs one, and the Markdown `text`. `scripts/render.py instructions` prints the complete shared file, with the fixed parts and the roles' definitions from the skill's `global-instructions.toml`, and `verify.py` compares the file with the same function's output. Deterministic work is done by code; the agent does only what needs judgement: it shows the user the diff, gets approval, writes the output as it is, fixes a problem the code reports at its source, proposes moving a hand-edited line into a source topic, follows a harness's format change, and runs the live check.
+  - A topic id or a role in two sources is an error naming both, never a silent winner.
   - There are no `extend`, `override` or `after` modes: they wait for a real case.
   - Unknown keys are errors, so a misspelt key fails instead of vanishing from the file.
 - **Consequences:**
-  - `verify.py` and `render.py` need Python 3.11 for `tomllib`, and say so on an older Python. The hook keeps Python 3.9, since it never reads TOML.
-  - A repo that still has `setup/instructions.md` fails the `setup` line until its parts move into `setup/instructions.toml`.
-  - Topics render in a fixed order, the dotfiles repo's before the workstation repo's in each section, so moving a topic between the repos can move it in the file.
-  - `handoff-folder` joins the roles, since the dotfiles repo sets it and an unknown role is an error.
+  - `verify.py` and `render.py` need Python 3.11 for `tomllib`, and say so on an older Python.
+  - A source that still has `setup/instructions.md` fails the `setup` line until its parts move into `setup/instructions.toml`.
+  - Topics render in a fixed order, source by source in list order, so moving a topic between sources can move it in the file.
+  - `handoff-folder` joins the roles, since an unknown role is an error.
   - A hand edit to the shared file now fails the `setup` line with the first line that differs, and the agent proposes the line as a topic.
   - Grok Bot's memory check compares the roles and topic texts, so a comment change leaves memory current.
+
+## 2026-11-30: one kind of setup source, read in list order, with a default pattern
+
+- **Status:** accepted
+- **Context:** The skill read a fixed pair of setup sources through a Markdown pointer, `~/.config/agents/source.md`, each with a purpose the skill defined: one public repo for the mechanics, one private repo for everything personal. A machine that must not hold the person's personal setup, a team's repo, or an open-source repo the person wants to take part of had no place. The purpose of each source was the user's own way of working, written into a reusable skill.
+- **Options:**
+  - Keep two named sources and add a third kind for others. Rejected: each new kind adds pointer lines, roles and merge rules, and "structured" against "other" sources splits one idea in two.
+  - Let scripts read any repo's content and decide what fits. Rejected: content and purpose need judgement, and a script check of them would be a guess.
+  - One idea, a source, with one default pattern that scripts read and the agent fills for anything else.
+- **Choice and why:** One kind of source, any number of them, in an ordered list.
+  - **Source list:** `~/.config/agents/sources.toml`, machine-local, `version = 1` and one `[[source]]` per source, with `name`, `repository`, `clone` and optional `instructions`, the person's free text on how to use the source on this machine. Each source adds a `<name>-repo` and a `path-to-<name>-repo` row to the shared file, replacing the four fixed pointer roles.
+  - **Default pattern:** the `setup/` files, each optional, combined in list order: a topic id, a role and a permission id have one owner across all sources and records; installs are concatenated and then validated as one; a harness file comes from the last source that names it; `releasing.md` from the last source that has one.
+  - **Source reading, agent first:** a source with a `setup/` folder speaks for itself, and the rest of its repository is never read for setup. The agent reads a source without one as a whole, and records what it takes in the source's machine record, `~/.config/agents/sources/<name>/setup/`, in the default pattern, read in the source's list position. A record's file replaces the source's file of the same name, so a source's `instructions` can narrow what the scripts read. The person who adds a source owns the result: the agent proposes what it takes as one diff, and the person approves it.
+  - **Purpose:** the skill names no kind of source. Each source's purpose is its owner's, usually in instructions some source provides; the agent follows them, asks when none says, and a mismatch is a note, never an error.
+  - **Errors:** scripts check structured data only, and report each problem with a stable code, the source, the file, the place, the problem, the expected value, the fix and the contract section, as lines or as `--json`. The agent fixes the source with them and reruns, asking the user only for a judgement.
+  - The contract is one page, `references/setup-source.md`, which replaces `references/workstation.md`.
+- **Consequences:**
+  - The old pointer is read once, only to propose the source list with the same repositories, each named after its repository; nothing else reads it.
+  - The two fixed source rows lose their purpose texts: every source row has the same neutral What it is and When none texts, so a machine that migrates sees those four cells change once. The person's own words for each source belong in a glossary topic.
+  - The pre-tool hook reads the source list for personal permissions; on Python older than 3.11 with a source list, it skips them with one stderr line and keeps the rule table's rows.
+  - The cloud bootstrap takes the setup repo and any number of other sources, attached and cloned in order.
+  - Grok Bot's instructions lock holds one commit per source name, `shas`; a lock from before is rewritten on the next apply.
+  - `/maintain-environment` has one 'Source creation' procedure for any source, and chooses a change's source by the person's own rules.

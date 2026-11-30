@@ -14,15 +14,15 @@ It repeats nothing the source already says.
 2. **Guard.** Apply the team test, keep personal detail out of public files, and keep memory features off.
 3. **Hand over.** After the change, say what carries it everywhere: apply `setup/` on each machine, `npx skills update`, or rerun set-up-project.
 4. **Skills.** Create, install, update, move, fork, publish, remove and audit skills.
-5. **Stay small.** A change to the workstation layout or to set-up-machine needs no edit here.
-6. **Out of scope:** the layout and file shapes of the workstation repo and the dotfiles repo, which each repo's `DESIGN.md` covers; the format of `setup/` files, which set-up-machine's `references/workstation.md` covers; how a harness is set up, which set-up-machine covers; and how a project is set up, which set-up-project covers.
+5. **Stay small.** A change to a setup source's layout or to set-up-machine needs no edit here.
+6. **Out of scope:** what each setup source is for, which the user's own rules define; each source's layout, which its own documents cover; the format of `setup/` files, which set-up-machine's `references/setup-source.md` covers; how a harness is set up, which set-up-machine covers; and how a project is set up, which set-up-project covers.
 
 ## Entities and relationships
 
 - **Layer**: permission, global instruction, project `AGENTS.md`, skill, skill reference.
-- **Source**: where a layer is written: the rule table, the dotfiles repo, the workstation repo, a project, the skills repo.
-- **Guide**: the document that says how to write in a source: the dotfiles repo's or the workstation repo's `DESIGN.md`, a skill's design in `docs/design/`, a project's `AGENTS.md`.
-- **Mechanics test**: whether a change goes in the dotfiles repo: it would be right, unchanged, on another person's machine with the same tools, and says nothing about who the user is or why. A change that fails it goes in the workstation repo.
+- **Source**: where a layer is written: the rule table, a setup source, a project, the skills repo.
+- **Guide**: the document that says how to write in a source: a setup source's own documents, a skill's design in `docs/design/`, a project's `AGENTS.md`.
+- **Source purpose rule**: the user's own rule, in an instruction some setup source provides, that says which setup source a change goes in. This skill follows it and never defines one; without one, it asks.
 
 ```text
 maintain-environment ──picks──▶ layer ──names──▶ source ──whose guide is──▶ DESIGN.md | docs/design/<skill>.md | AGENTS.md
@@ -37,7 +37,7 @@ skills/maintain-environment/
 ├── references/
 │   ├── skill-operations.md      # every operation on a skill
 │   ├── efficiency-analysis.md   # what one run of a skill costs
-│   └── workstation.md           # the workstation and dotfiles repos: the mechanics test, and starting each
+│   └── setup-sources.md         # where a change belongs by the user's rules, and source creation for any source
 └── scripts/
     └── session-usage.py         # token and time use of a transcript, for the efficiency analysis
 ```
@@ -48,9 +48,9 @@ skills/maintain-environment/
 
 ```text
 maintain-environment
-  layer      a plugin on a harness; it passes the mechanics test → dotfiles repo
-             (without a dotfiles repo, or with a personal reason in the change → workstation repo)
-  guide      read that repo's DESIGN.md; copy the shape of the files it names
+  layer      a plugin on a harness → the setup source the user's rules choose
+             (no rule → ask the user, and offer to record the answer as a rule)
+  guide      read that source's own documents; copy the shape of the files they name
   write      the files DESIGN.md's Extensibility table lists for that change
   hand over  apply setup/ on each machine
 ```
@@ -69,8 +69,8 @@ maintain-environment
 
 | Change | What you touch |
 |---|---|
-| A new kind of personal file | the workstation repo's `DESIGN.md`; nothing here |
-| A new kind of mechanics file | the dotfiles repo's `DESIGN.md`; nothing here |
+| A new kind of file in a setup source | that source's own documents; nothing here |
+| A new kind of setup source | the user's own rules and `references/setup-sources.md` > 'Source creation'; nothing else here |
 | A new harness | set-up-machine; nothing here |
 | A new layer | the layers table and the team test in `SKILL.md` |
 | A new skill operation | `references/skill-operations.md` |

@@ -179,12 +179,12 @@ build("set-up-machine", "What set-up-machine writes",
       "Each global rule goes from rules.json through inspection, one approved diff and verification, into the shared files, every harness and the global skills; running it again is the audit.", [
     dict(name="rules.json", note="each global rule once: level, reason, instruction, samples"),
     dict(name="inspect + references", note="the agent reads each harness's files and its reference", arrow_in=True),
-    dict(name="render.py", note="setup/instructions.toml in both sources → the whole shared file, by code", arrow_in=True),
+    dict(name="render.py", note="setup/instructions.toml of every source in the source list → the whole shared file, by code", arrow_in=True),
     dict(name="one diff, one approval", note="the shared file against the render, added, tightened, gaps, extra rules; each file backed up, then written", arrow_in=True, focal=True),
     dict(name="verify.py", note="the shared file against the render; the samples against the hook; every hook wired", arrow_in=True),
     dict(name="Shared files", arrow_in=True, rows=[
         ("~/.config/agents/AGENTS.md", "the shared global instructions, as render.py prints them: working agreement, glossary, environment defaults, rule lines, personal workflow"),
-        ("~/.config/agents/source.md", "the pointer to your workstation repo, where your environment defaults, workflow and personal permissions come from"),
+        ("~/.config/agents/sources.toml", "the source list: each setup source this machine reads, in order, for environment defaults, workflow and personal permissions"),
         ("pre_tool_hook.py", "runs before every tool call; reads a command as the shell runs it")]),
     dict(name="Harnesses", rows=[
         ("Claude Code  ~/.claude/", "settings.json: deny and ask entries, the hook, auto memory off; CLAUDE.md imports the shared file"),
