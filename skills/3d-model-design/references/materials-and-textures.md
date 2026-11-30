@@ -33,6 +33,8 @@ Build reusable PBR materials once and use them on every model, so stone, plaster
 - **Use CC0 scans only as grain inputs** to the procedural material, not as the material, so the look stays your own and tiles cleanly.
 - **Measure each material's base colour from the photos,** as the median of its class under a known exposure, and keep it in the facts with its source, together with its roughness, metalness and tile size.
 - **Bake weathering per model** into vertex colours or a second UV set: dirt in crevices, wear at edges and rain streaks under sills. A tiling material plus a weathering mask looks used, and one material still serves every model.
+- **Recolour a textured base asset by class and keep only its occlusion.** A garment's diffuse map can carry a print or a logo; a class colour tinted by its occlusion keeps the folds and drops the print.
+- **Test a tile's seams against a step inside the tile that crosses the same feature,** not against the mean step. A stone tile whose edge lies on a course joint shows a seam step 2.2 times the mean but equal to the step across an inner joint, so the mean flags a good tile.
 - **Make a window two materials:** the frame and the glass. Glass, lead and polished metal take their look from reflection and gloss, not from base colour, so tune their roughness against the sky they reflect.
 - **Fit the exposure on a probe whose base colours come from the photos,** and refit it after a texture lands. Skip the sun's direction on overcast photos.
 

@@ -16,6 +16,15 @@ Blender's Python API, run headless, is the default builder, because a script rec
 | Subdivision and bevel | hard surfaces with soft edges | Model a coarse cage and let subdivision round it; bevel the edges that catch light. |
 | Generated mesh | organic one-off forms | Generate a rough mesh locally, retopologise it, and treat it as a blockout. |
 
+## Base models
+
+A published base model, such as a human body, a tree or a car, can start a part that would take days to model.
+
+- **Prefer base models whose data is open and plain,** such as OBJ meshes and text files, over a tool that must be installed to read them. An install into a shared Blender changes every other agent's Blender, and a plain format reads with a short script.
+- **Record each base model's source, author, licence, archive hash and download date** in `references/base-models.md` before you build from it, because a licence checked later cannot undo a model already built on it.
+- **Measure size on the bare base model,** before clothes or attachments hide it. Figures scaled by the visible parts under their clothes came out 2.2 times too tall.
+- **Keep colour and pose out of the baked asset.** Bake the rest mesh with a material class, an occlusion value and skin weights per vertex, and let the loader pose and colour it, so a new pose or palette changes no binary.
+
 ## Parts and assembly
 
 - Give each part its own script or function, its own origin and its own name, so a part can be rebuilt, scored and versioned alone.

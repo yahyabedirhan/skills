@@ -147,7 +147,7 @@ Each lesson came from a real build; the reason beside it is what makes it genera
 - [flows.md](references/flows.md): the four ways a model starts, and what each changes in References and Blockout.
 - [references-and-cameras.md](references/references-and-cameras.md): finding, rating and capturing references, the manifest, solving each reference's camera, and facts.
 - [scoring.md](references/scoring.md): the measures, the fair comparison render, the ruler, the noise band, the keep rule, diagnosis maps, the ceiling, the craft checklist and the plateau rule.
-- [construction.md](references/construction.md): the techniques that build parts, assembly and repetition.
+- [construction.md](references/construction.md): the techniques that build parts, base models, assembly and repetition.
 - [materials-and-textures.md](references/materials-and-textures.md): geometry over wallpaper, the material library, atlases, traced material maps, decals and baking.
 - [night-readiness.md](references/night-readiness.md): fixtures, glazing, measured light colour and power, the night ruler and lights in WebGL.
 - [webgl-delivery.md](references/webgl-delivery.md): GLB export, budgets, instancing, levels of detail and progressive quality.
