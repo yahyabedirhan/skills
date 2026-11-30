@@ -14,6 +14,28 @@ Use PBR materials throughout, because Blender, glTF and three.js all speak base 
 
 Free CC0 textures and HDRIs from Poly Haven and ambientCG cover most generic surfaces, such as concrete, steel, grass and asphalt.
 
+## Geometry, not wallpaper
+
+Shape stays geometry, and a texture carries material only.
+A photo projected on a wall looks like wallpaper: its baked light and shadows disagree with the scene's light, and the user rejects it.
+
+- **Copy no photo pixels onto the model.** Take positions, proportions and colours from photos, and build the look from your own materials. Take a letter's shape from a font and only its place from the photo, and check that the font has every glyph, because a missing glyph draws nothing.
+- **Model what casts a shadow.** A normal map casts no crisp shadow: plain walls with painted openings scored lines of 5.9 where modelled openings scored 36.8, and stepped blocks read as pixels.
+- **Model a moulding as the shadow line the photo shows,** one strong edge at the right height, before you add its profile.
+- **Use a normal map for relief below the modelled scale,** such as carving: read the fine part of a pattern as height. On one carved surface a normal map raised lines from 16 to 37, where 17 passes of part-scale geometry had reached 14.
+- **When a colour fails on one side only, the light is wrong, not the material.** When two views want opposite colours on one surface, a shape is missing there.
+
+## The material library
+
+Build reusable PBR materials once and use them on every model, so stone, plaster, metal, tile and glass look alike everywhere and look real under light.
+
+- **Author each material as a procedural node group in Blender,** periodic in UV space, and bake it headless with Cycles to a tileable set: base colour, normal, and one packed map of occlusion, roughness and metalness.
+- **Use CC0 scans only as grain inputs** to the procedural material, not as the material, so the look stays your own and tiles cleanly.
+- **Measure each material's base colour from the photos,** as the median of its class under a known exposure, and keep it in the facts with its source, together with its roughness, metalness and tile size.
+- **Bake weathering per model** into vertex colours or a second UV set: dirt in crevices, wear at edges and rain streaks under sills. A tiling material plus a weathering mask looks used, and one material still serves every model.
+- **Make a window two materials:** the frame and the glass. Glass, lead and polished metal take their look from reflection and gloss, not from base colour, so tune their roughness against the sky they reflect.
+- **Fit the exposure on a probe whose base colours come from the photos,** and refit it after a texture lands. Skip the sun's direction on overcast photos.
+
 ## Traced material maps
 
 When a reference shows where each material is, such as an orthographic capture, trace the material layout rather than the pixels:
@@ -25,6 +47,8 @@ When a reference shows where each material is, such as an orthographic capture, 
 
 This keeps the model's look your own while every detail lands where the reference has it.
 Its limits: the detail is flat, so it reads best from a distance, and a face seen by two views can take only one view's colour.
+A trace from sunlit photos bakes the cast shadows in, and the render casts its own on top, so trace from overcast photos or remove the sun's shadows first.
+Score a traced texture on photos it was not traced from, because a texture traced from the score views and scored on them is circular.
 
 ## Values that read correctly
 

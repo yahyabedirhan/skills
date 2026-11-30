@@ -29,6 +29,8 @@ Count instanced triangles separately: a million seats from one instanced module 
 - Every node a modifier or a material needs must be exportable: the exporter keeps image textures linked to the Principled BSDF, and drops procedural nodes and mix nodes, so bake those to images first.
 - Hidden objects still count in bounds in many tools; remove an optional part from the scene instead of hiding it.
 - Check the exported file's contents: the primitives per material, the vertex and triangle counts, and the image sizes and formats.
+- Check the maps in the delivered GLB, not in Blender, because the export converts them. Watch the active UV layer, glTF's flipped V axis, and maps applied by hand in three.js: set `flipY = false` and a normal scale of (1, −1), as `GLTFLoader` does for its own.
+- Ship a texture shared by several parts once: export the parts without images and load the maps once in the viewer. Five parts that each embedded the same maps held 25.7 MB on the GPU; shared, they held 5.1 MB.
 
 ## 3D Studio
 
