@@ -15,6 +15,7 @@ Render the model from each solved camera at the reference's pixel size, so the t
 Render under light like the reference's: a viewer capture under even, unshadowed light with dark reflections; a daylight photo under a sun at the photo's direction.
 A fair render matters more than any measure, because a lighting difference moves every surface across the class thresholds below.
 Keep the score render separate from the realistic render the user sees in check views and the journal.
+Measure what a new light term changes before you make it the default, and keep it only where it closes a measured gap. A ground bounce proposed for faces that rendered 2.4 to 3.6 times too dark changed one subject's pixels by under 3 %, because its modelled paving already bounced light, and cost another 7.6 and 16.5 lines points by filling the shadow lines under its cornices.
 
 ## The measures
 
@@ -23,6 +24,7 @@ For each view, compute three measures:
 - **Shape:** the intersection over union of the two silhouettes. It is robust across styles and lighting, and it is the first measure to raise.
 - **Materials:** sort every pixel inside both silhouettes into material classes, such as paint, glass, dark plastic, metal and light, by fixed colour rules applied to both images. The measure is the mean intersection over union of the classes present in the reference. For photos whose colours vary with light, use a part segmentation instead, such as SAM 2 masks for roof, stands, facade and ground, and compare part by part.
 - **Lines:** the edges of both images, such as Canny edges inside the silhouettes, and the F-score of edges that agree within a few pixels. It rewards panel lines, window frames and part outlines in the right places.
+  Before you model a fine detail for this measure, check that the reference's own detail makes edges: take a row profile across it and compare its step with the edge detector's threshold. Ashlar joints that dipped 7 % in a photo stayed under Canny's threshold, so modelled joints could only add false edges; deep carving, which casts shadow, does make edges.
 
 The view's score is the mean of the three; the overall score is the mean over views.
 A semantic similarity, such as the cosine of DINOv2 features, can break ties between two passes with near-equal scores, but it is never the gate, because it rewards looking similar in kind, not being right.
@@ -51,6 +53,16 @@ Without a band, any fall reads as a loss, so make no keep decision on a view wit
 Measure the band again when the albedo mode changes or a view is added.
 GPU renders differ on a few pixels between runs, so allow a small share of pixels to differ, or render the score on the CPU.
 A pass that changes the score by exactly 0.00 never reached the comparison: check that the build read the changed input, and never edit inputs while a checkpoint waits in a queue.
+A pass that gains far more than its change explains may have rendered something broken: a missing texture renders magenta with no error, and one texture measure read the magenta as +26 points. Compare each render's mean colour with its baseline's before you score it.
+
+## Close views for surfaces
+
+A measure sees a material only where the material is larger than a pixel and the render carries it.
+Stone joints, grain and weathering live at centimetres, and far views see walls at decimetres a pixel, so a surface pass moves a far ruler only inside its noise: one stone library moved a far score by −0.02.
+
+- **Add close views as a ruler step** before the surface passes: photos at a few centimetres a pixel, with cameras solved on measured points on the surface itself, such as placed windows and columns. A camera solved on a coarse city mesh cannot be closer than the mesh's cells allow.
+- **Keep the far views as the guard,** and read a far ruler's revert and a close ruler's gain together. A weathering pass lost 1.03 on a far ruler and gained 36 texture points on a close view, where the photo's dark recesses show.
+- **Score grain and joints on a render that carries them,** not on a flat-albedo score render that shows no tile at all.
 
 ## The keep rule
 
