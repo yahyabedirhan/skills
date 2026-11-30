@@ -148,11 +148,11 @@ Each lesson came from a real build; the reason beside it is what makes it genera
 
 - [glossary.md](references/glossary.md): the 3D words this skill uses, each defined once.
 - [flows.md](references/flows.md): the four ways a model starts, and what each changes in References and Blockout.
-- [references-and-cameras.md](references/references-and-cameras.md): finding and capturing references, the manifest, and solving each reference's camera.
+- [references-and-cameras.md](references/references-and-cameras.md): finding, rating and capturing references, the manifest, solving each reference's camera, and facts.
 - [scoring.md](references/scoring.md): the measures, the fair comparison render, the ruler, the noise band, the keep rule, diagnosis maps, the ceiling, the craft checklist and the plateau rule.
-- [construction.md](references/construction.md): the techniques that build parts, and when each fits.
-- [materials-and-textures.md](references/materials-and-textures.md): PBR materials, atlases, traced material maps, decals and baking.
+- [construction.md](references/construction.md): the techniques that build parts, part trees, components and repetition.
+- [materials-and-textures.md](references/materials-and-textures.md): geometry over wallpaper, the material library, atlases, traced material maps, decals and baking.
 - [night-readiness.md](references/night-readiness.md): fixtures, glazing, measured light colour and power, the night ruler and lights in WebGL.
 - [webgl-delivery.md](references/webgl-delivery.md): GLB export, budgets, instancing, levels of detail and progressive quality.
 - [toolkit.md](references/toolkit.md): the free tools, what each is for and how to drive it.
-- [project-layout.md](references/project-layout.md): the folder of a model project, its checkpoints, its journal and its 3D Studio project.
+- [project-layout.md](references/project-layout.md): the folder of a model project, its checkpoints, its journal, its 3D Studio project, and large files on disk.
