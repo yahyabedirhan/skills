@@ -11,8 +11,9 @@ The third is the **bundled dressing**: plinth, courses, materials and weathering
 
 ## Parameters
 
-- `<bar-landmark>`: a finished landmark front that the user accepted, with its review shots. When none: line 9 of 'The bar' is left out, and the first front the user accepts becomes it.
-- `<bar-block>`: a finished ordinary block that the user accepted, with its review shots. When none: the same.
+- `<bar-landmark>`: the **bar building** of the landmark track: a finished landmark front that the user accepted, with its review shots. When none: line 9 of 'The bar' is left out, and the first front the user accepts becomes it.
+- `<bar-block>`: the bar building of the ordinary track: a finished ordinary block that the user accepted, with its review shots. When none: the same.
+- `<building-ledger>`: the page that records each building object's time, render jobs, tokens and method, as a car ledger does for cars. When none: record them in each object's journal.
 - `<component-kit>`: the folder of shared facade components, such as window types, cornices and balustrades. When none: start one, as `parts-and-components.md` > 'Components' says.
 - `<city-mesh>`: a photogrammetry mesh or point cloud of the area, when one exists. When none: massing comes from map footprints, plans and photos.
 
@@ -28,6 +29,18 @@ The third is the **bundled dressing**: plinth, courses, materials and weathering
 
 Choose the track in the Brief.
 A block that turns out to need its own references is promoted to a landmark, as `parts-and-components.md` > 'Promotion to an object' says.
+
+## One object per building
+
+Each detached building is its own object, as each car is: its own folder, brief, references, checkpoints and score, inside the world's repository.
+It walks the stages one building at a time, and its bar is the bar building of its track.
+
+- **Make an attached row one object,** as 'Massing' says, when the joins between its buildings cannot be seen. A building that turns out to join a row becomes the row's object.
+- **Keep a group of blocks as a set of objects.** One shared builder takes a filter per object; each object's fronts live in its own facts, and the group reads them by reference, so every fact has one home.
+- **Move a building out of a group by moving its facts,** and check that the group's build is byte-equal before and after the move.
+- **Share a capture by reference:** an object's manifest names the source capture's path and gives it the object's own view id. Copy no image between objects.
+- **Make one collection per part in the builder,** named by the part, before a part tree is planned on it. A part tree written ahead of a builder that makes one collection per block has no part ruler.
+- **Record each object in `<building-ledger>`,** so the next building is planned on the last ones' time and cost.
 
 ## Stages
 
@@ -82,9 +95,13 @@ Add to the core Brief: the track, the building's state by date, the fronts in sc
 ### References
 
 Collect photos per front, as `references-and-cameras.md` says: a frontal and an oblique photo of each front, close photos of each element type, a high view of the roof, and night photos when the brief asks.
+Where no photo of a front can be kept, a Street View screenshot of it is the front's reference, and its camera is solved as a ruler step before it is scored.
 
 - [ ] Landmark: each front in scope has a frontal and an oblique ground photo of the right date.
 - [ ] Ordinary blocks: the group has mesh views from four sides and above, and one street photo per street for the facade kit's bays, storeys and colours. A block needs no photo of its own.
+- [ ] Each building has a top-down reference, from a municipal orthophoto first, such as İBB's, for its roof outline and rooftop furniture, its footprint, setbacks and yard. It is registered to the city mesh before any score uses it.
+- [ ] Before planning on a satellite view, the block is checked in it: some city blocks are blurred whole, and the mesh's top view is then the only roof reference.
+- [ ] Each screenshot of Street View or a satellite view is one view, taken in a browser, with its place, heading, capture date and attribution recorded in the manifest. It may be a reference and a score view. No bulk download and no tile API.
 - [ ] Every photo camera that a front is measured or scored through is tested on points measured apart from the model: a second depth, or a symmetric form off the solve plane.
 - [ ] Each photo's time is checked against its own shadows, and each photo view has its own fitted light.
 - [ ] The ruler has photo views for lines and materials, not mesh views alone, and check views the passes never tune on.
@@ -154,6 +171,7 @@ Apply materials part by part, leaf first, as `materials-and-textures.md` > 'Mate
 ### Review and passes
 
 Judge each pass on side-by-sides of the front it changed, with close crops, and write the visual verdict.
+Render the street review shots with a tool, one job per object: for each front, a camera at eye level on the far side of its street, or at the brief's viewing distance, facing the front, beside the front's street reference.
 Choose each next pass with `decision-rules.md`.
 
 The work on a building ends only in two ways:
@@ -180,3 +198,14 @@ Run this stage when a player walks around or into the building.
 - [ ] The building stands at its surveyed place and height in the world, on one coordinate system with its neighbours.
 - [ ] Triangles, draw calls, texture memory and frame time are measured against the brief's budgets.
 - [ ] The journal lists each front's state, the gaps and the next passes.
+
+## Cost and time
+
+Readings from one world's building ledger, to plan a building and to notice when one goes wrong.
+Its token counts are estimates, matched to a building by the commit that followed them.
+
+- **A landmark takes days, not hours:** the six longest ran 51 to 63 hours of wall time over 70 to 195 commits, and none of the five with a target reached its overall target of 80. Their best scores stand at 51 to 67.
+- **A landmark keeps about 3 of 5 checkpoints:** a median of 28 checkpoints and 61 % kept over ten landmarks.
+- **Ruler changes dominate a long build:** the four with the most commits took 17 or 18 ruler steps and 4 to 10 rulers each, and a score compares only on the current ruler. Settle the ruler before the passes, as 'References' says.
+- **Rendering is cheap; context is not:** the six longest took 1 to 7 render jobs and 3 to 35 GPU minutes each, against 0.7 to 3.1 million new input tokens and 125 to 466 million cache reads.
+- **A group of ordinary blocks is fast:** one neighbourhood reached 71 in 15 hours and 7 checkpoints, with 4 kept and 1 partly kept.
