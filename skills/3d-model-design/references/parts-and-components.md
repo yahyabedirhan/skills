@@ -84,3 +84,13 @@ Repetition inside one object is a module, as the Plan stage says; repetition acr
 Extract a component when the same pattern appears in two objects, or when one object's module would serve another. Keep it a module while only one object uses it.
 Decompose a front into its elements before you share them: columns, bays, niches and the passage, each on its own plane. One decomposed front raised its lines from 2 to 60. Then make the elements that repeat into components.
 Hash each object's meshes before and after a new component version, so an object the version does not touch is proven unchanged.
+
+### Building and landing components
+
+- **Keep the shape in data and the code in one kit.** A version is a file of shape only, such as a profile, proportions and which parts exist, and a kind's code turns it and a use's parameters into a mesh. When objects build in different languages, such as a Blender script and a WebGL loader, write the kit in both and keep a parity test that builds every version on both sides and compares an order-free hash of the triangles.
+- **Start with an extraction.** Version 1 reproduces the module an object already has, vertex for vertex, so its landing needs no render: the mesh hash proves the object unchanged. Improve in version 2, where the score can judge the change alone. One building's 96 window types became the first window component this way, 641 of 641 objects unchanged.
+- **Pin in the object's facts** under a key of its own, such as `component_pins`, and keep each use's measurements beside it with their sources. A generic key such as `components` may already name something else in an object's facts.
+- **Land a version in one object at a time.** Score the object with the new pin against its latest kept checkpoint, written apart from the object's own checkpoint series, and land it when the whole does not drop beyond its band. The object's usual keep rule asks for a rise; the landing rule asks only for no drop, because a shared version serves other objects too.
+- **Make each placed component an object of its own,** named with the component's name, so the part ruler can score it. Take the component's seed boxes from the parameters of each use, not from the version's shape, so one ruler judges every version.
+- **Instance repeated small pieces.** A balustrade on 3 km of roof edge is 9,400 balusters: merged into the walls it made a 126 MB file, and as one instanced mesh 3.6 MB.
+- **Respect the owners' files.** Change only the call sites in an object's build, ask its owner first, and keep the object names its part ruler selects.
