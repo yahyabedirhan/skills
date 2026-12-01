@@ -18,6 +18,7 @@ Write the card in the brief, each field with its source:
 | Market | Türkiye | The request or the world the car goes into. |
 | Colour | a factory colour, by the maker's name and paint code | The photos, then the maker's colour list for that generation and market. |
 | Variant | none, or taxi | The request. |
+| Operator | none, or a fleet's livery, logos and fleet number | A long vehicle's photos: a city bus reads by its operator more than by its trim. |
 
 - **Ask the user only for a field the sources leave open,** and ask once, with your recommended default.
 - **Write the visible marks** that tell this car from the generation before, the other facelift and the next trim: three to six marks, each one a thing a photo shows. They are the test for every photo and every base model.
@@ -36,6 +37,7 @@ Record, each with its source: length, width without mirrors, height, wheelbase, 
 ## The photo set
 
 Collect at least 10 photos of the closed car on the card from different angles, and the close-ups, open and interior shots on top, about 18 in all, each at least 1,600 px on its long side, sharp, and unobstructed, before any modelling.
+Where the market's main listing sites serve less, take their largest size: arabam.com serves at most 1440 × 1080, and its photos are still the best set for a Turkish car.
 
 | View | Count | What it fixes |
 |---|---|---|

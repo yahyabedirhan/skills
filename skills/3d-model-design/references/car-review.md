@@ -13,6 +13,7 @@ Render all of it in one render job, at the same size and exposure for every car:
 | Close | The grille, a headlamp, a tail lamp and a wheel. |
 | In its world | The car where it is used, by day and by night, once it is delivered. |
 
+- **Stand the cameras back for a long vehicle** by its length over a car's 4.4 m, and aim them at its middle height, as `render_review.py`'s `--long` and `--target-z` do.
 - **Check a new camera's first frame before the full job,** with a fast preview. A camera inside a part, or facing a wall, wastes the job.
 - **Queue the job from a snapshot of its inputs** when the files must keep changing.
 
@@ -20,6 +21,7 @@ Render all of it in one render job, at the same size and exposure for every car:
 
 - **Light the car with an HDRI of a real street,** as the only light and the backdrop, so paint, glass and chrome mirror a street. Take a free one, such as a CC0 street from Poly Haven, and record it; use the same one for every car of a fleet.
 - **Project the HDRI's lower half onto the ground** from its capture height, about 1.6 m when its page gives none, and scale the ground's albedo by the sky's measured light, so the car's shadow falls on real asphalt.
+- **Lay plain asphalt under a long vehicle** when its near ground runs past the street's clear ground, as `--plain-ground` does: the projection then smears the street's kerbs and cars under it.
 - **Let the far ground take the projected street's mean colour,** or it reads as a grey wall.
 - **Project onto a dome whose wall stands where the street's objects stand.** On a flat ground, everything that stands, such as parked cars, smears along it.
 - **Set the exposure from the sky's light,** so white paint lands just under white.

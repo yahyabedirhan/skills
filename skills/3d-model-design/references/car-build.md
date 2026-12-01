@@ -17,9 +17,9 @@ Put the car in one frame that every tool and every car shares:
 3. **Find the wheels and the axles.** Take the wheels from their material names. Where the wheels are not objects of their own, read the axles from the lowest three centimetres of the model, fore and aft of its middle.
 4. **Turn the car straight,** nose to +y, before any measurement from its vertices. The axle nearer the longer overhang is the rear, unless the facts say otherwise.
 5. **Scale to the published length,** or to the wheelbase, and set the ground under the tyres.
-6. **Print the placed size against the facts:** length, width, height, wheelbase and tracks. Stop when one differs by more than 1 %, and find out why: a wrong generation, a mirror left on, or a wrong scale.
+6. **Print the placed size against the facts:** length, width, height, wheelbase and tracks. Stop when one differs by more than 1 %, and find out why: a wrong generation, a mirror left on, or a wrong scale. Check the body height, not the box's: a roof antenna made one car's box 16 % too high on a right body.
 7. **Survey the pieces.** List every connected piece with its material, its triangle count and its box in the car frame, the largest first. A door, a bonnet or a tailgate that the base modelled as its own panel shows as a large painted piece in the panel's place.
-8. **Split into named parts.** Give each part a region of the car frame, and send each piece to the part whose region holds it. Drop a piece that repeats another, because some bases hold their geometry twice.
+8. **Split into named parts.** Give each part a region of the car frame, and send each piece to the part whose region holds it. Drop a piece that repeats another, because some bases hold their geometry twice. Start each wheel's region a few centimetres below the ground, because a tyre's lowest point lands just under z 0 after the placing.
 9. **Set each pivot and its open angle,** as 'Parts and pivots' says.
 10. **Rebuild the normals.** Drop the base's per-corner normals after the weld, and shade from the faces with a 35 degree split. Welded custom normals made clean paint look dented and speckled.
 11. **Check the faces,** as 'Flipped faces' says.
@@ -36,7 +36,9 @@ Put the car in one frame that every tool and every car shares:
 | Boot lid of a saloon | its front edge, under the rear glass | about 80 degrees |
 | Tailgate of a hatchback, an estate or an SUV | its top edge, at the roof | about 85 degrees |
 | A sliding door | a rail, not a hinge | along the body |
+| A long vehicle's folding door | each leaf on its own vertical edge, the leaves of a pair turning opposite ways | about 90 degrees inward |
 | Each wheel | the hub, on the axle | spins, and the front ones steer |
+| A long vehicle's dual rear wheels | both wheels of a pair on one hub | spin together |
 | Mirrors, wipers, the fuel flap | their own mounts | optional |
 
 - **Read each open angle from the open photos,** and use the table only as a stand-in.

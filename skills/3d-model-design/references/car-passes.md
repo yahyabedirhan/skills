@@ -83,13 +83,13 @@ The leap needs Place, Survey, Split, Material map, Look, Plate, Review render an
 | Tool | Stage | Contract |
 |---|---|---|
 | Size check, `sizecheck.py` | References | Prints each image address's pixel size without saving the image. |
-| Place, `place_base.py` | Build | Imports a base model, drops helpers, welds, finds the wheels and axles, turns the nose to +y, scales to the published length or wheelbase, grounds the tyres, rebuilds normals at the split angle, and prints the placed size against the facts. |
+| Place, `place_base.py` | Build | Imports a base model, drops helpers, welds, finds the wheels and axles, turns the nose to +y, scales to the published length or wheelbase, grounds the tyres, rebuilds normals at the split angle, and prints the placed size against the facts, with the body height beside the box's. |
 | Survey, `survey_parts.py` | Build | Lists every connected piece with its material, triangle count and box in the car frame, the largest first. |
 | Split, `split_parts.py` | Build | Sends each piece to the named part whose region holds it, drops repeated pieces, cuts panels out of larger pieces, and parents each hinged part to an empty at its pivot with its axis and open angle. Opens every part on request. |
 | Material map | Build, Passes | Casts rays from a camera and writes the first material each ray hits, and the count of back-facing hits. |
-| Look, `look.py` | Look | Applies the facts' look rules: the first rule whose name prefix matches a material sets its class preset and overrides. Splits palette materials by swatch, sets two-sided materials, adds tread, plates and a roof sign. |
+| Look, `look.py` | Look | Applies the facts' look rules: the first rule whose name prefix matches a material sets its class preset and overrides. Splits palette materials by swatch, sets two-sided materials, adds tread, plates and a roof sign, and names the body paint `paint` with the palette on the root nodes. |
 | Plate, `plate.py` | Look | Draws a market's plate from its measured layout and an open typeface, as a colour image and an embossing map. |
-| Review render, `render_review.py` | Review | Renders the closed, open and close shots in the street scene, path-traced, in one job. |
+| Review render, `render_review.py` | Review | Renders the closed, open and close shots in the street scene, path-traced, in one job; stands back for a long vehicle; renders the palette colours on request. |
 | Review sheet, `review_sheet.py` | Review | Lays the closed and open shots out in the fixed layout. |
 | Side-by-side, `side_by_side.py` | Review | Lays each render beside its photo. |
 | Beside the bar, `beside_bar.py` | Review | Lays this car, the bar car and the photo in three columns, one row per closed view. |
@@ -104,10 +104,10 @@ The leap needs Place, Survey, Split, Material map, Look, Plate, Review render an
 |---|---|
 | `identity` | The identity card's fields. |
 | `dims` | Length, width, height, wheelbase, tracks, overhangs, ground clearance, tyre size. |
-| `base` | The base model's file, its wheel name pattern, its nose direction, what it is scaled by, the split angle of its normals, and a donor's own length. |
-| `parts` | Each part's region in the car frame, its side, its hinge point, its axis and its open angle. |
+| `base` | The base model's file, its wheel name pattern, its nose direction, what it is scaled by, the split angle of its normals, a donor's own length, and `mirror_x` for a base built mirrored. |
+| `parts` | Each part's region in the car frame, its side, its hinge point, its axis and its open angle; with `contain`, the whole piece must lie in the region within `tol` metres. |
 | `look` | The look rules, in order: the material name prefixes, the class preset and its overrides. |
-| `look_fixes` | The car's own fixes: two-sided materials, a roof moved to the paint, the tread, plate places, palette swatches and a roof sign. |
+| `look_fixes` | The car's own fixes: two-sided materials, a roof moved to the paint, regions that give one material's faces in a box, or on some objects only, a new material, the tread, plate places, palette swatches and a roof sign. |
 | `plate` | The market and the invented number. |
 | `paint_palette` | The factory colours with their names, codes, values and finishes, the default and whether the paint is fixed. |
 | `views` | Each photo's rough angle, and which photos are check views. |

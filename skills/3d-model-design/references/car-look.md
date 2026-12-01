@@ -6,7 +6,7 @@ Change the look in its own pass, after the build's checks pass, so a shape fault
 
 ## Mapping the base's materials
 
-1. List the base's materials with the faces each one covers.
+1. List the base's materials with the faces each one covers. When an earlier car's base came from the same author, start from that car's look rules: one author reuses material names, and an earlier car's rules were a near-complete start.
 2. Map each material to a class below, by its name when the name says what it is.
 3. When the base paints every part from one image of flat swatches, split each material by the swatch under each face first; each swatch is one real material.
 4. When names say nothing, map by the material map of the review views.
@@ -78,7 +78,7 @@ Draw each plate as its own texture, with an embossing map, from the country's re
 
 | Market | Size, mm | Layout to measure |
 |---|---|---|
-| Türkiye | 520 × 110 | A blue band with TR on the left; black characters about 80 high; a province number, letters, digits. A taxi's letter group starts with T. |
+| Türkiye | 520 × 110 | A blue band with TR on the left; black characters about 80 high; a province number, letters, digits. A taxi's letter group starts with T. A fleet has its own pattern too, such as a city bus's 34 TN and four digits; read it from the fleet's photos. |
 | Most of the European Union | 520 × 110 | A blue band with the stars and the country code; each country has its own typeface and grouping. |
 | United Kingdom | 520 × 111 | White at the front, yellow at the rear. |
 | United States and Canada | 305 × 152 | A state's or a province's own design. |
@@ -94,6 +94,7 @@ A livery is the look of a variant, such as a taxi, on a car that already passes 
 - **A roof sign:** a small lit box as geometry, with its text on both faces reading the right way.
 - **Door markings:** drawn from the photos as flat shapes and text in a font, one unit made once and reused on each door, and parented to the door so it swings with it.
 - **A variant's plate pattern,** where the market has one.
+- **An operator's livery on a long vehicle:** its colours, its logos and its fleet number, drawn as text and shapes from the photos like the door markings.
 
 ## Text
 

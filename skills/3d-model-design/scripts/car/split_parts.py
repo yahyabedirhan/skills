@@ -6,7 +6,8 @@ The car frame: nose +y, x the car's right, z up, metres (tools/place_base.py). I
 connected faces) goes to the part whose region in `facts.json` > `parts` holds the piece's centre, the first that
 matches, else to `body-shell`; a piece that repeats another (the same face count and box: the base holds its geometry
 twice) is dropped. A part's region is a box (`x`, `y`, `z` ranges); with `side` (+1 the car's right, -1 its left) the
-`x` range is read as |x| on that side; with `contain` the whole piece's box must lie in the region, not only its centre.
+`x` range is read as |x| on that side; with `contain` the whole piece's box must lie in the region, not only its centre,
+within `tol` metres (default 0.005: a tyre's lowest point lands at -0.0 after the placing, so start a wheel's box below z 0).
 `span` (`{"y": 0.9}`) keeps only pieces at least that long on an axis, so a bonnet's box takes the bonnet and its liner and not the engine parts under it.
 `drop_materials` lists material name prefixes whose faces are dropped, such as a SketchUp export's edge lines.
 `paint` sets plain PBR colours on named materials (the paint, the tyres); with `prefix` a name matches every material it starts. `textures` swaps a material's image for one of ours, such as the number plate. `cut` is a box: the shell's faces whose centres lie in it go to the part, for a panel that the base
@@ -34,19 +35,20 @@ PARTS = facts["parts"]
 NAMES = list(PARTS) + ["body-shell"]
 
 
-def inside(c, p):
+def inside(c, p, tol=0.0):
     reg = p["region"]
     if "side" in p:
         if p["side"] * c.x <= 0:
             return False
         c = Vector((abs(c.x), c.y, c.z))
-    return all(reg[a][0] <= c[i] <= reg[a][1] for i, a in enumerate("xyz") if a in reg)
+    return all(reg[a][0] - tol <= c[i] <= reg[a][1] + tol for i, a in enumerate("xyz") if a in reg)
 
 
 def part_of(c, lo=None, hi=None):
     for n, p in PARTS.items():
         if p.get("contain") and lo is not None:  # the whole piece lies in the region (a long trim strip does not)
-            if inside(lo, p) and inside(hi, p) and all(hi["xyz".index(a)] - lo["xyz".index(a)] >= v for a, v in p.get("span", {}).items()):
+            tol = p.get("tol", 0.005)
+            if inside(lo, p, tol) and inside(hi, p, tol) and all(hi["xyz".index(a)] - lo["xyz".index(a)] >= v for a, v in p.get("span", {}).items()):
                 return n
         elif inside(c, p):
             return n
@@ -160,7 +162,7 @@ def lin(c):
     return c / 12.92 if c <= 0.04045 else ((c + 0.055) / 1.055) ** 2.4
 
 
-for spec in facts.get("paint", []):
+for spec in (facts.get("paint") if isinstance(facts.get("paint"), list) else []):  # a list; a dict under `paint` is a kit's factory palette, read by look.py
     for m in bpy.data.materials:
         hit = m.name in spec["materials"] or (spec.get("prefix") and any(m.name.startswith(x) for x in spec["materials"]))
         if not hit or not m.use_nodes:

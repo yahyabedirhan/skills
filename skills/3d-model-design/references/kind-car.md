@@ -11,6 +11,9 @@ A real **base model**, improved, beats it in one pass.
 The second is the **wrong car**: a fine model of another generation, facelift or trim.
 No look pass hides a wrong bumper, so settle the car's identity before anything is downloaded.
 
+A bus, a van or another long vehicle walks this kind too.
+Its own rows are in the car references, each marked as a **long vehicle**.
+
 The **visual gate** is the judge.
 A score reports proportions and regressions, and it never decides that a car is good.
 Where this file and the core framework disagree, this file decides for a car; 'What a car changes in the core' lists each point.
@@ -62,7 +65,7 @@ Add these to the Brief, and ask the user once, together, for the ones the reques
 - **The verdict:** one of pass, near, mid or far. Pass is the core's pass; the other three are a fail with its distance.
 - **The plateau:** three passes that change nothing a person sees, in place of the score's plateau.
 - **A pass:** several fixes may share one render job when their regions do not overlap.
-- **Photos:** at least 1,600 px on the long side, and each manifest row also records the licence and the identity the photo shows.
+- **Photos:** at least 1,600 px on the long side, or the largest size the market's main listing sites serve when that is smaller, such as arabam.com's 1440 × 1080; each manifest row also records the licence and the identity the photo shows.
 - **Facts:** `facts.md` records each fact with its source, and `facts.json` holds the values the tools read.
 
 Each stage ends on its checklist.
@@ -212,12 +215,15 @@ Then place it in its world, and render it there by day and by night.
 
 ## Cost and time
 
-Readings from one fleet's ledger, to plan a car and to notice when one goes wrong:
+Readings from one fleet's car ledger of 19 cars, to plan a car and to notice when one goes wrong.
+Its token counts are estimates: 72 to 100 % of a car's tokens were matched to it by the commit that followed them.
 
 - **A real base reaches the visual pass in about 6 hours of wall time** after it is recorded: a median of 6.3 hours over five cars, from 5.0 to 6.7. Most of that is waiting in a shared render queue and for reviews, not work.
+- **A donor from a finished car of the same maker is the cheapest start:** the first donor build reached its first review in 0.2 hours and 15 k tokens, at mid. Its remaining passes are geometry, as [car-references.md](car-references.md) > 'When no base passes' says.
 - **Rendering is cheap:** a car took 1 to 6 render jobs and 1 to 8 GPU minutes in all. Put every view of a checkpoint into one job, and spend the waits on references and the next fixes.
 - **A high shape score is fast and proves nothing.** Carved bodies scored 90 or more within 0.7 to 3.3 hours, and none of them passed the visual gate.
-- **The carved route costs about ten times the tokens.** The car with the longest carved history took 16 passes, 5 of them reverted, and 2.5 million new input tokens. Cars that went from a base through one leap and a few polish passes took 0.14 to 0.27 million.
+- **A checkpoint costs about 30 k output tokens on either route,** so the route's cost is its number of checkpoints. The car with the longest carved history took 16 passes, 5 of them reverted, 2.5 million new input tokens and 261 million cache reads. Cars that went from a base through one leap and a few polish passes took 0.04 to 0.27 million new input tokens and 10 to 75 million cache reads.
+- **Cache reads are about 580 times the output,** a median from 270 to 1,130, so a car's cost follows how long its sessions run with a full context, not how much they write. Start a pass from its checkpoint and handoff, not from a long session.
 - **Stop and check the route when a car passes its sixth polish pass without reaching near,** because the fleet's good cars were done in four or fewer.
 
 ## Model routing

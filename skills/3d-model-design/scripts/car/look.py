@@ -20,8 +20,9 @@ Beside the rules, `facts.json` > `look_fixes` holds:
 - `plates`: `{"material": name}` lays each number plate's UVs out again so the text reads from outside, left to right.
 - `tread`: `{"match": [material prefixes], "tyre_radius_m": r, "tyre_width_m": w, "rim_radius_m": r}` gives each wheel
   collection (`wheel-*`) its own tyre material with a tread and sidewall relief around that wheel's own axle.
-- `regions`: see the code's comment; `add_plates`: `{"image": path, "front_z": m, "rear_z": m}` adds both number plates to a base without them; `tread` > `rim_material` splits a one-material wheel into tyre and rim by radius.
+- `regions`: a new material for the faces of one material in a box, optionally only on some objects (`objects`); see the code's comment; `add_plates`: `{"image": path, "front_z": m, "rear_z": m}` adds both number plates to a base without them; `tread` > `rim_material` splits a one-material wheel into tyre and rim by radius.
 - `taxi_sign`: `{"image": path, "y": m}` sets a lit sign box on the roof. A rule's `image` gives a material a texture of ours.
+A `car_paint` rule's materials are named `paint`, and the facts' palette goes into the root nodes' extras for the glTF.
 Prints each thing it set.
 """
 
@@ -180,15 +181,17 @@ if pal:
 
 # Regions first: a base with one material for many classes gets a new material for the faces in a box
 # (`look_fixes` > `regions`: `{"from": prefix, "name": new material, "region": {x, y, z ranges; "abs_x": true reads |x|}}`),
-# and the rules below then set the new material by its name.
+# and the rules below then set the new material by its name. `exact: true` takes the material whose name is `from`, not
+# every name it starts; `"objects": [name prefixes]` takes only those objects' faces, such as the wheels' share of a
+# material the base also uses on trim (`"objects": ["wheel-"]` for rim faces); an empty `region` then takes them all.
 for rg in FIX.get("regions", []):
     new = bpy.data.materials.new(rg["name"])
     new.use_nodes = True
     reg, n = rg["region"], 0
     for o in bpy.data.objects:
-        if o.type != "MESH":
+        if o.type != "MESH" or ("objects" in rg and not any(o.name.startswith(x) for x in rg["objects"])):
             continue
-        src = [i for i, sl in enumerate(o.material_slots) if sl.material and sl.material.name.startswith(rg["from"])]
+        src = [i for i, sl in enumerate(o.material_slots) if sl.material and (sl.material.name == rg["from"] if rg.get("exact") else sl.material.name.startswith(rg["from"]))]
         if not src:
             continue
         hit = []
@@ -215,8 +218,10 @@ for m in bpy.data.materials:
     for r in rules:
         if any(m.name.startswith(x) for x in r["match"]):
             p = dict(PRESETS[r["preset"]])
-            p.update({k: v for k, v in r.items() if k not in ("match", "preset", "keep_texture", "note")})
+            p.update({k: v for k, v in r.items() if k not in ("match", "preset", "keep_texture", "note", "fixed_paint")})
             build(m, p, r.get("keep_texture", False))
+            if r["preset"] == "car_paint" and not r.get("fixed_paint"):
+                m["paint"] = True  # the body paint: one material a game recolours; `fixed_paint: true` on a rule keeps a painted trim out
             done += 1
             print(f"look: {m.name} -> {r['preset']}", flush=True)
             break
@@ -287,7 +292,7 @@ if ap:  # a base without plates: a 520 x 110 mm plate on the surface a ray from 
     pm.node_tree.links.new(tex.outputs["Color"], pb.inputs["Base Color"])
     u0, u1, v0, v1 = ap.get("uv", [0.02, 0.977, 0.305, 0.6875])  # the plate inside its image
     for name, z, d in (("front", ap["front_z"], -1), ("rear", ap["rear_z"], 1)):
-        ok, loc, nrm, idx, ob, mx = bpy.context.scene.ray_cast(dg, Vector((0, -d * 5, z)), Vector((0, d, 0)))
+        ok, loc, nrm, idx, ob, mx = bpy.context.scene.ray_cast(dg, Vector((0, -d * 30, z)), Vector((0, d, 0)))
         if not ok:
             print(f"fix: no surface for the {name} plate", flush=True)
             continue
@@ -295,7 +300,7 @@ if ap:  # a base without plates: a 520 x 110 mm plate on the surface a ray from 
         right = Vector((0, 0, 1)).cross(nrm).normalized()
         up = nrm.cross(right)
         # a curved bumper: stand the flat plate on the surface's foremost point under its width, so no end sinks in
-        fore = max((h[1].y * -d for h in (bpy.context.scene.ray_cast(dg, Vector((sx_ * 0.25, -d * 5, z)), Vector((0, d, 0))) for sx_ in (-1, -0.5, 0, 0.5, 1)) if h[0]), default=loc.y * -d)
+        fore = max((h[1].y * -d for h in (bpy.context.scene.ray_cast(dg, Vector((sx_ * 0.25, -d * 30, z)), Vector((0, d, 0))) for sx_ in (-1, -0.5, 0, 0.5, 1)) if h[0]), default=loc.y * -d)
         if abs(fore - loc.y * -d) < 0.08:  # a hit far in front of the middle is a mirror or a lamp, not the bumper
             loc = Vector((loc.x, fore * -d, loc.z))
         c = loc + nrm * 0.006
@@ -497,4 +502,20 @@ if tr:
         for o, i in tyre:
             o.material_slots[i].material = mat
         print(f"fix: {coll.name} tyre material round hub ({hub.location.x:+.2f}, {hub.location.y:+.2f}, {hub.location.z:.2f}), radius {r_real:.3f} m, {len(tyre)} pieces", flush=True)
+
+# The paint for a game: every body-paint material is named `paint`, and the factory colours ride in the root nodes'
+# extras (`facts.json` > `paint_palette`, `paint_default`, `paint_fixed`; a kit's older dict form `paint` >
+# `palette`, `default`, `fixed` is read too). Each palette entry drops its `source` on export.
+paint_mats = [m for m in bpy.data.materials if m.get("paint")]
+for i, m in enumerate(paint_mats):
+    m.name = "paint" if i == 0 else f"paint.{i:03d}"
+old = facts.get("paint") if isinstance(facts.get("paint"), dict) else {}
+palette = facts.get("paint_palette", old.get("palette", []))
+if palette:
+    for o in bpy.data.objects:
+        if o.parent is None:
+            o["paint_palette"] = json.dumps([{k: v for k, v in c.items() if k != "source"} for c in palette])
+            o["paint_default"] = facts.get("paint_default", old.get("default", ""))
+            o["paint_fixed"] = bool(facts.get("paint_fixed", old.get("fixed", False)))
+    print(f"paint: {len(paint_mats)} materials named paint, {len(palette)} palette colours on the root nodes", flush=True)
 bpy.ops.wm.save_as_mainfile(filepath=out)

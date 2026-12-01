@@ -9,8 +9,11 @@ finds the wheels (meshes whose material names say wheel, tyre or tire, or `facts
 and from them the axles and the ground. Then it turns the car so its nose is +y (the axle nearer the longer overhang is
 the rear, unless `facts.json` > `base` > `nose` says), scales it so its length is `facts.json` > `dims` >
 `length_m` (or the wheelbase, with `base` > `scale_by`), and puts the origin on the ground midway between the axles, x the car's right.
-Writes the .blend (materials kept, for the review shots and the GLB) and a grouped OBJ (groups by material class:
-body, glass, tyre, rim, lamp, trim) for tools/score.py, and prints the placed size against the facts.
+`base` > `mirror_x` mirrors a base built the wrong way round across the car's length, such as a bus with its doors on
+the traffic side. Writes the .blend (materials kept, for the review shots and the GLB) and a grouped OBJ (groups by
+material class: body, glass, tyre, rim, lamp, trim) for tools/score.py, and prints the placed size against the facts,
+with the height twice: to the top piece, and the body's own height, the 99.5th percentile of the tops of 5 cm plan
+cells, which an antenna or a roof sign does not raise. Check the body height against the facts.
 """
 
 import json
@@ -34,6 +37,10 @@ for o in list(bpy.data.objects):
     if o.type in ("CAMERA", "LIGHT"):
         bpy.data.objects.remove(o, do_unlink=True)
 meshes = [o for o in bpy.data.objects if o.type == "MESH"]
+for o in list(meshes):  # a mesh with no faces is a helper: its points would widen the measured box
+    if not o.data.polygons:
+        meshes.remove(o)
+        bpy.data.objects.remove(o, do_unlink=True)
 if base.get("keep_z"):  # a file with more than one vehicle: keep the meshes whose centre height is in this range of the file's own metres
     bpy.context.view_layer.update()
     kz = base["keep_z"]
@@ -151,12 +158,33 @@ for o in bpy.data.objects:
     if o.parent is None:
         o.matrix_world = M @ o.matrix_world
 bpy.context.view_layer.update()
+if base.get("mirror_x"):  # a base built mirrored, such as a bus with its doors on the traffic side: mirror it across the car's length
+    for o in meshes:
+        o.data = o.data.copy()  # two objects can share one mesh, and each must move once
+        o.data.transform(Matrix.Scale(-1, 4, (1, 0, 0)) @ o.matrix_world)
+        o.parent = None
+        o.matrix_world = Matrix.Identity(4)
+        o.data.flip_normals()
+    bpy.context.view_layer.update()
+    print("mirrored across the car's length", flush=True)
 allc = [c for o in meshes for c in corners(o)]
 lo = Vector([min(c[i] for c in allc) for i in range(3)])
 hi = Vector([max(c[i] for c in allc) for i in range(3)])
 d = facts["dims"]
 print(f"placed: {hi.y - lo.y:.3f} long (facts {d['length_m']}), {hi.x - lo.x:.3f} wide with mirrors (facts {d['width_m']} without), "
-      f"{hi.z:.3f} high (facts {d['height_m']}); scale {s:.5f}; {len(wheels)} wheel meshes, nose {'+' if nose_positive else '-'} on axis {'xy'[long_ax]}", flush=True)
+      f"{hi.z:.3f} high to its top piece (facts {d['height_m']}); scale {s:.5f}; {len(wheels)} wheel meshes, nose {'+' if nose_positive else '-'} on axis {'xy'[long_ax]}", flush=True)
+# the body's own height: an antenna or a roof sign on top makes the box read high. The top of each 5 cm cell of the
+# plan, and the 99.5th percentile of those tops: a mast covers a cell or two, a roof hundreds.
+import numpy as np
+P = np.array([tuple(o.matrix_world @ v.co) for o in meshes for v in o.data.vertices])
+cell = np.floor(P[:, :2] / 0.05).astype(np.int64)
+key = (cell[:, 0] - cell[:, 0].min()) * 100000 + (cell[:, 1] - cell[:, 1].min())
+order = np.lexsort((P[:, 2], key))
+last = np.r_[key[order][1:] != key[order][:-1], True]
+tops = P[order][last, 2]
+body_top = float(np.percentile(tops, 99.5))
+top = max(meshes, key=lambda o: max((o.matrix_world @ v.co).z for v in o.data.vertices))
+print(f"body height {body_top:.3f} (facts {d['height_m']}) without a mast or a sign; the top piece is {top.name}, class {cls(top)}", flush=True)
 bpy.ops.wm.save_as_mainfile(filepath=blend_out)
 
 # the grouped OBJ for the scorer: world-space triangles per material class

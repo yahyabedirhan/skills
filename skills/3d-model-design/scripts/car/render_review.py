@@ -1,6 +1,7 @@
 """Render the visual gate's review shots of a parts .blend (the render lock).
 
 Usage: blender -b <parts.blend> --python render_review.py -- <out_dir> [--open | --both] [--close wheel,front,cladding] [--hdri <file.hdr> [--hdri-rot <radians>]] [--street <file.hdr> [--street-rot <radians>] [--plain-ground]] [--path-trace <samples>] [--size 1600x1000]
+       [--long <length m>] [--target-z <m>] [--nose <y>] [--wheel x,y,z] [--colours]
 
 `--street` puts the car in the HDRI's own street: the HDRI is the only light and the backdrop, and the ground is a
 disc that carries the HDRI's lower half projected from its capture point (1.6 m up), with its albedo scaled by the
@@ -13,6 +14,9 @@ The gate's shots: front three-quarter, rear three-quarter, side and front at eye
 empty that carries `open_deg` (tools/split_parts.py) is turned to it first and the shots are named `open-*`.
 The light is a soft sky with a clear sun and a medium-high contrast look, so black plastic and tyres read black; the floor a mid-grey studio plane that catches the shadows. Eevee,
 so a shot takes seconds. The car frame: nose +y, x the car's right, z up.
+A long vehicle, such as a bus, passes `--long <length m>` so the cameras stand back by its length over 4.4 m,
+`--target-z` for the height they aim at, and `--nose <y>` and `--wheel x,y,z` for its close views.
+`--colours` renders the front three-quarter in the first four palette colours.
 """
 
 import math
@@ -79,6 +83,7 @@ for attr, val in (("use_raytracing", True), ("use_shadows", True), ("use_gtao", 
     if hasattr(scene.eevee, attr):
         setattr(scene.eevee, attr, val)
 STREET = args[args.index("--street") + 1] if "--street" in args else None
+KL = float(args[args.index("--long") + 1]) / 4.4 if "--long" in args else 1.0  # `--long <length m>`: a bus or a van; the cameras stand back in proportion
 fm = bpy.data.materials.new("floor")
 fm.use_nodes = True
 if STREET:
@@ -198,10 +203,13 @@ NAME = (args[args.index("--suffix") + 1] if "--suffix" in args else "")
 cam = bpy.data.objects.new("cam", cd)
 scene.collection.objects.link(cam)
 scene.camera = cam
-target = Vector((0, 0, 0.75))
+target = Vector((0, 0, float(args[args.index("--target-z") + 1]) if "--target-z" in args else 0.75))
 CLOSED = {"front-three-quarter": (35, 1.6, 7.5), "rear-three-quarter": (145, 1.6, 7.5), "side": (90, 1.2, 8.0),
           "front-eye-level": (0, 1.5, 7.0)}
 OPENED = {"open-front-three-quarter": (40, 2.0, 8.0), "open-rear-three-quarter": (140, 2.2, 8.5), "open-side": (90, 1.6, 8.5)}
+if KL != 1.0:
+    CLOSED = {k: (az, h, d * KL) for k, (az, h, d) in CLOSED.items()}
+    OPENED = {k: (az, h, d * KL) for k, (az, h, d) in OPENED.items()}
 
 
 def pose(opened):
@@ -214,10 +222,11 @@ def pose(opened):
 # Close views for a pass on one part: `--close <set>`, each a camera position and its target in the car frame.
 # The wheel sits at the front right axle (`--wheel x,y,z`, the hub, default a compact SUV's); a car with other axles passes its own.
 hub = Vector([float(v) for v in args[args.index("--wheel") + 1].split(",")]) if "--wheel" in args else Vector((0.78, 1.33, 0.34))
+NOSE = float(args[args.index("--nose") + 1]) - 2.1 if "--nose" in args else 0.0  # `--nose <y>`: where the front bumper stands, for the front close views
 CLOSE = {
     "wheel": {"close-wheel-side": (hub + Vector((1.6, 0, 0.05)), hub), "close-wheel-three-quarter": (hub + Vector((1.25, 1.0, 0.25)), hub),
               "close-tyre-tread": (hub + Vector((0.9, 0.9, -0.15)), hub + Vector((0.05, 0.15, -0.2)))},
-    "front": {"close-grille": (Vector((0.35, 3.4, 0.85)), Vector((0, 2.05, 0.7))), "close-headlamp": (Vector((1.2, 3.0, 0.95)), Vector((0.6, 1.95, 0.85)))},
+    "front": {"close-grille": (Vector((0.35, 3.4 + NOSE, 0.85)), Vector((0, 2.05 + NOSE, 0.7))), "close-headlamp": (Vector((1.2, 3.0 + NOSE, 0.95)), Vector((0.6, 1.95 + NOSE, 0.85)))},
     "cladding": {"close-sill": (Vector((2.0, 0.3, 0.55)), Vector((0.85, 0.2, 0.32))), "close-rear-arch": (Vector((1.9, -2.2, 0.7)), Vector((0.85, -1.33, 0.45)))},
 }
 runs = [(False, CLOSED), (True, OPENED)] if BOTH else [(OPEN, OPENED if OPEN else CLOSED)]
@@ -245,3 +254,34 @@ for opened, SHOTS in runs:
         scene.render.filepath = str(out / f"{name}{NAME}.png")
         (None if "--dry" in args else bpy.ops.render.render(write_still=True))
         print("wrote", scene.render.filepath, flush=True)
+
+# `--colours`: the front three-quarter in the first four colours of `facts.json` > `paint_palette` (or a kit's `paint` > `palette`), each
+# `{"name", "code", "hex", "finish", "flake", "clearcoat"}`, a real factory colour, set on every material look.py tagged as paint
+if "--colours" in args:
+    import json as _json
+    from pathlib import Path as _Path
+    fx_ = _json.loads((_Path.cwd() / "facts.json").read_text())
+    pal = fx_.get("paint_palette", fx_["paint"].get("palette", []) if isinstance(fx_.get("paint"), dict) else [])[:4]
+    lin_ = lambda c: (c / 255) / 12.92 if c / 255 <= 0.04045 else ((c / 255 + 0.055) / 1.055) ** 2.4
+    paints = [m for m in bpy.data.materials if m.get("paint") and m.use_nodes]
+    pose(False)
+    az, h, d = CLOSED["front-three-quarter"]
+    a = math.radians(az)
+    cam.location = Vector((d * math.sin(a), d * math.cos(a), h))
+    cam.rotation_euler = (target - cam.location).to_track_quat("-Z", "Y").to_euler()
+    for c in pal:
+        for m in paints:
+            b = next((n for n in m.node_tree.nodes if n.type == "BSDF_PRINCIPLED"), None)
+            if not b:
+                continue
+            for lk in list(b.inputs["Base Color"].links):
+                m.node_tree.links.remove(lk)
+            rgb_ = [int(c["hex"][i:i + 2], 16) for i in (1, 3, 5)]
+            b.inputs["Base Color"].default_value = (*[lin_(v) for v in rgb_], 1)
+            b.inputs["Metallic"].default_value = 0.0 if c.get("finish", "solid") == "solid" else 0.55 * c.get("flake", 0.5)
+            b.inputs["Roughness"].default_value = 0.35 if c.get("finish", "solid") == "solid" else 0.3
+            b.inputs["Coat Weight"].default_value = c.get("clearcoat", 1.0)
+        slug = "".join(ch if ch.isalnum() else "-" for ch in c["name"].lower()).strip("-")
+        scene.render.filepath = str(out / f"colour-{slug}{NAME}.png")
+        (None if "--dry" in args else bpy.ops.render.render(write_still=True))
+        print("wrote", scene.render.filepath, f"({len(paints)} paint materials)", flush=True)
