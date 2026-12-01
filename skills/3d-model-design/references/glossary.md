@@ -135,6 +135,8 @@ Use them the same way every time, and explain one to the user the first time it 
 
 **Keep rule**: the rule, written before a pass is scored, that decides whether the pass stays or is reverted.
 
+**Base model**: a published 3D model of the subject that a build starts from and improves.
+
 **Leap**: a pass that replaces a part's technique or its source instead of tuning its parameters.
 
 **Fact pass**: a pass that sets a measured fact, kept when its loss stays inside the noise band.
@@ -146,3 +148,85 @@ Use them the same way every time, and explain one to the user the first time it 
 **Visual gate**: written checks for the subject's class, passed on review shots from fixed angles before a model is sealed or placed.
 
 **Journal**: the HTML page that tells how the model was built.
+
+## Kinds
+
+**Kind**: a class of subject with a playbook of its own, such as car, building, landscape or street.
+
+**The bar**: the quality of a finished object of the kind that the user accepted, written as the numbered lines of the kind's 'The bar'. A new object stands beside it on the review shots.
+
+**Review shots**: the fixed views a kind is judged on, each beside the photo of the same view.
+
+**Track**: one of the two routes of the building kind: landmark or ordinary block.
+
+**Wing**, of a building: one block of a building with its own footprint, height and roof.
+
+**Front**: one face of a building. **Element**: a part of a front, such as a bay, a column or a cornice. **Facade kit**: the shared components that dress the fronts of ordinary blocks.
+
+**Species**: one kind of tree or shrub, with its variants. **Stand**: the trees of one park, wood or street.
+
+**Class material**: a library material laid on every area of one ground class, such as asphalt or lawn.
+
+**Station**: in the street kind, one place with its own photo, such as a bus stop; its furniture is placed and judged there.
+
+**Component kit**: a folder of shared, versioned components. **Family's kit**: a folder of shared tools for one family of models, such as the car kit.
+
+## Cars
+
+The words of [kind-car.md](kind-car.md).
+
+### Identity
+
+**Generation**: one design of a model, sold for several years under one code, such as a second generation with its maker's code.
+
+**Facelift**: a mid-life change inside one generation, mostly to the bumpers, the lamps and the grille. The doors, the roof and the glass usually stay.
+
+**Trim**: the equipment grade of one car, which changes its wheels, lamps, bumpers, chrome and badges.
+
+**Market**: the country a car is sold in, which changes its plates, its trims and sometimes its name.
+
+**Variant**: a use of the car that changes its look, such as a taxi or a police car.
+
+**Identity card**: the record of a car's make, model, generation, facelift, body style, trim, market, colour and variant.
+
+### Body
+
+**Body shell**: the fixed painted structure that the doors, the bonnet and the boot lid hang on.
+
+**Bonnet**: the panel over the engine. **Boot lid**: the panel over a saloon's boot. **Tailgate**: the rear door of a hatchback, an estate or an SUV, hinged at the roof.
+
+**Wing**, of a car: the body panel round a front wheel.
+
+**Greenhouse**: the glass and the pillars above the beltline. **Beltline**: the line along the bottom of the side windows.
+
+**Pillars**: the roof's supports, named A, B, C and D from the windscreen back.
+
+**Shut line**: the visible gap between two panels, also called a panel gap.
+
+**Arch**: the opening in the body round a wheel.
+
+**Wheelbase**: the distance between the front and rear axles. **Track**: the distance between the left and right wheels of one axle. **Overhang**: the body's length ahead of the front axle or behind the rear one.
+
+**Hinge line**: the axis a door, a bonnet or a tailgate turns about.
+
+### Wheels
+
+**Rim**: the metal wheel. **Tyre**: the rubber on it. **Tread**: the grooved surface that meets the road. **Sidewall**: the tyre's side. **Shoulder**: the edge between them. **Sipe**: a thin cut in the tread.
+
+**Hub**: the centre the wheel turns on. **Kingpin line**: the axis a front wheel turns about when it steers.
+
+### Car method
+
+**Donor**: a model of another car that lends parts, such as wheels or an interior, when no base passes.
+
+**Carved blob**: a body fitted to silhouettes or drawings with no real parts. It scores well and fails the visual gate.
+
+**Car frame**: the car's own coordinates: the origin on the ground midway between the axles, the nose along +y, +x to the car's right, +z up, in metres.
+
+**Review set**: the fixed shots a car is judged on: closed, open and close views.
+
+**Beside-the-bar sheet**: one image with this car, the bar car and the photo side by side in each review view.
+
+**The bar**: the quality of the finished car the user accepted, written as the nine lines of `kind-car.md` > 'The bar'.
+
+**Car leap**: the one run from the base model to the first review, which takes a car near the bar. **Polish**: the passes after it, one cause each.

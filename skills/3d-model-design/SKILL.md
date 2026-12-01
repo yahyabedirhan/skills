@@ -1,6 +1,6 @@
 ---
 name: 3d-model-design
-description: Design, build, improve or assess a 3D model of a real or imagined thing through the 3D model delivery framework, as an experienced 3D artist would. Use when making a 3D model from reference images, from a reference 3D model, or from a low-detail model; when scoring how close a model is to its references; when preparing a model for WebGL or 3D Studio; or when the user asks how something in 3D works.
+description: Design, build, improve or assess a 3D model of a real or imagined thing through the 3D model delivery framework, as an experienced 3D artist would, with a playbook per kind of subject: car, building, landscape and street. Use when making a 3D model from reference images, from a reference 3D model, or from a low-detail model; when building a car by make and model, a landmark or a block of buildings, trees and parks, or roads and street furniture; when scoring how close a model is to its references; when preparing a model for WebGL, 3D Studio or a game engine; or when the user asks how something in 3D works.
 ---
 
 # 3D model design
@@ -30,6 +30,23 @@ Every claim of quality rests on a number from the **scorecard**, and on **check 
    Both modes walk the same stages and keep the same records, so the method stays visible either way.
 4. **Work through the delivery framework** below, stage by stage, reading a reference when its stage reaches it.
 5. **Finish with the journal** and tell the user where the model, the checkpoints and the journal are.
+
+## Kinds
+
+Some kinds of subject have a playbook of their own: the stages in the order that kind needs, a checklist and exit criteria per stage, its quality bar, its sources and base models, its scoring limits and its game readiness.
+Choose the kind from the request, or from the kind the user names first, as in `/3d-model-design car "VW Tiguan, 2nd generation, Turkish market"`.
+
+| If you are building… | Kind | Reference |
+|---|---|---|
+| One real car, van or pickup by make and model, or a variant of one, such as a taxi | **car** | [kind-car.md](references/kind-car.md) |
+| A real building: a landmark with carved detail, or the ordinary blocks of a street | **building** | [kind-building.md](references/kind-building.md) |
+| Trees, shrubs, hedges, lawns, a park, a forest or planted ground | **landscape** | [kind-landscape.md](references/kind-landscape.md) |
+| Roads, paving, kerbs, markings, signs, signals, benches, lamps, rails or tracks | **street** | [kind-street.md](references/kind-street.md) |
+
+Read the kind's reference before the Brief, and walk the core framework through the kind's stages.
+Where a kind's reference and the core framework disagree, the kind's reference decides for that kind: a kind may make its visual gate the judge and its score optional, and it then says which checkpoint items change.
+A subject with no kind follows the core framework alone.
+When a build of a new kind finishes, write its playbook as `references/kind-<name>.md` from the build's ledger, and add its row here.
 
 ## The delivery framework
 
@@ -124,6 +141,7 @@ In all-in mode, send the user a short report with the score table and two or thr
 Prepare the model for where it runs: decimate where detail is invisible, join parts by material, instance the modules, compress textures and add **levels of detail**.
 Measure triangles, draw calls, texture memory, file size and frame time against the brief's budgets, and render the score views again from the delivered file to prove nothing was lost.
 For 3D Studio, make the parts and the whole model into components and versions, and check, shoot and seal them with `/3d-studio`.
+For a game engine, where a player drives, enters or uses the model, make it game-ready as [game-ready.md](references/game-ready.md) says, and pass its drive test.
 [webgl-delivery.md](references/webgl-delivery.md) has the techniques.
 
 ### Journal
@@ -154,10 +172,21 @@ Each lesson came from a real build; the reason beside it is what makes it genera
 - [scoring.md](references/scoring.md): the measures, the fair comparison render, the ruler, the noise band, the keep rule, diagnosis maps, checks without a render, the ceiling, the craft checklist, the visual gate and the plateau rule.
 - [decision-rules.md](references/decision-rules.md): what the ruler can see; when to tune, leap, split, start from a base model, paint or fix the ruler; when the visual gate overrules the score; the anti-patterns; and the method ledger.
 - [construction.md](references/construction.md): the techniques that build parts, base models, assembly and repetition.
-- [materials-and-textures.md](references/materials-and-textures.md): geometry over wallpaper, the material library, materials part by part, atlases, traced material maps, decals and baking.
+- [materials-and-textures.md](references/materials-and-textures.md): geometry over wallpaper, the material library, materials part by part, traced material maps, PBR values, atlases and texel density, baking with its checklist, and wear, grime, decals and trim sheets.
 - [painted-projection.md](references/painted-projection.md): when an image model may paint a measured model, the paint pass, anchors on real photos, inscriptions and emblems, the fidelity check, the keep rule for a paint pass, the atlas, surface response, local and paid providers, and geometry proposals from views.
 - [night-readiness.md](references/night-readiness.md): fixtures, glazing, measured light colour and power, the night ruler and lights in WebGL.
-- [webgl-delivery.md](references/webgl-delivery.md): GLB export, budgets, instancing, levels of detail, progressive quality and export to other engines such as Godot.
+- [weather.md](references/weather.md): time of day, sky and sun, fog from visibility, rain and wet surfaces, weather in a real-time engine, and the weather ruler.
+- [people.md](references/people.md): clothing that follows the body, hair cards, retargeted motion and a crowd's cost.
+- [game-ready.md](references/game-ready.md): the node names of a vehicle, wheel pivots, suspension travel, collision pieces, mass, levels of detail, the driver's nodes, working lights, the first-person interior, the glTF export and the drive test; the nodes of a building or a ground, and the walk test.
+- [kind-car.md](references/kind-car.md): the car playbook's entry: parameters, stages, a checklist per stage, the bar, the loop's exits and model routing. It points to `car-references.md`, `car-build.md`, `car-look.md`, `car-review.md` and `car-passes.md` for each stage's detail.
+- [kind-building.md](references/kind-building.md): the building playbook: the landmark and ordinary-block tracks, stages with checklists, the bar, massing, facades, roofs, surfaces and game readiness.
+- [kind-landscape.md](references/kind-landscape.md): the landscape playbook: species, stands and ground, stages with checklists, the bar, grown crowns, placing by the views and game readiness.
+- [kind-street.md](references/kind-street.md): the street playbook: ground and furniture, stages with checklists, the bar, measured widths, class materials, stations, joints and wear, and game readiness.
+- [webgl-delivery.md](references/webgl-delivery.md): budgets, instancing, levels of detail, progressive quality, checks before export, engine targets for the web, Godot, Unreal and Unity, and GLB export.
 - [toolkit.md](references/toolkit.md): the free tools, what each is for and how to drive it.
 - [parts-and-components.md](references/parts-and-components.md): the part tree, the split rule, the part ruler, the keep rule for a part pass, promotion to an object, and shared components.
 - [project-layout.md](references/project-layout.md): the folder of a model project, its checkpoints, its journal, its 3D Studio project, and large files on disk.
+
+## Scripts
+
+- `scripts/car/`: the start of a car kit: placing and splitting a base model, the look per material class, a plate, the review render and the sheets. [kind-car.md](references/kind-car.md) > 'Scripts' lists each one.

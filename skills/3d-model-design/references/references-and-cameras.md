@@ -95,7 +95,7 @@ Solve the camera of every score view and check view.
 - **Orthographic captures:** the camera is the capture's direction, its scale in pixels per metre and the pixel of one known point. Check it by rendering a box of known size from it.
 - **Photos with known points:** mark six or more points whose 3D positions you know, such as the corners of a pitch, the base and top of a tower, or the ends of a wall, and solve the pose and focal length with OpenCV's `solvePnP` and `calibrateCamera`, or with fSpy and its Blender importer from vanishing lines. A large known rectangle on the ground, such as a pitch or a car park, makes the solve strong.
 - **Check the solve:** render the blockout from the solved camera and overlay its outline on the reference. An error over a few pixels at known points means a wrong point or a wrong dimension; fix it before scoring, because every later score inherits the error.
-- **Iterate the solve with the model:** as the model improves, re-solve with more points read from it, since a better model gives better known points.
+- **Re-solve only from points measured apart from the model,** such as surveyed points, a point cloud or published dimensions. A camera fitted on the model's own silhouettes favours that model: two real base models scored 2.7 and 4.0 points of shape below the carved solids whose silhouettes had set the cameras. Solve the cameras again, as a ruler step, when a model is replaced.
 
 ### Solving well
 
