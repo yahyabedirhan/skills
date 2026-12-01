@@ -102,7 +102,7 @@ A pass names its one cause and its one part, such as "the roof edge is 2 m too l
 - **Every few passes:** render the check views and the benchmark side by side, because the score can rise while the model gets worse where no score view looks.
 - **At a plateau:** stop and diagnose. Compute the **ceiling** of each measure, find which loss is structural and which is fixable, and either change the technique or report to the user that the measure has reached what this approach can give.
 - **When a part plateaus,** split it when the split rule allows it, or seal a review version and go on with the next part.
-- **When a download, a render queue or a tool blocks a part,** go on with another part or another source at once, and record the blocked item for the user, so no wait holds the whole model.
+- **When a download, a render queue or a tool blocks a part,** check the pass without a render, as [scoring.md](references/scoring.md) > 'Checks without a render' says, or go on with another part or another source at once, and record the blocked item for the user, so no wait holds the whole model.
 - [materials-and-textures.md](references/materials-and-textures.md) covers material passes, applied part by part, leaf first.
 
 ### Checkpoints
@@ -149,11 +149,11 @@ Each lesson came from a real build; the reason beside it is what makes it genera
 - [glossary.md](references/glossary.md): the 3D words this skill uses, each defined once.
 - [flows.md](references/flows.md): the four ways a model starts, and what each changes in References and Blockout.
 - [references-and-cameras.md](references/references-and-cameras.md): finding, rating and capturing references, the manifest, solving each reference's camera, and facts.
-- [scoring.md](references/scoring.md): the measures, the fair comparison render, the ruler, the noise band, the keep rule, diagnosis maps, the ceiling, the craft checklist, the visual gate and the plateau rule.
+- [scoring.md](references/scoring.md): the measures, the fair comparison render, the ruler, the noise band, the keep rule, diagnosis maps, checks without a render, the ceiling, the craft checklist, the visual gate and the plateau rule.
 - [construction.md](references/construction.md): the techniques that build parts, base models, assembly and repetition.
 - [materials-and-textures.md](references/materials-and-textures.md): geometry over wallpaper, the material library, materials part by part, atlases, traced material maps, decals and baking.
 - [night-readiness.md](references/night-readiness.md): fixtures, glazing, measured light colour and power, the night ruler and lights in WebGL.
-- [webgl-delivery.md](references/webgl-delivery.md): GLB export, budgets, instancing, levels of detail and progressive quality.
+- [webgl-delivery.md](references/webgl-delivery.md): GLB export, budgets, instancing, levels of detail, progressive quality and export to other engines such as Godot.
 - [toolkit.md](references/toolkit.md): the free tools, what each is for and how to drive it.
 - [parts-and-components.md](references/parts-and-components.md): the part tree, the split rule, the part ruler, the keep rule for a part pass, promotion to an object, and shared components.
 - [project-layout.md](references/project-layout.md): the folder of a model project, its checkpoints, its journal, its 3D Studio project, and large files on disk.
