@@ -68,6 +68,8 @@ Score a traced texture on photos it was not traced from, because a texture trace
 
 - Keep each material's rendered value inside its class, with margin, under the score light. Check it from the rendered values per class after each material pass.
 - Real paint, plastic and glass reflect about 4 % at facing angles and much more at grazing angles. A dark material in a bright reflective environment turns grey at its edges.
+- Cap a water surface's grazing reflectance, and let a facet that turns away from the viewer mirror the water instead of the sky. Plain Fresnel rising to 1 made a sea seen from a few metres a mirror of the pale horizon; a cap of 0.35 and a dark reflection for facets facing away raised its colour measure from 33 to 86, because a wind-roughened surface hides part of its own grazing reflection.
+- Measure an HDRI's sun from its brightest point, not from its capture time: a time-based estimate said 49 degrees where the image showed 40. When a directional light is the sun, clamp the HDRI's sun disc, or the scene is lit by two suns.
 - Real-world base colours are darker than they look: fresh snow is about 0.8, concrete about 0.35, asphalt about 0.05. Bright base colours make a model look like a toy.
 
 ## Atlases and texel density

@@ -15,6 +15,7 @@ Go down this list, and stop when every side of the subject that is in scope is c
 
 Capture public pages only, with the user's browser when a page needs it.
 A page that asks for a sign-in or a consent is a step for the user: ask the user to open it, and never accept it for them.
+A source an agent cannot fetch, such as a free download that needs a browser or a busy shared folder, is a request to the user: record it, ask in the next session with the user, and work on another source meanwhile.
 Use the newest references for a subject that changes, and record the date of each, because a model mixing two eras matches neither.
 
 ## The reference set
