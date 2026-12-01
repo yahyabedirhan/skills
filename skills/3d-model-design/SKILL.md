@@ -1,6 +1,6 @@
 ---
 name: 3d-model-design
-description: Design, build, improve or assess a 3D model of a real or imagined thing through the 3D model delivery framework, as an experienced 3D artist would, with a playbook per kind of subject, such as a car. Use when making a 3D model from reference images, from a reference 3D model, or from a low-detail model; when building a car by make and model; when scoring how close a model is to its references; when preparing a model for WebGL, 3D Studio or a game engine; or when the user asks how something in 3D works.
+description: Design, build, improve or assess a 3D model of a real or imagined thing through the 3D model delivery framework, as an experienced 3D artist would, with a playbook per kind of subject: car, building, landscape and street. Use when making a 3D model from reference images, from a reference 3D model, or from a low-detail model; when building a car by make and model, a landmark or a block of buildings, trees and parks, or roads and street furniture; when scoring how close a model is to its references; when preparing a model for WebGL, 3D Studio or a game engine; or when the user asks how something in 3D works.
 ---
 
 # 3D model design
@@ -39,6 +39,9 @@ Choose the kind from the request, or from the kind the user names first, as in `
 | If you are building… | Kind | Reference |
 |---|---|---|
 | One real car, van or pickup by make and model, or a variant of one, such as a taxi | **car** | [kind-car.md](references/kind-car.md) |
+| A real building: a landmark with carved detail, or the ordinary blocks of a street | **building** | [kind-building.md](references/kind-building.md) |
+| Trees, shrubs, hedges, lawns, a park, a forest or planted ground | **landscape** | [kind-landscape.md](references/kind-landscape.md) |
+| Roads, paving, kerbs, markings, signs, signals, benches, lamps, rails or tracks | **street** | [kind-street.md](references/kind-street.md) |
 
 Read the kind's reference before the Brief, and walk the core framework through the kind's stages.
 Where a kind's reference and the core framework disagree, the kind's reference decides for that kind: a kind may make its visual gate the judge and its score optional, and it then says which checkpoint items change.
@@ -174,6 +177,9 @@ Each lesson came from a real build; the reason beside it is what makes it genera
 - [night-readiness.md](references/night-readiness.md): fixtures, glazing, measured light colour and power, the night ruler and lights in WebGL.
 - [game-ready.md](references/game-ready.md): the node names of a vehicle, wheel pivots, suspension travel, collision pieces, mass, levels of detail, the driver's nodes, working lights, the first-person interior, the glTF export and the drive test.
 - [kind-car.md](references/kind-car.md): the car playbook's entry: parameters, stages, a checklist per stage, the bar, the loop's exits and model routing. It points to `car-references.md`, `car-build.md`, `car-look.md`, `car-review.md` and `car-passes.md` for each stage's detail.
+- [kind-building.md](references/kind-building.md): the building playbook: the landmark and ordinary-block tracks, stages with checklists, the bar, massing, facades, roofs, surfaces and game readiness.
+- [kind-landscape.md](references/kind-landscape.md): the landscape playbook: species, stands and ground, stages with checklists, the bar, grown crowns, placing by the views and game readiness.
+- [kind-street.md](references/kind-street.md): the street playbook: ground and furniture, stages with checklists, the bar, measured widths, class materials, stations, joints and wear, and game readiness.
 - [webgl-delivery.md](references/webgl-delivery.md): GLB export, budgets, instancing, levels of detail, progressive quality and export to other engines such as Godot.
 - [toolkit.md](references/toolkit.md): the free tools, what each is for and how to drive it.
 - [parts-and-components.md](references/parts-and-components.md): the part tree, the split rule, the part ruler, the keep rule for a part pass, promotion to an object, and shared components.

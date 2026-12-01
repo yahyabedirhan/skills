@@ -1,0 +1,166 @@
+# Kind: building
+
+Build one real building that a person recognises from the street: a **landmark**, with its carved detail in relief, or an **ordinary block**, built fast and right in mass, roof and rhythm.
+This file is the building's entry: its two tracks, its stages with a checklist each, its bar and its exits.
+The shared references hold the method of each step.
+
+Three failures recur.
+The first is the **traced plan**: an outline traced from an aerial mesh rounds every step into a bow and cannot tell a column from a wall, and five passes that traced it again lost points each time.
+The second is **wallpaper**: a photo or a painted view worn over a whole front, which sits misaligned on the building and casts no shadow.
+The third is the **bundled dressing**: plinth, courses, materials and weathering in one pass, reverted three times because nothing said which part cost the points.
+
+## Parameters
+
+- `<bar-landmark>`: a finished landmark front that the user accepted, with its review shots. When none: the first front the user accepts becomes it.
+- `<bar-block>`: a finished ordinary block that the user accepted. When none: the first accepted block becomes it.
+- `<component-kit>`: the folder of shared facade components, such as window types, cornices and balustrades. When none: start one, as `parts-and-components.md` > 'Components' says.
+- `<city-mesh>`: a photogrammetry mesh or point cloud of the area, when one exists. When none: massing comes from map footprints, plans and photos.
+
+## Tracks
+
+| | Landmark | Ordinary block |
+|---|---|---|
+| Aim | Every front reads as that building, close up, with its ornament in relief. | The block reads as a real building of its street: right mass, roof, storey rhythm and openings. |
+| Unit of work | One object, split into fronts, and each front into its elements. | A group of blocks built by one rule, each from its own footprint. |
+| Shape source | Measured fronts on rectified photos; the mesh for mass only. | The city mesh, or footprints with surveyed heights. |
+| Detail | Elements, components and carved relief, measured on close photos. | A facade kit of shared components placed by measured bays. |
+| Passes | Many, one element or one cause each. | Few: massing, roofs, the kit, materials. |
+
+Choose the track in the Brief.
+A block that turns out to need its own references is promoted to a landmark, as `parts-and-components.md` > 'Promotion to an object' says.
+
+## Stages
+
+```text
+Brief → References → Massing → Part tree → Facades → Roofs → Surfaces → Review → Passes ⟲ → Game-ready → Delivery
+```
+
+| Building stage | Core stage | Product |
+|---|---|---|
+| Brief | Brief | The track, the building's version by date, its scope, day and night, and whether a player enters it. |
+| References | References and Scorecard | Photos per front with solved and tested cameras; mesh views; the ruler. |
+| Massing | Blockout | Wings, heights and roof forms at their measured places, scored. |
+| Part tree | Plan | Fronts, their elements and the shared components. |
+| Facades, Roofs, Surfaces | Passes | One element, one component or one material per pass. |
+| Review | Checkpoints | Side-by-sides per front, close crops, a visual verdict. |
+| Game-ready | Delivery, for a game | Collision, entries, lit windows and levels of detail. |
+| Delivery | Delivery and Journal | The delivered file, its measures and its place in the world. |
+
+## The bar
+
+A building passes when a person who knows it accepts each review shot as that building, at the distance the brief names.
+
+1. **Mass:** every wing, height and roof form stands where the photos and the mesh have it, and no check view disagrees.
+2. **Plan:** fronts run straight where the building is straight, and step where it steps.
+3. **Openings:** every window and door is geometry in a reveal, at its measured bay, with glass that is see-through or lit.
+4. **Elements:** columns, piers, cornices, string courses, balustrades and pediments are parts of their own, at measured sizes.
+5. **Relief:** on a landmark, the carved ornament reads in relief under the scene's light, from the street.
+6. **Surfaces:** each part holds a library material at the shared texel density, in the photo's colour, with its own weathering, and no front reads as one flat colour or as a clean repeat.
+7. **Roof:** the roof's form, pitch, covering, eaves and its visible fittings match the high views.
+8. **Night:** when the brief asks, the building's own lights stand where the night photos show them, in their measured colour.
+9. **Beside the bar:** the review shots stand level with `<bar-landmark>` or `<bar-block>`.
+
+The user's verdict on the review shots is final.
+
+## Stage checklists
+
+### Brief
+
+Add to the core Brief: the track, the building's state by date, the fronts in scope, the distance it is seen from, day and night, and whether a player walks into it.
+
+- [ ] The track is chosen, and the date of the building's state is written with its source.
+- [ ] The viewing distance is named: street level, across a square, or from the air.
+
+### References
+
+Collect photos per front, as `references-and-cameras.md` says: a frontal and an oblique photo of each front, close photos of each element type, a high view of the roof, and night photos when the brief asks.
+
+- [ ] Each front in scope has a frontal and an oblique ground photo of the right date.
+- [ ] Every photo camera is tested on points measured apart from the model: a second depth, or a symmetric form off the solve plane.
+- [ ] Each photo's time is checked against its own shadows, and each photo view has its own fitted light.
+- [ ] The ruler has photo views for lines and materials, not mesh views alone, and check views the passes never tune on.
+- [ ] Each photo is placed in the plan by its camera, so a photo named for one front is not scored on another.
+
+### Massing
+
+Derive the mass in one pass from one source, as `decision-rules.md` > 'Leaps' says: position, height, roof form and pitch together.
+
+- **With a city mesh:** trace the wings from a height map of the mesh, square them onto the block's axes, and take each wing's height and roof pitch from it. Eleven blocks as 21 wings gained 9.9 points of shape with no view down, where a corrected height alone had been reverted.
+- **Without one:** survey every footprint from above first, as `construction.md` > 'Measuring before modelling' says, because map tags mislabel sheds, annexes and yards as buildings.
+- **Distrust a height where trees stand over the footprint.**
+- **For a landmark, use the mesh for mass only.** Its fronts come from photos in the next stages.
+
+- [ ] Every wing has its own footprint, height and roof form, each with its source.
+- [ ] The blockout is scored, and its shape is near the target before any detail.
+
+### Part tree
+
+Split along the building's own construction: wings, then fronts, then elements.
+
+- [ ] Each front lists its elements: plinth, bays, openings by type, piers or columns, string courses, cornice, attic, parapet or balustrade, crown.
+- [ ] Each element type that repeats on this building or on another is a component, pinned by version.
+- [ ] Each part that a pass will change has a part ruler, or is too small to score and is listed for the visual gate.
+
+### Facades
+
+Measure a front before you model it: project its photo through the solved camera onto the front's plane with a metre grid, and read the axes, widths and heights.
+
+- **Rebuild a front on its measured planes,** where its outline came from a trace. Three fronts rebuilt this way gained 1.5 to 4 points, and one gained 2.9 on materials through its shadows alone.
+- **Place piers and bays where the photo's light and dark columns stand,** and repeat the measured bay on fronts with no photo. A kit placed by measurement gained where one placed by a guessed rhythm drew edges the photo lacks.
+- **Keep relief inside the measured outline:** step the body back and let the kit stand up to the outline, so shape holds while lines rise.
+- **Build each opening as a module of its type:** frame, leaves, glazing bars, glass in a reveal, sill and hood. Every window as a detailed module gained 10.6 points on one building.
+- **Split a front into elements, each with its own measured size,** before any tuning: each bay as an element gained 15.9 on one front.
+- **One element type per pass.** A pass that bundled coffers, walls, materials and pavilions lost, and one cause on the next front gained.
+
+- [ ] Each front's axes, bay widths and storey heights are read from a rectified photo and written in the facts.
+- [ ] Each opening type is a module, and each module is placed by count, phase and spacing.
+- [ ] A photo view scores each front's lines, and each element pass names the views that will fall, when views rendered from the mesh disagree with the photos.
+
+### Roofs
+
+- [ ] Each roof has its form, pitch and covering from the high views, with eaves, ridges and gutters as geometry.
+- [ ] Dormers, chimneys, lanterns and rooftop plant that the views show are listed, and built or recorded as a gap.
+
+### Surfaces
+
+Apply materials part by part, leaf first, as `materials-and-textures.md` > 'Materials part by part' says.
+
+- **Take a library material's structure first, at the part's kept colour,** and change colour in its own pass against the photo's hue. A library stone's own colour turned three buildings grey.
+- **Check a materials loss for missing geometry before a colour pass.**
+- **Bake occlusion on a merged watertight shell, or use shader occlusion,** because walls built from abutting boxes bake black at their hidden faces.
+- **Never wear a photo or a painted view over a front.** Paint one material tile or one component unit, as `painted-projection.md` says.
+- **Carve landmark ornament as relief:** geometry where it casts a shadow from the street, and a normal map for carving below that scale.
+
+- [ ] The ruler can see the pass: the score render keeps textures, and the camera is finer than the detail.
+- [ ] Each part's colour is measured from photos as the median of its region, and held when the material lands.
+- [ ] Close crops, before and after, show each surface pass.
+
+### Review and passes
+
+Judge each pass on side-by-sides of the front it changed, with close crops, and write the visual verdict.
+Choose each next pass with `decision-rules.md`.
+
+The work on a building ends only in two ways:
+
+1. **The bar:** every line of 'The bar' holds at the brief's distance, and the user accepts the review shots.
+2. **A blocker only the user can lift,** such as no photo of a front: report it, record the front as a gap, and go on with the other fronts.
+
+A plateau on a part does not end it: split the part, make a leap, or seal a review version and go on with the next part.
+
+### Game-ready
+
+Run this stage when a player walks around or into the building.
+
+- [ ] Collision is a few simple solids per wing, with real steps, ramps and kerbs where a player walks.
+- [ ] Each door a player uses is a part on its hinge with an entry point, and what stands behind it is modelled or closed.
+- [ ] Lit windows and the building's lamps are separate emissive materials or nodes that a night switch turns on.
+- [ ] Each level of detail meets its triangle budget, and the far level is baked for a group of blocks, as `webgl-delivery.md` says.
+- [ ] Repeated components are instanced in the export.
+
+**Exit:** in the engine, a player walks along every front in scope and through each entry without passing through a wall or floating over a step, by day and by night, inside the frame budget.
+
+### Delivery
+
+- [ ] The building stands at its surveyed place and height in the world, on one coordinate system with its neighbours.
+- [ ] Triangles, draw calls, texture memory and frame time are measured against the brief's budgets.
+- [ ] The journal lists each front's state, the gaps and the next passes.

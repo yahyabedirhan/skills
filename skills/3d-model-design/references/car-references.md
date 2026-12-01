@@ -54,6 +54,7 @@ Collect at least 10 photos of the closed car on the card from different angles, 
 - **Check each photo's pixel size before saving it,** and take the largest file the page offers.
 - **Collect a variant's own photos:** for a taxi, the paint, the roof sign from both sides, the door markings and a head-on plate.
 - **Collect night photos** of the lamps lit when the car must read at night.
+- **When no level side or level rear photo exists,** read the roof line and the tail from two three-quarter views with solved cameras, and record the gap; the dimensioned drawing then fixes the profile's heights.
 - **Go back to this stage when a pass needs a view the set lacks.** A surface judged without a photo of it comes out even and synthetic.
 
 ## Sources
@@ -105,8 +106,10 @@ Import the candidate and look at it in flat views and in a wireframe.
 Tell the user, with the candidates and why each failed, and take the donor route unless they supply a base:
 
 1. Take the nearest car of the same maker and platform that passes the quality check as a donor for the part structure, the wheels and the interior.
-2. Warp the donor's body to this car's published dimensions: move its vertices by a piecewise map along the length that lands the axles on their stations, then scale the width and the height.
-3. Rebuild what differs from the photos as geometry on the warped shell: the lamps, the grille, the bumpers and the glass line.
-4. Accept the donor body when the placed size matches the facts within 1 %, the shut lines stay smooth in a side view, and the first review reads as this car and not as the donor.
+2. Place the donor at its own published length first, and record that length in the facts beside the target's, so the size check of the build does not stop on the difference.
+3. Warp the donor's body to this car's published dimensions: move its vertices by a piecewise map along the length that lands the axles on their stations, and map the top line station by station from the roof line of this car's side photo. A plain scale of the height is not a warp: it turned a fastback into a tall hatch, not into the SUV it was meant to be.
+4. Rebuild the nose and the tail from the photos, and do not warp them: the nose's height, the grille and the tail's angle carry a car's identity. Rebuild the lamps, the bumpers and the glass line the same way.
+5. Accept the donor body when the placed size matches the facts within 1 %, the shut lines stay smooth in a side view, and the first review reads as this car and not as the donor.
+6. When the first review still reads as the donor, list which of the nose, the roof line and the tail it reads by, and make each one a geometry pass from the photos before any look pass.
 
 Expect more passes than a true base needs, and record the car as built from a donor.

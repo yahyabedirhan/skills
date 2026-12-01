@@ -104,7 +104,7 @@ The leap needs Place, Survey, Split, Material map, Look, Plate, Review render an
 |---|---|
 | `identity` | The identity card's fields. |
 | `dims` | Length, width, height, wheelbase, tracks, overhangs, ground clearance, tyre size. |
-| `base` | The base model's file, its wheel name pattern, its nose direction, what it is scaled by, and the split angle of its normals. |
+| `base` | The base model's file, its wheel name pattern, its nose direction, what it is scaled by, the split angle of its normals, and a donor's own length. |
 | `parts` | Each part's region in the car frame, its side, its hinge point, its axis and its open angle. |
 | `look` | The look rules, in order: the material name prefixes, the class preset and its overrides. |
 | `look_fixes` | The car's own fixes: two-sided materials, a roof moved to the paint, the tread, plate places, palette swatches and a roof sign. |
