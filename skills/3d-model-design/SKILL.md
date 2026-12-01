@@ -172,15 +172,17 @@ Each lesson came from a real build; the reason beside it is what makes it genera
 - [scoring.md](references/scoring.md): the measures, the fair comparison render, the ruler, the noise band, the keep rule, diagnosis maps, checks without a render, the ceiling, the craft checklist, the visual gate and the plateau rule.
 - [decision-rules.md](references/decision-rules.md): what the ruler can see; when to tune, leap, split, start from a base model, paint or fix the ruler; when the visual gate overrules the score; the anti-patterns; and the method ledger.
 - [construction.md](references/construction.md): the techniques that build parts, base models, assembly and repetition.
-- [materials-and-textures.md](references/materials-and-textures.md): geometry over wallpaper, the material library, materials part by part, atlases, traced material maps, decals and baking.
+- [materials-and-textures.md](references/materials-and-textures.md): geometry over wallpaper, the material library, materials part by part, traced material maps, PBR values, atlases and texel density, baking with its checklist, and wear, grime, decals and trim sheets.
 - [painted-projection.md](references/painted-projection.md): when an image model may paint a measured model, the paint pass, anchors on real photos, inscriptions and emblems, the fidelity check, the keep rule for a paint pass, the atlas, surface response, local and paid providers, and geometry proposals from views.
 - [night-readiness.md](references/night-readiness.md): fixtures, glazing, measured light colour and power, the night ruler and lights in WebGL.
+- [weather.md](references/weather.md): time of day, sky and sun, fog from visibility, rain and wet surfaces, weather in a real-time engine, and the weather ruler.
+- [people.md](references/people.md): clothing that follows the body, hair cards, retargeted motion and a crowd's cost.
 - [game-ready.md](references/game-ready.md): the node names of a vehicle, wheel pivots, suspension travel, collision pieces, mass, levels of detail, the driver's nodes, working lights, the first-person interior, the glTF export and the drive test; the nodes of a building or a ground, and the walk test.
 - [kind-car.md](references/kind-car.md): the car playbook's entry: parameters, stages, a checklist per stage, the bar, the loop's exits and model routing. It points to `car-references.md`, `car-build.md`, `car-look.md`, `car-review.md` and `car-passes.md` for each stage's detail.
 - [kind-building.md](references/kind-building.md): the building playbook: the landmark and ordinary-block tracks, stages with checklists, the bar, massing, facades, roofs, surfaces and game readiness.
 - [kind-landscape.md](references/kind-landscape.md): the landscape playbook: species, stands and ground, stages with checklists, the bar, grown crowns, placing by the views and game readiness.
 - [kind-street.md](references/kind-street.md): the street playbook: ground and furniture, stages with checklists, the bar, measured widths, class materials, stations, joints and wear, and game readiness.
-- [webgl-delivery.md](references/webgl-delivery.md): GLB export, budgets, instancing, levels of detail, progressive quality and export to other engines such as Godot.
+- [webgl-delivery.md](references/webgl-delivery.md): budgets, instancing, levels of detail, progressive quality, checks before export, engine targets for the web, Godot, Unreal and Unity, and GLB export.
 - [toolkit.md](references/toolkit.md): the free tools, what each is for and how to drive it.
 - [parts-and-components.md](references/parts-and-components.md): the part tree, the split rule, the part ruler, the keep rule for a part pass, promotion to an object, and shared components.
 - [project-layout.md](references/project-layout.md): the folder of a model project, its checkpoints, its journal, its 3D Studio project, and large files on disk.

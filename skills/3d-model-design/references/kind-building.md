@@ -98,6 +98,7 @@ Derive the mass in one pass from one source, as `decision-rules.md` > 'Leaps' sa
 - **Without one:** survey every footprint from above first, as `construction.md` > 'Measuring before modelling' says, because map tags mislabel sheds, annexes and yards as buildings.
 - **Distrust a height where trees stand over the footprint.**
 - **For a landmark, use the mesh for mass only.** Its fronts come from photos in the next stages.
+- **On a slope, give each front its own ground height,** not one per block. Read it in a band just outside the front, and trust only readings lower than the block's ground: a higher one is a neighbour's roof or a tree. A block whose downhill feet were set this way gained 0.21.
 
 - [ ] Every wing has its own footprint, height and roof form, each with its source.
 - [ ] The blockout is scored, and its shape is near the target before any detail.
@@ -113,6 +114,7 @@ Split along the building's own construction: wings, then fronts, then elements.
 ### Facades
 
 Measure a front before you model it: project its photo through the solved camera onto the front's plane with a metre grid, and read the axes, widths and heights.
+Before a facade pass, read in the baseline's notes which measures each view scores. An aerial ruler that scores shape only sees roofs and massing, never openings, and a facade pass judged on it was reverted.
 
 - **Rebuild a front on its measured planes,** where its outline came from a trace. Three fronts rebuilt this way gained 1.5 to 4 points, and one gained 2.9 on materials through its shadows alone.
 - **Place piers and bays where the photo's light and dark columns stand,** and repeat the measured bay on fronts with no photo. A kit placed by measurement gained where one placed by a guessed rhythm drew edges the photo lacks.
@@ -124,11 +126,12 @@ Measure a front before you model it: project its photo through the solved camera
 - [ ] Landmark: each front's axes, bay widths and storey heights are read from a rectified photo and written in the facts.
 - [ ] Ordinary blocks: each street's bay width, storey height and opening types are read from its street photo, and the facade kit repeats them on every block of that street.
 - [ ] Each opening type is a module, and each module is placed by count, phase and spacing.
+- [ ] Each front has a street-level review camera before its first facade pass. An aerial crop is too coarse to pass a front on the visual gate; one front passed only on an aerial crop still waits for its street shot.
 - [ ] A photo view scores each front's lines, and each element pass names the views that will fall, when views rendered from the mesh disagree with the photos.
 
 ### Roofs
 
-- [ ] Each roof has its form, pitch and covering from the high views, with eaves, ridges and gutters as geometry.
+- [ ] Each roof has its form, pitch and covering from the high views, with eaves, ridges and gutters as geometry. Before reading a roof from an aerial view, project the model's block into that view, so the roof read is this block's and not a neighbour's.
 - [ ] Dormers, chimneys, lanterns and rooftop plant that the views show are listed, and built or recorded as a gap.
 
 ### Surfaces

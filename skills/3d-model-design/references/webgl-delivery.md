@@ -36,6 +36,40 @@ Count instanced triangles separately: a million seats from one instanced module 
 - **Keep the old look as a variant when a leap changes the look,** so a review compares the two under one camera.
 - **Progressive quality:** draw a light version while the camera moves and the full one when it stops, or lower the pixel ratio during motion. This keeps orbiting smooth without lowering the model's detail.
 
+## Checks before export
+
+Check each delivered asset with numbers before the review shots, and fix or accept each finding with its reason:
+
+- **Z-fighting:** two surfaces that face the same way within 1 mm and overlap; 5 mm in a large scene.
+- **Back-to-back faces:** boxes glued face to face. They waste triangles and bake black.
+- **Floating parts:** a piece that touches nothing within a small tolerance, unless it is meant to float.
+- **Inside-out parts:** a closed piece whose faces point in.
+- **Broken surfaces:** edges with more than two faces, stray edges, collapsed faces and unwelded duplicates.
+- **Scale:** unapplied or negative object scale. A negative scale flips the faces on export.
+- **Materials:** an empty slot, a data map read as colour, a missing image.
+- **Ground:** a prop's lowest point at z 0, so it neither floats nor sinks.
+
+The list is adapted from the `blender-asset-qa` skill of EL4CTEO/blender-skills at `ab601e2`, MIT.
+
+## Engine targets
+
+Keep one model and write each engine's file from it, so the plan stays engine-neutral:
+
+| Target | File | Normal map | Packed map | Collision |
+|---|---|---|---|---|
+| three.js and the web | GLB | OpenGL | R occlusion, G roughness, B metalness | none |
+| Godot | GLB | OpenGL | as the web | mesh name suffix `-col`, `-colonly` or `-convcolonly` |
+| Unreal | FBX, or GLB through Interchange | DirectX: flip green | as the web | `UCX_<mesh>_<nn>` meshes |
+| Unity URP | FBX | OpenGL | R metalness, A smoothness, which is 1 minus roughness | a simplified mesh collider |
+
+- **Count the vertex splits.** The GPU draws one vertex per unique position, normal, UV and colour, so every UV seam and hard edge duplicates vertices: an engine's count is often 1.5 to 3 times Blender's.
+- **Halve the triangles per level of detail,** and switch at about 0.5, 0.25 and 0.125 of the screen. Keep the pivot, the bounds and the materials, or fewer materials, at every level.
+- **Count texture memory before compression:** RGBA8 with mipmaps takes 5.3 MB at 1k, 21 MB at 2k and 85 MB at 4k. GPU compression cuts that four to eight times, and packing three grey maps into one cuts it three times.
+- **Reopen every exported file,** and check its size, its scale, its counts of meshes, materials, images and animations, and, for FBX, an armature at scale 1 and not 100.
+- **Use Blender 5.3's names for compressed images in glTF:** `export_image_add_compressed_images` with `export_compressed_images_type` set to `WEBP` or `KTX2` replaced the WebP options.
+
+The table and these rules are adapted from the `blender-export-pipelines` and `blender-game-optimization` skills of EL4CTEO/blender-skills at `ab601e2`, MIT.
+
 ## Exporting a GLB from Blender
 
 - glTF is Y-up: the exporter turns Blender's Z-up scene, so turn it back in the loader when the target is Z-up.

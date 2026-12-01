@@ -31,6 +31,7 @@ Before a pass, check each of these, and take a ruler step first where one fails:
 - **Every photo view has its own fitted light.** Views with no stored light rendered the mid tones at 90 against the photos' 144, and every material pass on them tuned against the wrong brightness.
 - **The detail is larger than a pixel at the reference's distance.** Steps of 1.5 mm in a paving were invisible at the photos' distance, and the pass lost a check view.
 - **A night pass has a night ruler,** as `night-readiness.md` says, before it is built.
+- **A weather pass has a weather ruler,** as `weather.md` says, before it is built.
 - **A ruler exists.** A model with no ruler takes one gate-only pass as a draft, judged on a before-and-after sheet. It gets its references and its ruler before the next pass.
 
 When the measure will not move by design, declare that before scoring, and the pass is judged on the visual gate alone.
@@ -65,6 +66,7 @@ It stays one pass, with one cause and the keep rule.
 - **Keep a pass with a flat score and a clear visual gain,** when the notes declared before scoring that the score would not move. Three such passes, at +0.00 to +0.17, each passed the gate.
 - **Look for the ruler's fault first when the gate passes and a view falls beyond its band.** In four such passes the cause was the ruler each time: a colour measure that punished a measured stone, views rendered from an outgrown mesh, a measure that saw one of three changes, and a filled mask on an open structure. Show the fault on evidence the pass did not use, fix it as a ruler step, and rescore.
 - **Report, do not decide, when no ruler fault is found.** Revert by the rule, show close before-and-after crops, and let the user decide.
+- **Record a verdict that overrules the rule where the checkpoint is read:** in its `notes.md` and in the checkpoint index, with who gave it, and that a later verdict may overrule it. One front was kept at +0.14 on the orchestrator's verdict where the rule said revert; a builder reading only the index would revert it again.
 - **A budget breach is not a question for the eye.** A pass over the frame budget is not kept on a visual verdict: split the costly feature from the look, so the part inside the budget lands.
 - **A source that the model has outgrown loses its authority.** When a part was traced from a mesh and is rebuilt from measurements, the views rendered from that mesh fall a little while the photos rise: ten such views fell 0.16 to 0.78 in shape where the photos rose 2.5 to 3.7. Let photo views outrank those views for that part, as a declared ruler step, and name before scoring the views that will fall.
 - **Check a materials loss for missing geometry before a colour pass.** One front rebuilt on its true stepped plan raised materials by 2.9 with no material change, through its shadows alone, while 7 of 8 colour and material leaps were reverted.

@@ -121,3 +121,11 @@ After each model built with the skill, compare its journal with the skill and fo
 - **Options:** Rig requirements inside Delivery: a model for a still scene would carry them for nothing.
 - **Choice and why:** `game-ready.md` is a shared reference that Delivery points to for a game engine. It fixes the node names of a vehicle, the wheel pivots, the collision pieces, the mass, the levels of detail, the driver's nodes and the lights. Its exit is a drive test in the engine.
 - **Consequences:** No car has passed the drive test yet. The node names and the stand-in values are a first design, to change when the first car is driven.
+
+## 2026-12-01: methods from an outside skill set, folded with credit
+
+- **Status:** accepted
+- **Context:** The maintainer asked to study [EL4CTEO/blender-skills](https://github.com/EL4CTEO/blender-skills) at `ab601e2`, 28 Blender agent skills under the MIT licence, and to take what it does better than this skill, or what this skill lacks. A study maps each of its skills against this skill, and 72 of its tests passed headless on Blender 5.3 with baking and rendering left out.
+- **Options:** Install its skills beside this one: two skills would then give different rules for one task, such as texel density or the wear masks, and its scripts would act on our builds. Copy its references in: its text is written for a single asset, not for a measured model judged against photos.
+- **Choice and why:** Take its methods, not its text, into this skill's own references, each with a credit line naming the source skill, the repository and the commit. Texel density, the bake checklist and its faults, the wear layers, decals and trim sheets go into `materials-and-textures.md`. Asset checks and engine targets go into `webgl-delivery.md`. Time of day and weather get `weather.md`, and clothing, hair cards and retargeted motion get `people.md`.
+- **Consequences:** None of the folded methods has been tried on a build of ours yet; each is a rule to test, not a rule our ledger proved. A weather pass needs a weather ruler before it is built. Its scripts stay in its repository; a builder who wants one, such as its asset check, runs it from the clone.
