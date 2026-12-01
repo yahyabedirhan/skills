@@ -58,3 +58,18 @@ After each model built with the skill, compare its journal with the skill and fo
 - **Options:** A content-addressed store outside git with manifests in git: more machinery than Git LFS, whose store the worktrees of one repository already share.
 - **Choice and why:** Renders and other rebuildable files stay out of git in `.scratch/`. Large source files stay in Git LFS, and on a copy-on-write file system each worktree's copy is a clone of the store object. Old checkpoint images retire after a set count.
 - **Consequences:** `project-layout.md` gains 'Disk'. The rules came from the build that filled the disk, where they were set up first.
+
+## 2026-12-01: an image model paints only a measured model
+
+- **Status:** accepted
+- **Context:** Two open-source projects, potemkin3D and coevolution, texture and reshape a model from views that an image model paints. The skill had no rule for such paint, and 'Geometry, not wallpaper' forbids photo pixels on a model.
+- **Options:**
+  - Keep painted textures out of the skill: tiling library materials read as a clean repeat in close views, and the texture measure stops rising.
+  - Paint a blockout from scratch, as both projects can: nothing then says which painted detail is true, so it is a one-shot.
+  - Let the image model draw inscriptions and crests: it returns shapes that look like text and say nothing.
+- **Choice and why:** Painted projection is a pass on a part whose shape passed the visual gate and whose ruler is frozen. Real photos anchor the paint, and the library's measured colour holds its base colour. A fidelity check rejects paint that replaces a surface. The keep rule decides on photos that the image model never saw. A real photo supplies an inscription or an emblem, or the surface stays plain. Depth residuals from painted views are proposals only, and a real photo must confirm each one.
+- **Consequences:** A new reference, `painted-projection.md`, holds the method. An inscription or an emblem is the one exception to 'Copy no photo pixels'. Local image models stay the default, as [2026-11-24: free tools by default](#2026-11-24-free-tools-by-default) says, and a hosted model needs the user's approval with a spending cap. The figures in the reference are the projects' own measures, and no build of ours has repeated them yet.
+
+### References
+- [wrong-nebula/potemkin3D at 6626577](https://github.com/wrong-nebula/potemkin3D/tree/6626577): `README.md`, `ENGINE.md` and `docs/material-maps.md` support the paint pass, the fidelity check, the atlas layout, the surface response and the provider costs. Apache 2.0. It extends [Patch-gg/trompe](https://github.com/Patch-gg/trompe).
+- [wrong-nebula/coevolution at 3918b0e](https://github.com/wrong-nebula/coevolution/tree/3918b0e): `README.md`, `SKILL.md`, `llms.txt` and `coevolution/pipeline.py` support registration by edges, the depth noise figures, mask lifting, the audits and the record of each pass. Apache 2.0.
