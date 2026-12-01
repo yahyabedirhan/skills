@@ -102,7 +102,7 @@ A pass names its one cause and its one part, such as "the roof edge is 2 m too l
 - **Every few passes:** render the check views and the benchmark side by side, because the score can rise while the model gets worse where no score view looks.
 - **At a plateau:** stop and diagnose. Compute the **ceiling** of each measure, find which loss is structural and which is fixable, and either change the technique or report to the user that the measure has reached what this approach can give.
 - **When a part plateaus,** split it when the split rule allows it, or seal a review version and go on with the next part.
-- [materials-and-textures.md](references/materials-and-textures.md) covers material passes.
+- [materials-and-textures.md](references/materials-and-textures.md) covers material passes, applied part by part, leaf first.
 
 ### Checkpoints
 
@@ -150,7 +150,7 @@ Each lesson came from a real build; the reason beside it is what makes it genera
 - [references-and-cameras.md](references/references-and-cameras.md): finding, rating and capturing references, the manifest, solving each reference's camera, and facts.
 - [scoring.md](references/scoring.md): the measures, the fair comparison render, the ruler, the noise band, the keep rule, diagnosis maps, the ceiling, the craft checklist, the visual gate and the plateau rule.
 - [construction.md](references/construction.md): the techniques that build parts, base models, assembly and repetition.
-- [materials-and-textures.md](references/materials-and-textures.md): geometry over wallpaper, the material library, atlases, traced material maps, decals and baking.
+- [materials-and-textures.md](references/materials-and-textures.md): geometry over wallpaper, the material library, materials part by part, atlases, traced material maps, decals and baking.
 - [night-readiness.md](references/night-readiness.md): fixtures, glazing, measured light colour and power, the night ruler and lights in WebGL.
 - [webgl-delivery.md](references/webgl-delivery.md): GLB export, budgets, instancing, levels of detail and progressive quality.
 - [toolkit.md](references/toolkit.md): the free tools, what each is for and how to drive it.
