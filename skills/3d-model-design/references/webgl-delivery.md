@@ -20,7 +20,16 @@ Count instanced triangles separately: a million seats from one instanced module 
 - **Join by material:** merge every part that shares a material into one mesh, because each material on each mesh costs a draw call.
 - **Instance** modules: three.js `InstancedMesh` in code, or the `EXT_mesh_gpu_instancing` glTF extension in a GLB. Check that the exporter and the loader in use support it before relying on it.
 - **Compress textures:** JPEG or WebP for colour, and halve any texture whose texels are larger than the pixels it covers on screen.
-- **Levels of detail:** a lighter mesh for far views, chosen by screen size with three.js `LOD`.
+- **Use KTX2 textures for large atlases,** such as a painted atlas: they stay compressed on the GPU, where a JPEG expands in full. One engine measured a quarter of the GPU memory and a third of the file size against PNG. Load them with three.js `KTX2Loader`, and check that the target engine reads `KHR_texture_basisu`.
+- **Levels of detail:** a lighter mesh for far views, chosen by screen size with three.js `LOD`. Bound the decimation error in metres, protect thin features, and allow collapse across UV and material seams; without that, one far mesh of 308k triangles stayed at 308k. Render the far copy beside the near one from its switching distance.
+- **Bake a far level for a group of parts with their own textures,** such as vehicles or boats: merging by material barely cuts calls when the parts carry many distinct looks. Four ferries drew 407 calls; merged by material, 370; as a far level with each part's mean colour baked into vertex colours, 9.
+- **Choose the level of detail before the frame,** not in a mesh's render callback, because a renderer that culls the empty meshes never calls it.
+- **Parent instances to one node before a GPU-instanced export.** One export fell from 36,642 nodes to 3, and from 7.8 MB to 1.5 MB.
+- **Measure frame time on the target GPU,** not triangle counts. Ten thousand trees as one `BatchedMesh` drew at 120 fps on one machine and cost 1.5 to 6 ms a frame on another, where an `InstancedMesh` per species cost about 1 ms.
+- **Measure a whole-scene light change twice, in separate runs, before a keep decision.** One draft gave 10.4 ms and then 13.1 ms at the 95th percentile. Measure an environment map apart from the shadows, because it costs on every material on its own.
+- **Draw a still scene's shadow map once and keep it.** One kept 4,096 px map cost no measurable frame time.
+- **Give each part of an assembly its own triangle budget.**
+- **Keep the old look as a variant when a leap changes the look,** so a review compares the two under one camera.
 - **Progressive quality:** draw a light version while the camera moves and the full one when it stops, or lower the pixel ratio during motion. This keeps orbiting smooth without lowering the model's detail.
 
 ## Exporting a GLB from Blender
@@ -29,6 +38,18 @@ Count instanced triangles separately: a million seats from one instanced module 
 - Every node a modifier or a material needs must be exportable: the exporter keeps image textures linked to the Principled BSDF, and drops procedural nodes and mix nodes, so bake those to images first.
 - Hidden objects still count in bounds in many tools; remove an optional part from the scene instead of hiding it.
 - Check the exported file's contents: the primitives per material, the vertex and triangle counts, and the image sizes and formats.
+- Check the maps in the delivered GLB, not in Blender, because the export converts them. Watch the active UV layer, glTF's flipped V axis, and maps applied by hand in three.js: set `flipY = false` and a normal scale of (1, −1), as `GLTFLoader` does for its own.
+- Ship a texture shared by several parts once: export the parts without images and load the maps once in the viewer. Five parts that each embedded the same maps held 25.7 MB on the GPU; shared, they held 5.1 MB.
+
+## Other engines
+
+A GLB from three.js's `GLTFExporter` needs fixes before a game engine such as Godot reads it right:
+
+- Write float attributes and plain meshes when the engine refuses a required `KHR_mesh_quantization` or `EXT_mesh_gpu_instancing`; carry instance matrices in the node's extras and rebuild them as the engine's multi-mesh.
+- Export only the finest level of a `THREE.LOD`, because the exporter writes every level and the engine draws them on top of each other; let the engine make its own levels.
+- Drop an emissive map under a black emissive colour: the exporter leaves the black factor out, and an engine that reads the missing factor as white makes the surface glow.
+- Turn on the engine's use of vertex colours as albedo when the model's colour lives in `COLOR_0`, or the surfaces come out white.
+- Time a frame by the wall clock with vsync off where the engine reports no GPU time, as on Metal.
 
 ## 3D Studio
 

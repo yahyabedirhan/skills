@@ -17,7 +17,19 @@ Use them the same way every time, and explain one to the user the first time it 
 
 **Part**: a piece of a model that can be built, scored and versioned on its own, such as a roof or a wheel.
 
+**Part tree**: the parts of an object as a tree, grown by splitting a part that plateaus into named children.
+
+**Part mask**: the pixels where one part shows in a view, in the model and in the reference.
+
+**Part ruler**: the score of one part inside its part mask, with close crops where the part is small.
+
+**Object**: a model with its own references, scorecard and checkpoints. A part that outgrows its parent is promoted to an object.
+
+**Assembly**: an object that places its child objects and owns only what joins them.
+
 **Module**: a part that repeats, such as a seat, a column or a window, built once and placed many times.
+
+**Component**: a module shared by several objects, with parameters, versions and a score over every place it is used. An object **pins** the version it uses.
 
 **Instancing**: drawing many copies of one module from one mesh and a list of positions, which costs one draw call instead of one per copy.
 
@@ -59,6 +71,20 @@ Use them the same way every time, and explain one to the user the first time it 
 
 **Ambient occlusion**: the darkening of creases and corners that ambient light reaches less.
 
+**Painted projection**: an image model paints a render of one material tile or one component from a known camera, and the painting is projected back onto that unit's UVs. It never covers a whole facade or object.
+
+**Clay render**: a render of the model in plain grey under overcast light, with no cast shadows, given to an image model to paint.
+
+**Geometry buffer**: a render that stores each pixel's position, normal, UV and part instead of its colour.
+
+**View label**: the one view a texel takes its paint from when several views see it.
+
+**Delighting**: removing the light and shade baked into a photo or a painting, so only base colour remains.
+
+**Bent normal**: the mean open direction at a point of a surface, baked with ambient occlusion.
+
+**Parallax occlusion mapping**: a shader that moves the apparent surface by a height texture. It changes no silhouette and casts no shadow on other parts.
+
 **Material class**: one of the few kinds of surface the scorer tells apart, such as paint, glass, dark plastic, metal and light.
 
 ## Light and rendering
@@ -99,8 +125,24 @@ Use them the same way every time, and explain one to the user the first time it 
 
 **Ceiling**: the best score a measure can reach with the current approach, found by scoring the approach's own ideal input, such as the traced material maps, against the reference.
 
-**Plateau**: three scored passes that together raise the overall score by less than 1 point.
+**Plateau**: three scored passes that together raise the overall score, or a part's score, by less than 1 point.
+
+**Ruler**: everything that turns a model into a score: the views, cameras, masks, seeds, score light and measure code. A **ruler step** changes one of them and rescores the kept model.
+
+**Noise band**: how far a score moves when the same model is scored again with fresh renders. A change inside it is noise.
+
+**Texture measure**: a score that compares the statistics of grain, contrast and joint spacing inside each material class, so it needs the camera only for scale.
+
+**Keep rule**: the rule, written before a pass is scored, that decides whether the pass stays or is reverted.
+
+**Leap**: a pass that replaces a part's technique or its source instead of tuning its parameters.
+
+**Fact pass**: a pass that sets a measured fact, kept when its loss stays inside the noise band.
+
+**Method ledger**: the table of every checkpoint of a build, with its method, result, visual verdict and reason.
 
 **Craft checklist**: the details a benchmark-quality model of the subject shows, each counted present or missing.
+
+**Visual gate**: written checks for the subject's class, passed on review shots from fixed angles before a model is sealed or placed.
 
 **Journal**: the HTML page that tells how the model was built.

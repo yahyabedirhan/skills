@@ -42,3 +42,58 @@ After each model built with the skill, compare its journal with the skill and fo
 - **Options:** Paid image-to-3D services: they cost money and lose the scale and repetition that architecture needs.
 - **Choice and why:** `toolkit.md` lists only free tools, and asks before any paid one.
 - **Consequences:** Generated meshes come only from local models and serve only as blockouts.
+
+## 2026-11-30: part trees, part rulers and components
+
+- **Status:** accepted
+- **Context:** In a world of many buildings, each object was improved and scored as one piece, so a detailed region, such as a gate's pavilions, could not show its own progress. Each object also rebuilt its own windows and cornices, so no improvement was shared.
+- **Options:** Score the whole model only: a small part's gain disappears in the whole's noise. Copy modules per model: a fix reaches one model only.
+- **Choice and why:** A part splits into named child parts when it plateaus and covers enough pixels to measure. Each part has a part ruler, and the whole model's score guards every part pass. A module used in two or more places becomes a versioned component that each user pins, and a new version lands only where the user's score holds.
+- **Consequences:** A new reference, `parts-and-components.md`, holds the split rule, the part ruler, the part keep rule, promotion to an object and components. The project layout gains `parts.md` and `components/`. A promoted part becomes a model of its own, and its parent becomes an assembly.
+
+## 2026-11-30: large files live once on disk
+
+- **Status:** accepted
+- **Context:** A world built by many agents in parallel worktrees filled the disk on 30 Nov 2026, because each worktree held its own copy of every large file and every render.
+- **Options:** A content-addressed store outside git with manifests in git: more machinery than Git LFS, whose store the worktrees of one repository already share.
+- **Choice and why:** Renders and other rebuildable files stay out of git in `.scratch/`. Large source files stay in Git LFS, and on a copy-on-write file system each worktree's copy is a clone of the store object. Old checkpoint images retire after a set count.
+- **Consequences:** `project-layout.md` gains 'Disk'. The rules came from the build that filled the disk, where they were set up first.
+
+## 2026-12-01: an image model paints only a measured model
+
+- **Status:** accepted
+- **Context:** Two open-source projects, potemkin3D and coevolution, texture and reshape a model from views that an image model paints. The skill had no rule for such paint, and 'Geometry, not wallpaper' forbids photo pixels on a model.
+- **Options:**
+  - Keep painted textures out of the skill: tiling library materials read as a clean repeat in close views, and the texture measure stops rising.
+  - Paint a blockout from scratch, as both projects can: nothing then says which painted detail is true, so it is a one-shot.
+  - Let the image model draw inscriptions and crests: it returns shapes that look like text and say nothing.
+- **Choice and why:** Painted projection is a pass on a part whose shape passed the visual gate and whose ruler is frozen. Real photos anchor the paint, and the library's measured colour holds its base colour. A fidelity check rejects paint that replaces a surface. The keep rule decides on photos that the image model never saw. A real photo supplies an inscription or an emblem, or the surface stays plain. Depth residuals from painted views are proposals only, and a real photo must confirm each one.
+- **Consequences:** A new reference, `painted-projection.md`, holds the method. An inscription or an emblem is the one exception to 'Copy no photo pixels'. Local image models stay the default, as [2026-11-24: free tools by default](#2026-11-24-free-tools-by-default) says, and a hosted model needs the user's approval with a spending cap. The figures in the reference are the projects' own measures, and no build of ours has repeated them yet.
+
+### References
+- [wrong-nebula/potemkin3D at 6626577](https://github.com/wrong-nebula/potemkin3D/tree/6626577): `README.md`, `ENGINE.md` and `docs/material-maps.md` support the paint pass, the fidelity check, the atlas layout, the surface response and the provider costs. Apache 2.0. It extends [Patch-gg/trompe](https://github.com/Patch-gg/trompe).
+- [wrong-nebula/coevolution at 3918b0e](https://github.com/wrong-nebula/coevolution/tree/3918b0e): `README.md`, `SKILL.md`, `llms.txt` and `coevolution/pipeline.py` support registration by edges, the depth noise figures, mask lifting, the audits and the record of each pass. Apache 2.0.
+
+## 2026-12-01: decision rules come from a method ledger
+
+- **Status:** accepted
+- **Context:** The maintainer wants the method to be repeatable and to improve over time. The skill held lessons as separate bullets, and nothing said when to stop tuning, or what to do when the score and the eye disagree.
+- **Options:** More lessons in the same lists: a list does not choose the next pass. Rules without evidence: nobody can test or change such a rule.
+- **Choice and why:** A long build keeps a method ledger with one row per checkpoint. A new reference, `decision-rules.md`, holds the rules that choose the next pass, each with its evidence from a ledger. It also holds the anti-patterns, each with its reason. The first ledger holds 638 checkpoints. Half of its decided passes were reverted, and its large gains were changes of technique. So the rules add the leap, and a checkpoint now records a visual verdict.
+- **Consequences:** A rule in `decision-rules.md` changes only with ledger evidence. The checkpoint gains one line for the visual verdict. The first ledger's method classes come from checkpoint names, so its counts per class are rough.
+
+## 2026-12-01: paint one material or one component, never a whole view
+
+- **Status:** accepted
+- **Context:** This narrows [2026-12-01: an image model paints only a measured model](#2026-12-01-an-image-model-paints-only-a-measured-model). The maintainer saw a painted wall image that sat misaligned on its building, and said to work material by material and component by component.
+- **Options:** Project painted views over a whole part, as the first version of `painted-projection.md` said: every error of the camera and of the model shows as misplaced detail, and the image serves one wall only.
+- **Choice and why:** Painted projection covers one material tile or one component unit. A tile is laid by the part's own UVs at the shared texel density. A component is painted once on its own and reused everywhere. Each part gets its own weathering.
+- **Consequences:** `painted-projection.md` gains 'Scope', and its paint pass plans cameras round one unit. Camera planning from walkable ground, which both source projects use for whole scenes, is no longer part of the method.
+
+## 2026-12-01: one cause per leap, and a ruler that can see the change
+
+- **Status:** accepted
+- **Context:** Builders applied the leap rule of [2026-12-01: decision rules come from a method ledger](#2026-12-01-decision-rules-come-from-a-method-ledger) and sent 22 reports. Leaps that bundled several changes were all reverted. Several passes were scored on a ruler that could not see their change. Builders answered in three different ways when the visual gate passed and the score did not rise.
+- **Options:** One narrow rule per case, such as texture mode first, a part ruler first and a colour measure first: three rules for one cause. A rule that the gate always overrules the score: a builder would then keep a pass alone while a check view falls.
+- **Choice and why:** `decision-rules.md` gains 'What the ruler can see', one check before every pass. A leap takes one cause per job, with geometry scored before colour. A flat score with a declared gate-only pass is kept by the builder. When the gate passes and a view falls, the builder reverts and reports, and the user decides. A base model passes checks of identity, quality and licence before a render job.
+- **Consequences:** The count behind the one-cause rule is one batch of reports: 11 of 15 single-cause passes kept, and 7 of 7 bundled or stacked jobs reverted. A light gain measured per facing was tried for photo colours and did not hold, so it is not a rule. The painted-projection pilot has one view, so its figures stay the source projects' own.

@@ -20,7 +20,9 @@ Open it in 3D Studio with `studio3d project open . --slug <project> --title "<Su
 ├── references/          # captures and photos, and manifest.json with each one's camera
 ├── scorecard/           # the score views, the measure code, targets and the self-test
 ├── build/               # Blender and Python scripts that build each part and the assembly
+├── parts.md             # the part tree, one line per part with its ruler, score and state
 ├── parts/               # per-part notes, when a part needs more than its script says
+├── components/          # shared components, one folder per component with its versions and references
 ├── checkpoints/
 │   └── 003-roof-ring/   # one folder per checkpoint, numbered in order
 │       ├── score.json
@@ -33,7 +35,7 @@ Open it in 3D Studio with `studio3d project open . --slug <project> --title "<Su
 ├── lib/                 # 3D Studio library code that loads the delivered files
 ├── journal/
 │   └── index.html       # the build story, with its images beside it
-└── .scratch/            # ignored: renders and intermediate files
+└── .scratch/            # ignored: renders, caches and intermediate files, never committed
 ```
 
 Number checkpoints with three digits and a short name for the pass, such as `000-blockout`, `001-stands-rake`, so they sort in order and say what they hold.
@@ -43,4 +45,20 @@ Write `checkpoints/index.md` with one line per checkpoint: its number, its pass,
 
 Commit after every checkpoint, with the score in the message, so the history is the build log.
 Commit references only when their sources allow it, and the remote is private.
-Keep renders that a script can regenerate in `.scratch/`, and commit only the images a checkpoint shows.
+
+## Disk
+
+A model project makes many large files, and every git worktree checks out its own copy of each one.
+A project with ten worktrees of 8 GB each fills a laptop's disk in a night, as it did on this project's first long run.
+Set these rules up when the project starts:
+
+- **Renders stay out of Git.** Score renders, caches and intermediate files go to `.scratch/`, which `.gitignore` lists, because a script regenerates them from the build.
+- **Checkpoint images live in one store outside the worktrees.** Git keeps each checkpoint's scores and notes; its images, such as side-by-side and diagnosis images, go to a store that every worktree reads, and a symlink keeps each image's old path so reports and handoffs still open it. On the first long run, 11 worktrees that each held every committed render filled the disk.
+- **Ignore checkpoint images by file pattern, not by folder name,** because one folder, such as `diagnosis/`, holds notes for Git beside images for the store.
+- **Large files live once on disk.** Track `.blend`, `.glb`, `.exr`, video and sealed version copies with Git LFS, whose store all worktrees of one repository share. On a copy-on-write file system, such as APFS, replace each worktree's checked-out large file with a clone of its store object, so the worktree holds no second copy.
+- **Old renders retire.** Keep each object's kept checkpoint and its last three checkpoints with images; older checkpoints keep their scores and notes as text. Keep each component's last two sealed versions and every version the current world names.
+- **Check the disk before a long run.** Measure the free space and the size of a new worktree, and plan the run's renders and versions within it.
+- **Name delivered files by their content hash,** so a reused file is reused, not copied.
+- **Keep a prebuilt input outside a folder that its own job deletes and recreates.**
+- **Copy scratch data from another worktree with `cp -RL`,** and never link into another worktree, because its links vanish when that worktree is freed.
+- **Screen a gallery before you download it,** and delete rejected downloads at once.
