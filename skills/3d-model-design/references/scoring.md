@@ -65,6 +65,11 @@ Measure each object's noise before its first keep decision: render the same mode
 A change smaller than two times the noise is within noise.
 Without a band, any fall reads as a loss, so make no keep decision on a view without one: two good passes were reverted for a fall of 0.08 on a view added after the band was measured.
 Measure the band again when the albedo mode changes or a view is added.
+
+- **Judge a pass by the band of the change, not the band of one score.** Two versions scored on the same references share the references' sampling and the seeds, which cancel in their difference. Score both versions in one run, bootstrap their difference with shared indices, and keep when the change exceeds that paired band. One figure ruler had a band of 12.87 for a score, and a paired band of 4.27 for a change of every figure and 0.30 for a change of two.
+- **Split a paired band by measure before you choose what a ruler judges.** A measure that rests on a few samples cannot judge a pass until more samples are typed: on 36 people, stature and shoulder width had paired bands near 14 points, silhouette 8 and colour 2.8.
+- **Pool the samples of every view when a measure is a statistic over samples,** not over views, and normalise each view's values by its own median first, so each view's calibration error cancels before pooling.
+- **Measure a seeded layout's band over several seeds,** such as a crowd or scattered vegetation, and keep a zone's seed when its outline changes. Renaming one zone redrew its people and lost 6.91 points to the reshuffle alone.
 GPU renders differ on a few pixels between runs, so allow a small share of pixels to differ, or render the score on the CPU.
 A pass that changes the score by exactly 0.00 never reached the comparison: check that the build read the changed input, and never edit inputs while a checkpoint waits in a queue.
 A pass that gains far more than its change explains may have rendered something broken: a missing texture renders magenta with no error, and a texture measure read the magenta as +26 points. Check that every texture loads before you score a copied model. Compare each render's mean colour with its baseline's before you score it.
