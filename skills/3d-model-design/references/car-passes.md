@@ -109,5 +109,6 @@ The leap needs Place, Survey, Split, Material map, Look, Plate, Review render an
 | `look` | The look rules, in order: the material name prefixes, the class preset and its overrides. |
 | `look_fixes` | The car's own fixes: two-sided materials, a roof moved to the paint, the tread, plate places, palette swatches and a roof sign. |
 | `plate` | The market and the invented number. |
+| `paint_palette` | The factory colours with their names, codes, values and finishes, the default and whether the paint is fixed. |
 | `views` | Each photo's rough angle, and which photos are check views. |
 | `game` | The suspension travel, the mass, the centre of mass, the seat and eye points, and the triangle budget per level. |

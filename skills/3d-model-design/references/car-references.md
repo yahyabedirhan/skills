@@ -16,7 +16,7 @@ Write the card in the brief, each field with its source:
 | Body style | five-door SUV, short wheelbase | The maker's range for the market. |
 | Trim | the grade most seen in the market | The market's price list, then what the street photos show. |
 | Market | Türkiye | The request or the world the car goes into. |
-| Colour | a paint from the maker's palette for that year | The photos, or the commonest colour on the market's listings. |
+| Colour | a factory colour, by the maker's name and paint code | The photos, then the maker's colour list for that generation and market. |
 | Variant | none, or taxi | The request. |
 
 - **Ask the user only for a field the sources leave open,** and ask once, with your recommended default.

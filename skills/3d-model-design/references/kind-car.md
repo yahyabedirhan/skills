@@ -137,7 +137,7 @@ Turn the base into an assembly of real parts on real hinges, in the car frame, a
 ### Look
 
 Give every material class its photographed look, one rule per class, then add the plates, and the livery of a variant.
-[car-look.md](car-look.md) has the classes with their starting values, plates by country, liveries and text.
+[car-look.md](car-look.md) has the classes with their starting values, the paint palette, plates by country, liveries and text.
 
 - [ ] Every material of the base maps to one class rule, and no material keeps the base's own look by accident.
 - [ ] The paint colour, the rim finish and the lamp colours come from the photos of this trim.
@@ -184,10 +184,11 @@ Run this stage after the car passes the bar, because a rig on a model that still
 - [ ] Each level of detail meets its triangle budget, and the switch between levels shows no pop from its switching distance.
 - [ ] The driver's seat position, the eye point, the steering wheel's pivot and an entry point at the driver's door are named nodes.
 - [ ] The head, tail, brake, reverse and indicator lights are separate named materials or nodes that switch on alone.
+- [ ] The paint is one material named `paint` on the paint-only parts, and the root node's extras hold the palette of real factory colours, as [car-look.md](car-look.md) > 'The paint palette' says.
 - [ ] The interior holds up in a first-person view: dashboard, instruments, steering wheel, seats, door cards, mirrors and the view through every pane.
 - [ ] The car is exported as glTF with the node names of the reference, and the engine loads it with no fix by hand.
 
-**Exit:** the drive test passes in the game engine. The car spawns on its wheels and stays still; it accelerates, brakes, steers and reverses; it meets a kerb, a slope and a wall without sinking, flying or tipping from a standstill; the player enters and leaves by the driver's door; every light switches; and the frame time stays inside the budget with the planned number of cars in view.
+**Exit:** the drive test passes in the game engine. The car spawns on its wheels and stays still; it accelerates, brakes, steers and reverses; it meets a kerb, a slope and a wall without sinking, flying or tipping from a standstill; the player enters and leaves by the driver's door; every light switches; each palette colour repaints the paint-only parts and nothing else; and the frame time stays inside the budget with the planned number of cars in view.
 
 A car's own values, as stand-ins until a source gives them:
 
@@ -230,7 +231,7 @@ Start a second leap only at a plateau, with a new technique.
 
 - [car-references.md](car-references.md): the identity card, the dimensions, the photo set and its sources, and the base model's identity and quality checks with the donor route.
 - [car-build.md](car-build.md): the car frame, the build steps, parts and pivots, flipped faces, wheels, the interior and the checks without a render.
-- [car-look.md](car-look.md): mapping a base's materials, the material classes, plates by country, liveries and text.
+- [car-look.md](car-look.md): mapping a base's materials, the material classes, the paint palette of factory colours, plates by country, liveries and text.
 - [car-review.md](car-review.md): the review set, the street scene, the sheets, the verdict, and scoring with its limits.
 - [car-passes.md](car-passes.md): the pass loop, the fault table, plateaus, the shared kit, the handoff, and the car kit's tools and facts file.
 - [game-ready.md](game-ready.md): the shared rig, collision, levels of detail, lights, export and drive test.

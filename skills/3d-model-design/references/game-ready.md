@@ -21,6 +21,7 @@ Name the nodes the same way on every vehicle, so one vehicle script drives the w
 | `entry_driver`, and one per door | Where a player stands to get in, on the ground beside the door. |
 | `light_head_l`, `light_head_r`, `light_tail_l`, `light_tail_r`, `light_brake_l`, `light_brake_r`, `light_reverse`, `light_indicator_fl`, `light_indicator_fr`, `light_indicator_rl`, `light_indicator_rr` | Each light's emissive surface, or a node at its place. |
 | `collision` | The parent of the collision pieces. |
+| material `paint` | The one paint material on the paint-only parts; the root node's extras hold `paint_palette`, `paint_default` and `paint_fixed`. |
 | `com` | The centre of mass. |
 
 Store each hinged part's axis and open angle, each wheel's radius, and the suspension travel as custom properties on its node, so they survive the export in the node's extras.
@@ -105,7 +106,8 @@ Run the test in the engine, on a test ground with a flat area, a kerb, a slope a
 7. **Entry:** the player walks to `entry_driver`, the door opens, the player sits at `seat_driver`, and leaves the same way.
 8. **Views:** the first-person view from `eye_driver` and the third-person view both show no hole, no culled face and no clipping.
 9. **Lights:** each light switches alone, by day and by night.
-10. **Cost:** the frame time stays inside the budget with the planned number of cars in view, each at its level.
+10. **Paint:** each palette colour repaints the paint-only parts and nothing else; a fixed livery refuses a repaint.
+11. **Cost:** the frame time stays inside the budget with the planned number of cars in view, each at its level.
 
 Record a short capture of the test in the checkpoint.
 A failed line is a fault for the pass loop, with one cause per pass.

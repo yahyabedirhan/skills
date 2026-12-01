@@ -119,5 +119,5 @@ After each model built with the skill, compare its journal with the skill and fo
 - **Status:** accepted
 - **Context:** The maintainer wants to get into the cars and drive them through the city, as in an open-world game.
 - **Options:** Rig requirements inside Delivery: a model for a still scene would carry them for nothing.
-- **Choice and why:** `game-ready.md` is a shared reference that Delivery points to for a game engine. It fixes the node names of a vehicle, the wheel pivots, the collision pieces, the mass, the levels of detail, the driver's nodes and the lights. Its exit is a drive test of ten lines in the engine.
+- **Choice and why:** `game-ready.md` is a shared reference that Delivery points to for a game engine. It fixes the node names of a vehicle, the wheel pivots, the collision pieces, the mass, the levels of detail, the driver's nodes and the lights. Its exit is a drive test in the engine.
 - **Consequences:** No car has passed the drive test yet. The node names and the stand-in values are a first design, to change when the first car is driven.

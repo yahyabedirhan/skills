@@ -39,6 +39,33 @@ Starting values for a physically based material, to check against the photos in 
 - **Lower a reflector's or a lens's emission** until a day shot shows it unlit.
 - **Move a panel to the paint** when the base shows it in another colour than the photos, such as a black roof on a body-colour car.
 
+## The paint palette
+
+A car's paint is one material, named `paint`, driven by parameters, so a game can repaint the car in its real colours.
+
+- **Name paint-only parts apart from fixed parts.** The body shell, the painted panels and body-coloured mirror caps or handles use `paint`. Trim, glass, lamps, tyres, rims and badges never use it, so a recolour never touches them.
+- **Drive `paint` by three values:** the base colour, the flake of a metallic or pearl finish from 0 to 1, and the clearcoat from 0 to 1.
+- **Give each car the factory colours of its exact model, generation and market,** each with the maker's colour name and paint code. Take the list from the maker's configurator or price list for that market and model year, then the code and a colour value from a paint-code database or a touch-up paint maker. Record each source.
+- **Measure each colour's value from photos of a real car in that colour in daylight,** where such photos exist, and not from a sales swatch, which is brighter and more saturated than the paint.
+- **Invent no colour.** A free custom colour belongs to the game's picker, labelled custom, and not to the palette.
+- **Fix the paint of a livery,** such as a taxi's: its palette holds the livery's colour alone.
+
+Write the palette in the facts, and export it in the glTF's root node extras:
+
+```json
+{
+  "paint_palette": [
+    {"name": "<factory colour name>", "code": "<maker code or empty>", "hex": "#rrggbb",
+     "finish": "solid|metallic|pearl", "flake": 0.0, "clearcoat": 1.0}
+  ],
+  "paint_default": "<name>",
+  "paint_fixed": false
+}
+```
+
+Set `paint_fixed` to true for a livery.
+Render the review set in `paint_default`, the colour the photo set shows.
+
 ## Plates
 
 Draw each plate as its own texture, with an embossing map, from the country's real layout.
