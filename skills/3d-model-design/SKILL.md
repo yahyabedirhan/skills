@@ -173,8 +173,12 @@ Each lesson came from a real build; the reason beside it is what makes it genera
 - [painted-projection.md](references/painted-projection.md): when an image model may paint a measured model, the paint pass, anchors on real photos, inscriptions and emblems, the fidelity check, the keep rule for a paint pass, the atlas, surface response, local and paid providers, and geometry proposals from views.
 - [night-readiness.md](references/night-readiness.md): fixtures, glazing, measured light colour and power, the night ruler and lights in WebGL.
 - [game-ready.md](references/game-ready.md): the node names of a vehicle, wheel pivots, suspension travel, collision pieces, mass, levels of detail, the driver's nodes, working lights, the first-person interior, the glTF export and the drive test.
-- [kind-car.md](references/kind-car.md): the car playbook: identity, the photo set, the base-model checks, hinged parts, the look per material class, plates and liveries, the review set and the bar, the pass loop with its fault table, game readiness, model routing and the car kit.
+- [kind-car.md](references/kind-car.md): the car playbook's entry: parameters, stages, a checklist per stage, the bar, the loop's exits and model routing. It points to `car-references.md`, `car-build.md`, `car-look.md`, `car-review.md` and `car-passes.md` for each stage's detail.
 - [webgl-delivery.md](references/webgl-delivery.md): GLB export, budgets, instancing, levels of detail, progressive quality and export to other engines such as Godot.
 - [toolkit.md](references/toolkit.md): the free tools, what each is for and how to drive it.
 - [parts-and-components.md](references/parts-and-components.md): the part tree, the split rule, the part ruler, the keep rule for a part pass, promotion to an object, and shared components.
 - [project-layout.md](references/project-layout.md): the folder of a model project, its checkpoints, its journal, its 3D Studio project, and large files on disk.
+
+## Scripts
+
+- `scripts/car/`: the start of a car kit: placing and splitting a base model, the look per material class, a plate, the review render and the sheets. [kind-car.md](references/kind-car.md) > 'Scripts' lists each one.
