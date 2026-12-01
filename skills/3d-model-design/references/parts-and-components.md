@@ -94,3 +94,9 @@ Hash each object's meshes before and after a new component version, so an object
 - **Make each placed component an object of its own,** named with the component's name, so the part ruler can score it. Take the component's seed boxes from the parameters of each use, not from the version's shape, so one ruler judges every version.
 - **Instance repeated small pieces.** A balustrade on 3 km of roof edge is 9,400 balusters: merged into the walls it made a 126 MB file, and as one instanced mesh 3.6 MB.
 - **Respect the owners' files.** Change only the call sites in an object's build, ask its owner first, and keep the object names its part ruler selects.
+
+### A family's kit
+
+A family of models, such as a fleet of cars or a library of species, shares its method as it shares components.
+Keep the family's tools in one kit, and put a fix into the kit when its render proves it, before the next member's job is queued: two faults cured on one car came back on the next, whose job used the older tools.
+Use a finished member as the family's bar, on one sheet beside the new member and its photo.

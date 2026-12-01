@@ -12,6 +12,8 @@ Ask before using a paid service; none is a default.
 - **Before a job queues for the lock,** run its build with no render, and test its arguments: a job fails only when its turn comes, and one failed on its first import after an hour's wait. Queue it from a snapshot of its inputs when the files must keep changing. In zsh, split a list held in a variable with `${=VAR}` or use an array.
 - **Blender's Python API at scale:** some lookups, such as `Object.children`, scan the whole scene, so a loop over them is quadratic. Batch removals and build a parent map once; one cleanup fell from 35 minutes to 7.
 - **Exact booleans:** a cutter that overlaps itself, such as a niche's half-dome on its hemicycle, empties the mesh unless `use_self` is set. Apply each cut in turn.
+- **Check `HEAD` before `git commit --amend`,** and never chain an amend after a command that can fail, or the amend rewrites the commit before it.
+- **Preview a new camera's first frame before a long queue.** One review camera sat inside a row of seats, and its job was wasted.
 - **Waiting on a process:** match it by its PID or a lock file. `pgrep -f` with the command's own name also matches the waiting loop, so the wait never ends.
 - **Float bakes:** read Blender's EXR bakes back in Blender and hand them on as `.npy` arrays, because a Python OpenCV wheel may lack the EXR codec and an array keeps the float values exactly.
 - **EEVEE:** fast previews and turntables. It ignores some light-path tricks, so it is not the score renderer.

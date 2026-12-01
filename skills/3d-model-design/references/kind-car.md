@@ -210,6 +210,16 @@ Then place it in its world, and render it there by day and by night.
 - [ ] The journal is written, and the handoff lists the faults left, the next adjustments and how to rebuild.
 - [ ] The base model's credit and licence are recorded for publication.
 
+## Cost and time
+
+Readings from one fleet's ledger, to plan a car and to notice when one goes wrong:
+
+- **A real base reaches the visual pass in about 6 hours of wall time** after it is recorded: a median of 6.3 hours over five cars, from 5.0 to 6.7. Most of that is waiting in a shared render queue and for reviews, not work.
+- **Rendering is cheap:** a car took 1 to 6 render jobs and 1 to 8 GPU minutes in all. Put every view of a checkpoint into one job, and spend the waits on references and the next fixes.
+- **A high shape score is fast and proves nothing.** Carved bodies scored 90 or more within 0.7 to 3.3 hours, and none of them passed the visual gate.
+- **The carved route costs about ten times the tokens.** The car with the longest carved history took 16 passes, 5 of them reverted, and 2.5 million new input tokens. Cars that went from a base through one leap and a few polish passes took 0.14 to 0.27 million.
+- **Stop and check the route when a car passes its sixth polish pass without reaching near,** because the fleet's good cars were done in four or fewer.
+
 ## Model routing
 
 Do every stage yourself by default.
