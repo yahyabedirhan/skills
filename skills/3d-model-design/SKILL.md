@@ -102,6 +102,7 @@ A pass names its one cause and its one part, such as "the roof edge is 2 m too l
 - **Every few passes:** render the check views and the benchmark side by side, because the score can rise while the model gets worse where no score view looks.
 - **At a plateau:** stop and diagnose. Compute the **ceiling** of each measure, find which loss is structural and which is fixable, and either change the technique or report to the user that the measure has reached what this approach can give.
 - **When a part plateaus,** split it when the split rule allows it, or seal a review version and go on with the next part.
+- **When a download, a render queue or a tool blocks a part,** go on with another part or another source at once, and record the blocked item for the user, so no wait holds the whole model.
 - [materials-and-textures.md](references/materials-and-textures.md) covers material passes, applied part by part, leaf first.
 
 ### Checkpoints
