@@ -104,7 +104,7 @@ A pass names its one cause and its one part, such as "the roof edge is 2 m too l
 - **When a part plateaus,** split it when the split rule allows it, or seal a review version and go on with the next part.
 - **When a download, a render queue or a tool blocks a part,** check the pass without a render, as [scoring.md](references/scoring.md) > 'Checks without a render' says, or go on with another part or another source at once, and record the blocked item for the user, so no wait holds the whole model.
 - [materials-and-textures.md](references/materials-and-textures.md) covers material passes, applied part by part, leaf first.
-- **When a part's surface plateaus as a clean repeat,** or painted or photographed views show geometry the model lacks, read [painted-projection.md](references/painted-projection.md). An image model paints only on a measured baseline, never from scratch, and never invents text or emblems.
+- **When a part's surface plateaus as a clean repeat,** or painted or photographed views show geometry the model lacks, read [painted-projection.md](references/painted-projection.md). An image model paints one material tile or one component unit of a measured model, never a whole facade or object, and never text or emblems.
 
 ### Checkpoints
 

@@ -11,7 +11,7 @@ The evidence is one long build's ledger of 638 checkpoints: half of its decided 
 | Tune or leap? | Tune while passes are kept. Make a **leap** after two reverted passes on one part with one technique, or at a plateau. | 'Leaps' below |
 | Split the part? | Split when the part plateaus and each child covers enough pixels to score. | [parts-and-components.md](parts-and-components.md) > 'The split rule' |
 | Model or base model? | Start from a published base model for a standard organic or product form, such as a person, a tree or a car. Build architecture and anything with exact repetition from measurements. | [construction.md](construction.md) > 'Base models' |
-| Paint? | Paint only a measured part whose surface reads as a clean repeat in close views, and never text or emblems. | [painted-projection.md](painted-projection.md) > 'When it fits' |
+| Paint? | Paint one material tile or one component unit of a measured model, never a whole facade or object, and never text or emblems. | [painted-projection.md](painted-projection.md) > 'Scope' |
 | Model or ruler? | Fix the ruler first when a measured fact is reverted, or when the score moves on an unchanged model. | [scoring.md](scoring.md) > 'The ruler' |
 | Score or eye? | The visual gate decides. | 'When the visual gate overrules the score' below |
 | Wait or move? | Move to another part when a queue, a download or a tool blocks this one. | `SKILL.md` > 'Passes' |
@@ -49,6 +49,7 @@ It stays one pass, with one cause and the keep rule.
 | One shared offset for a group | It cannot fix errors of opposite sign. |
 | A guessed colour to fix one side | The light or the exposure is wrong, not the material. |
 | Wallpaper: a photo on a flat wall | Its baked light disagrees with the scene, and it casts no shadow. |
+| One painted or photographed view over a whole facade or object | It sits misaligned on the building, and it serves one wall only. |
 | Invented text or emblems | An image model returns shapes that look like text and say nothing. |
 | A job queued on files that still change | The job reads the files when its turn comes, not when it was queued. |
 | A new ruler default for every object at once | Each object pays a ruler step, and objects that never needed it lose their history. |

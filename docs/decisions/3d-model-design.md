@@ -81,3 +81,11 @@ After each model built with the skill, compare its journal with the skill and fo
 - **Options:** More lessons in the same lists: a list does not choose the next pass. Rules without evidence: nobody can test or change such a rule.
 - **Choice and why:** A long build keeps a method ledger with one row per checkpoint. A new reference, `decision-rules.md`, holds the rules that choose the next pass, each with its evidence from a ledger. It also holds the anti-patterns, each with its reason. The first ledger holds 638 checkpoints. Half of its decided passes were reverted, and its large gains were changes of technique. So the rules add the leap, and a checkpoint now records a visual verdict.
 - **Consequences:** A rule in `decision-rules.md` changes only with ledger evidence. The checkpoint gains one line for the visual verdict. The first ledger's method classes come from checkpoint names, so its counts per class are rough.
+
+## 2026-12-01: paint one material or one component, never a whole view
+
+- **Status:** accepted
+- **Context:** This narrows [2026-12-01: an image model paints only a measured model](#2026-12-01-an-image-model-paints-only-a-measured-model). The maintainer saw a painted wall image that sat misaligned on its building, and said to work material by material and component by component.
+- **Options:** Project painted views over a whole part, as the first version of `painted-projection.md` said: every error of the camera and of the model shows as misplaced detail, and the image serves one wall only.
+- **Choice and why:** Painted projection covers one material tile or one component unit. A tile is laid by the part's own UVs at the shared texel density. A component is painted once on its own and reused everywhere. Each part gets its own weathering.
+- **Consequences:** `painted-projection.md` gains 'Scope', and its paint pass plans cameras round one unit. Camera planning from walkable ground, which both source projects use for whole scenes, is no longer part of the method.

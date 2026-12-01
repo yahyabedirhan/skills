@@ -71,7 +71,7 @@ Use them the same way every time, and explain one to the user the first time it 
 
 **Ambient occlusion**: the darkening of creases and corners that ambient light reaches less.
 
-**Painted projection**: an image model paints a render of the model from a known camera, and the painting is projected back onto the model's UVs.
+**Painted projection**: an image model paints a render of one material tile or one component from a known camera, and the painting is projected back onto that unit's UVs. It never covers a whole facade or object.
 
 **Clay render**: a render of the model in plain grey under overcast light, with no cast shadows, given to an image model to paint.
 

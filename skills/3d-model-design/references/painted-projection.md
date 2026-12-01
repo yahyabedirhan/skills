@@ -1,8 +1,19 @@
 # Painted projection
 
-**Painted projection** has an image model paint a render of the model from a known camera, then projects that painting back onto the model's UVs.
-It gives a surface the unique detail that a tiling material lacks, such as stains, repairs and uneven courses of stone.
+**Painted projection** has an image model paint a render of one unit of the model from a known camera, then projects that painting back onto the unit's UVs.
+The unit is one material tile or one component, such as a window, a door, a cornice or an ornament.
+It gives a surface the detail that a plain material lacks, such as stains, repairs and uneven courses of stone.
 The image model invents what it paints, so the method here keeps every invention inside a measured shape and close to real photos.
+
+## Scope
+
+Never project one painted or photographed view over a whole facade or a whole object.
+A wall-sized image sits misaligned on its building, because every error of the camera and of the model shows as a window painted beside its opening, and the image serves that one wall only.
+Work material by material and component by component instead:
+
+- **A material tile:** paint or generate one tileable tile for a library material, and lay it at the shared texel density by the part's own UVs.
+- **A component unit:** paint one copy of a repeated component on its own, away from the building, and reuse that unit everywhere the component stands.
+- **Weathering:** give each part its own masks from its geometry, as 'Surface response' says, so two copies of one unit do not look the same.
 
 ## When it fits
 
@@ -11,17 +22,17 @@ A painting on an unmeasured blockout is a one-shot with a texture on it, because
 
 | Situation | Approach |
 |---|---|
-| A large surface reads as a clean repeat in close views, and the texture measure has plateaued | Painted projection on that part. |
-| A surface the photos cover well, with no text or emblem | Painted projection anchored on those photos. |
+| A library material reads as too clean in close views, and the texture measure has plateaued | Paint a new tile for that material, anchored on photos of it. |
+| A repeated component, such as a window, a door or a cornice, lacks surface detail | Paint one unit of the component, and reuse it. |
+| A whole facade or object in one view | Never. Split it into its materials and components first. |
 | Text, calligraphy, a tughra, a crest, a sign or a logo | The real photo or a plain surface; see 'Inscriptions and emblems'. |
 | A loss in shape or lines | Geometry. Paint casts no shadow, as [materials-and-textures.md](materials-and-textures.md) > 'Geometry, not wallpaper' says. |
-| A repeated module, such as a seat or a window | The library material, so every copy matches. |
 
 ## The paint pass
 
-A paint pass is a pass like any other: one part, one cause, the keep rule written before scoring.
+A paint pass is a pass like any other: one unit, one cause, the keep rule written before scoring.
 
-1. **Plan the cameras from where the model is seen.** Sample the ground a viewer can stand on, place cameras at eye height, and choose views greedily until they cover the part, each overlapping the one before. Add cameras that look straight down for ground and roofs, because from eye height most ground is seen at under 20 degrees and its paint comes out stretched three times or more.
+1. **Plan the cameras around the one unit.** Place a ring of cameras round the component, each overlapping the one before, with close views of its recesses. Weight the sides a viewer sees from the ground. Paint a ground or roof tile from straight above, because from eye height most ground is seen at under 20 degrees and its paint comes out stretched three times or more.
 2. **Render a clay render and a geometry buffer for each camera.** The **clay render** is the model in plain grey under overcast light, with no cast shadows, so the paint comes out close to base colour. The **geometry buffer** stores each pixel's position, normal, UV and part, so every painted pixel is traced to its texel and its part.
 3. **Write the prompt from the model.** Name the parts in view by their names in the part tree, with their library materials and rough positions. State that flat detail is allowed and that nothing may be added or stick out. For a view from above, state that it is the ground from above and how many metres it shows.
 4. **Paint the views one at a time.** Composite the paint that earlier views produced into the next clay render, so each view continues what is already there, and put the known pixels back over the model's answer.
@@ -32,13 +43,13 @@ A paint pass is a pass like any other: one part, one cause, the keep rule writte
 9. **Fill what no view saw** with the same part's nearest painted colour, fading to the part's mean colour.
 10. **Score the pass and apply the keep rule;** see 'The keep rule for a paint pass'.
 
-The pass is done when every texel a viewer can see holds checked paint or a recorded fill, and the keep rule has decided.
+The pass is done when every texel of the unit that a viewer can see holds checked paint or a recorded fill, and the keep rule has decided on the object that uses the unit.
 
 ## Anchors on real photos
 
 The references stay the truth, and the paint is a guess between them.
 
-- **Give the image model one to three reference photos of the same part,** cropped to the part, from the reference manifest. More photos pull the picture away: in one test a single photo brought a ground tile's colour distance from 13.8 to 4.7, where three and six photos gave 6.8 and 9.6.
+- **Give the image model one to three reference photos of the same material or component,** cropped to it, from the reference manifest. More photos pull the picture away: in one test a single photo brought a ground tile's colour distance from 13.8 to 4.7, where three and six photos gave 6.8 and 9.6.
 - **Give a sheet of material samples, not a whole neighbouring view,** to hold the style between views. Handed a neighbouring view's photo, a model returned that photo for three of five cameras.
 - **Hold the base colour to the library's measured value.** After delighting, the median colour of each material class in the painted atlas must sit at the value measured from the photos. Shift the atlas to it when it drifts.
 - **Score on photos the image model never saw.** A paint anchored on a score view and scored on that view is circular, so keep the anchor photos out of the part's score views, or add check views the painter never received.
@@ -68,7 +79,7 @@ Image models repaint the scene instead of the surfaces: a prop becomes paving, a
 
 Keep the paint when all of these hold, and otherwise revert the part to its library material and record why:
 
-- the part's texture measure in close views rises beyond its noise band;
+- the texture measure in close views of the parts that use the unit rises beyond its noise band;
 - the whole model's score and every check view stay within their bands, since paint must not move shape or lines;
 - every view passed the fidelity check;
 - the visual gate still passes on the review shots, with an added check for the class: no doubled detail at view borders, no stretched ground, no invented text.
@@ -111,7 +122,8 @@ A paint run is tens of views, and repairs add more.
 
 ## Geometry proposals
 
-Painted or photographed views can also show where geometry is missing.
+Views can also show where geometry is missing.
+Use the solved reference photos for this, and painted views of one unit only.
 
 1. **Estimate metric depth and normals for each calibrated view,** and subtract the model's own depth from the geometry buffer.
 2. **Lift per-view part masks into 3D.** Match the masks between views by reprojection, and fuse each matched group into its own volume, so neighbouring protrusions stay separate instead of joining into one lump.
