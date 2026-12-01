@@ -38,6 +38,18 @@ Build reusable PBR materials once and use them on every model, so stone, plaster
 - **Make a window two materials:** the frame and the glass. Glass, lead and polished metal take their look from reflection and gloss, not from base colour, so tune their roughness against the sky they reflect.
 - **Fit the exposure on a probe whose base colours come from the photos,** and refit it after a texture lands. Skip the sun's direction on overcast photos.
 
+## Materials part by part
+
+Apply materials along the part tree, leaf first, one part per pass, so each change has one cause and one ruler that can judge it.
+
+1. Give the part its own UVs at the object's one shared texel density, so no part looks sharper or softer than its neighbour.
+2. Assign a library material to the part, and record the material's version in the part's notes, as an object pins a component.
+3. Bake the part's own weathering mask.
+4. Judge the pass with the part's ruler and a close view's texture measure, as [parts-and-components.md](parts-and-components.md) > 'The part ruler' says.
+5. Check the seams where the part meets its neighbours, then guard with the whole object's score.
+
+A component carries its material and its version with it, so every place that uses the component matches.
+
 ## Traced material maps
 
 When a reference shows where each material is, such as an orthographic capture, trace the material layout rather than the pixels:

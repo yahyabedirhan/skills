@@ -75,6 +75,7 @@ Repetition inside one object is a module, as the Plan stage says; repetition acr
 
 - **Where it lives:** a components area beside the objects, one folder per component, with its build code, its **parameters** (width, height, profile, count), its references and its score.
 - **Its parameters:** each object passes the values it needs, such as a bay's width and a sill's height, from its own facts. The component's shape lives in one place; the measurements stay with the object.
+- **Its material:** the component carries its library material and that material's version, so every use matches.
 - **Its versions:** every change makes a new version, and the old versions stay buildable. Objects **pin** the version they use.
 - **Its score:** the mean of its part scores at every place it is used, in every object that uses it, so an improvement that helps one building and hurts another does not count as one.
 - **The landing rule:** a new component version lands in an object only when that object's whole score does not drop beyond its noise band. An object that drops keeps its pin on the old version and records why.
