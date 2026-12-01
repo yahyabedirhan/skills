@@ -129,3 +129,12 @@ After each model built with the skill, compare its journal with the skill and fo
 - **Options:** Install its skills beside this one: two skills would then give different rules for one task, such as texel density or the wear masks, and its scripts would act on our builds. Copy its references in: its text is written for a single asset, not for a measured model judged against photos.
 - **Choice and why:** Take its methods, not its text, into this skill's own references, each with a credit line naming the source skill, the repository and the commit. Texel density, the bake checklist and its faults, the wear layers, decals and trim sheets go into `materials-and-textures.md`. Asset checks and engine targets go into `webgl-delivery.md`. Time of day and weather get `weather.md`, and clothing, hair cards and retargeted motion get `people.md`.
 - **Consequences:** None of the folded methods has been tried on a build of ours yet; each is a rule to test, not a rule our ledger proved. A weather pass needs a weather ruler before it is built. Its scripts stay in its repository; a builder who wants one, such as its asset check, runs it from the clone.
+
+## 2026-12-01: one object per building
+
+- **Status:** accepted
+- **Context:** Ordinary blocks were built as one neighbourhood group with one score, while each car was its own project. The maintainer decided that each detached building is its own object, as a car is, and that an attached row whose joins cannot be seen is one object.
+- **Options:** One object per neighbourhood: fast, but no building has its own score, bar or history. One project per building outside the world's repository: the shared builder, captures and facts would then be copied.
+- **Choice and why:** `kind-building.md` gains 'One object per building': its own folder, brief, references, checkpoints and score inside the world's repository, a bar building per track, and a building ledger. A group keeps one shared builder with a filter per object and reads each object's facts by reference, and objects share captures by reference.
+- **Consequences:** The first two objects split from a group found four frictions, and each is now a rule: shared captures, Street View screenshots as references, street review shots per front, and a collection per part. The cost readings come from a world with ten landmarks and one group, so a single ordinary block has no reading yet.
+
