@@ -41,6 +41,7 @@ Choose the kind from the request, or from the kind the user names first, as in `
 | One real car, van or pickup by make and model, or a variant of one, such as a taxi | **car** | [kind-car.md](references/kind-car.md) |
 
 Read the kind's reference before the Brief, and walk the core framework through the kind's stages.
+Where a kind's reference and the core framework disagree, the kind's reference decides for that kind: a kind may make its visual gate the judge and its score optional, and it then says which checkpoint items change.
 A subject with no kind follows the core framework alone.
 When a build of a new kind finishes, write its playbook as `references/kind-<name>.md` from the build's ledger, and add its row here.
 

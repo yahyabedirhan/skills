@@ -207,4 +207,4 @@ The words of [kind-car.md](kind-car.md).
 
 **The bar**: the quality of the finished car the user accepted, written as the nine lines of `kind-car.md` > 'The bar'.
 
-**Polish**: the passes after a car's leap, one cause each.
+**Car leap**: the one run from the base model to the first review, which takes a car near the bar. **Polish**: the passes after it, one cause each.

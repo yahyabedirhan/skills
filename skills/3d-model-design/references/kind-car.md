@@ -1,6 +1,6 @@
 # Kind: car
 
-Build one real car that reads as a photograph of that exact car, closed and open, close up and in its world, and that a player can enter and drive.
+Build one real car that reads as a photograph of that exact car, closed and open and close up, and, when the brief asks, in its world and drivable in a game.
 This file holds what a car adds to the core framework in `SKILL.md`: its stages, a checklist per stage, its bar, its sources and its faults.
 
 Two failures recur.
@@ -12,14 +12,13 @@ No look pass hides a wrong bumper, so settle the car's identity before anything 
 
 The **visual gate** is the judge.
 A score reports proportions and regressions, and it never decides that a car is good.
+Where this file and the core framework disagree, this file decides for a car; 'What a car changes in the core' lists each point.
 
 ## Parameters
 
-- `<bar-car>`: a finished car that the user accepted as the quality bar, with its review shots. When none: the first car that passes 'The bar' with the user's verdict becomes it.
-- `<car-kit>`: the folder of shared car tools, with the fixes proven on earlier cars. When none: write each tool to its contract in 'The car kit', and keep them in one shared folder.
-- `<leap-agent>`: the most capable model available, for the stages where one judgment shapes the whole car.
-- `<polish-agent>`: a capable model at a lower cost, for passes with one named cause.
-- `<scout-agent>`: a low-cost model with web access, for searching and collecting.
+- `<bar-car>`: a finished car that the user accepted as the quality bar, with its review shots. It is the Brief's quality benchmark for a car. When none: this car is the first, so line 8 of 'The bar' is left out, the beside-the-bar sheet has two columns, the car and its photo, and the car becomes `<bar-car>` when the user accepts it.
+- `<car-kit>`: the folder of shared car tools, with the fixes proven on earlier cars. When none: make `_tools/car-kit/` beside the car projects, and write each tool to its contract in 'The car kit' when its stage first needs it.
+- `<leap-agent>`, `<polish-agent>`, `<scout-agent>`: the agents of 'Model routing'. When none: this session does every stage itself.
 
 ## Stages
 
@@ -27,12 +26,47 @@ A car walks the core framework with these stages, one car at a time, each car in
 
 ```text
 Identity → References → Base model → Build → Look → Review → Passes ⟲ → Game-ready → Delivery
-core:  Brief    References   Plan and Blockout    Passes   Scorecard and Checkpoints   Passes   Delivery
 ```
+
+| Car stage | Core stage | Product |
+|---|---|---|
+| Identity | Brief | `brief.md` with the identity card and the car's brief fields; the dimensions in the facts. |
+| References | References | The photo set and its manifest; a drawing as a measuring fact. |
+| Base model | Plan | `references/base-models.md`: the chosen base, its checks and each difference's decision. |
+| Build | Blockout | The placed, split car with pivots, and its checks without a render. |
+| Look | Passes, materials | The look rules in the facts; plates and livery. |
+| Review | Scorecard and Checkpoints | A checkpoint with the four sheets and a verdict. |
+| Passes | Passes | One checkpoint per render job. |
+| Game-ready | Delivery, for a game | The rigged glTF and the drive test's record. |
+| Delivery | Delivery and Journal | The delivered file, its measures, the in-world shots, the journal and the handoff. |
+
+Base model through the first Review is the car's **leap**: one run that takes the car from a base to near the bar.
+
+### The car's brief fields
+
+Add these to the Brief, and ask the user once, together, for the ones the request leaves open, each with your default:
+
+- **Identity:** the facelift, the body style, and the trim and colour when the user has a wish.
+- **Quality level:** hero.
+- **Drivable:** whether a player enters and drives the car, and in which game engine. When no: skip Game-ready.
+- **World:** the scene the car goes into, and whether it must read at night. When none: skip line 9 of 'The bar' and the in-world shots. When night: read `night-readiness.md`.
+- **Brands and plates:** whether the maker's badges may show; the plate is always an invented number.
+- **Accounts and bases:** which model libraries the user is signed in to, and whether a base with a provenance gap may be used.
+- **`<bar-car>` and `<car-kit>`:** where they are, when they exist.
+
+### What a car changes in the core
+
+- **The judge:** the visual gate on the review sheets decides every pass. A score is optional, so the scorecard's views, noise bands and keep rule apply only when the car is scored; unscored, a fix is kept or reverted by eye on its own region.
+- **The checkpoint:** the four sheets, a before-and-after crop per fix and `notes.md`; a score table and diagnosis maps only when scored.
+- **The verdict:** one of pass, near, mid or far. Pass is the core's pass; the other three are a fail with its distance.
+- **The plateau:** three passes that change nothing a person sees, in place of the score's plateau.
+- **A pass:** several fixes may share one render job when their regions do not overlap.
+- **Photos:** at least 1,600 px on the long side, and each manifest row also records the licence and the identity the photo shows.
+- **Facts:** `facts.md` records each fact with its source, and `facts.json` holds the values the tools read.
 
 Each stage ends on its checklist.
 Go on only when every line holds, and go back when a later stage exposes a gap.
-No pass count and no time limit ends the pass loop; only the three exits in 'Passes' end it.
+No pass count and no time limit ends the pass loop; only the bar or a blocker for the user ends it.
 
 ## The bar
 
@@ -46,11 +80,11 @@ Each line is judged on the sheets, never on a score:
 5. **Identity:** the generation, the facelift and the trim match the photos, and every accepted difference is listed.
 6. **Text:** the plates and any livery read as real, in the real layout.
 7. **Close views:** the grille, a headlamp and a wheel hold up at close range.
-8. **Beside the bar:** on the beside-the-bar sheet, the car stands level with `<bar-car>` in every row.
-9. **In its world:** the car reads right by day and by night where it is used.
+8. **Beside the bar:** on the beside-the-bar sheet, the car stands level with `<bar-car>` in every row. Left out for a fleet's first car.
+9. **In its world:** the car reads right where it is used, by day, and by night when the brief asks. Left out when the brief names no world.
 
 The user's verdict on the beside-the-bar sheet is final.
-A car that a player drives must also pass the exit of 'Game-ready'.
+A car whose brief says drivable must also pass the exit of 'Game-ready'.
 
 ## Identity
 
@@ -69,7 +103,7 @@ Write the card in the brief, each field with its source:
 
 - **Ask the user only for a field the sources leave open,** and ask once, with your recommended default.
 - **Write the visible marks** that tell this car from the generation before, the other facelift and the next trim: three to six marks, each one a thing a photo shows. They are the test for every photo and every base model.
-- **Choose the trim that the references show.** A model in a grade that no photo shows cannot be checked.
+- **Settle the generation, the facelift and the body style before any download.** Hold the trim and the colour as provisional, and confirm them at the end of References as the grade and colour the photo set shows best. A model in a grade that no photo shows cannot be checked.
 - **Record a market name.** One car can carry two names in two markets, and a search under the other name finds photos, drawings and base models.
 
 ### The dimensions
@@ -87,7 +121,7 @@ Record, each with its source: length, width without mirrors, height, wheelbase, 
 
 ## References
 
-Collect at least 10 exterior photos of the exact car on the card, each at least 1,600 px on its long side, sharp, and unobstructed, before any modelling.
+Collect at least 10 photos of the closed car on the card from different angles, and the close-ups, open and interior shots on top, about 18 in all, each at least 1,600 px on its long side, sharp, and unobstructed, before any modelling.
 
 | View | Count | What it fixes |
 |---|---|---|
@@ -121,7 +155,7 @@ Never ship one, never project one onto the model, and never copy a real plate nu
 
 Record each photo in the reference manifest, as `references-and-cameras.md` says, with the identity it shows.
 
-- [ ] At least 10 exterior photos match the identity card in generation, facelift and trim.
+- [ ] At least 10 photos of the closed car match the identity card in generation, facelift and trim.
 - [ ] The set covers the front, the rear, both sides, the four three-quarters, a high view, close-ups of a headlamp, a tail lamp, the grille and a wheel, and the doors, bonnet and boot open.
 - [ ] A variant has its own photos: a taxi's paint, roof sign, door markings and plate.
 - [ ] The manifest records each photo's source, licence, date and what it shows.
@@ -131,7 +165,9 @@ A car with fewer photos is not built yet: collect more, or report the gap to the
 
 ## Base model
 
-Search for a published model of the exact car, and pass it through the three checks of `construction.md` > 'Base models' before any build work.
+Search for a published model of the exact car in every source: Objaverse and Objaverse-XL, Sketchfab through the user's account, Thingiverse, Printables, Grab3D, Free3D, and the user.
+Pass each candidate through the three checks before any build work; `construction.md` > 'Base models' has the licence and provenance rules.
+Record the result in `references/base-models.md`.
 One pass on a real base overtook ten passes on a carved body.
 
 ### Identity
@@ -160,9 +196,16 @@ Import the candidate and look at it in flat views and in a wireframe.
 
 ### When no base passes
 
-Tell the user, with the candidates and why each failed, and take the donor route of `construction.md` > 'Base models': the nearest car of the same maker and platform lends the part structure, the wheels and the interior, its body is warped to this car's published dimensions, and what differs is rebuilt from the photos.
+Tell the user, with the candidates and why each failed, and take the donor route unless they supply a base:
 
-- [ ] The search covered every source in the reference, and each candidate is recorded with its previews.
+1. Take the nearest car of the same maker and platform that passes the quality check as a donor for the part structure, the wheels and the interior.
+2. Warp the donor's body to this car's published dimensions: move its vertices by a piecewise map along the length that lands the axles on their stations, then scale the width and the height.
+3. Rebuild what differs from the photos as geometry on the warped shell: the lamps, the grille, the bumpers and the glass line.
+4. Accept the donor body when the placed size matches the facts within 1 %, the shut lines stay smooth in a side view, and the first review reads as this car and not as the donor.
+
+Expect more passes than a true base needs, and record the car as built from a donor.
+
+- [ ] The search covered every source named above, and each candidate is recorded with its previews.
 - [ ] The chosen base matches the identity card, and each difference is listed with a decision: accept as a planned pass, or reject the base.
 - [ ] The base is a modelled car with separate panels, not a generated blob or a scan.
 - [ ] Its source, author, licence, provenance, triangle count and download date are recorded.
@@ -350,7 +393,6 @@ Render all of it in one render job, at the same size and exposure for every car:
 | Closed | Front three-quarter, rear three-quarter, side, and front, each from eye level at about 1.5 m. |
 | Open | Front three-quarter, rear three-quarter and side, with every door, the bonnet and the boot at their open angles. |
 | Close | The grille, a headlamp, a tail lamp and a wheel. |
-| Photo views | The model through the angle of each of four reference photos, for the side-by-side. |
 | In its world | The car where it is used, by day and by night, once it is delivered. |
 
 - **Check a new camera's first frame before the full job,** with a fast preview. A camera inside a part, or facing a wall, wastes the job.
@@ -358,8 +400,8 @@ Render all of it in one render job, at the same size and exposure for every car:
 
 ### The street scene
 
-- **Light the car with an HDRI of a real street,** as the only light and the backdrop, so paint, glass and chrome mirror a street.
-- **Project the HDRI's lower half onto the ground** from its capture height, and scale the ground's albedo by the sky's measured light, so the car's shadow falls on real asphalt.
+- **Light the car with an HDRI of a real street,** as the only light and the backdrop, so paint, glass and chrome mirror a street. Take a free one, such as a CC0 street from Poly Haven, and record it; use the same one for every car of a fleet.
+- **Project the HDRI's lower half onto the ground** from its capture height, about 1.6 m when its page gives none, and scale the ground's albedo by the sky's measured light, so the car's shadow falls on real asphalt.
 - **Let the far ground take the projected street's mean colour,** or it reads as a grey wall.
 - **Project onto a dome whose wall stands where the street's objects stand.** On a flat ground, everything that stands, such as parked cars, smears along it.
 - **Set the exposure from the sky's light,** so white paint lands just under white.
@@ -371,10 +413,11 @@ Save four sheets in each checkpoint:
 
 - **The review sheet:** the closed and open shots in one fixed layout.
 - **The close sheet:** the close views.
-- **The side-by-side:** each photo-view render beside its photo.
+- **The side-by-side:** each closed shot beside the reference photo of the same view, matched by eye. A solved camera is needed only when the car is scored.
 - **The beside-the-bar sheet:** this car, `<bar-car>` and this car's photo in three columns, one row per closed view.
 
 Add a **before-and-after** sheet for each pass, cropped to the region the pass changed.
+Save them in the checkpoint's folder as `review-sheet.jpg`, `close-sheet.jpg`, `side-by-side.jpg`, `beside-the-bar.jpg` and `before-after.jpg`, beside `notes.md`.
 
 ### The verdict
 
@@ -426,15 +469,16 @@ The pass loop closes them, the most visible first.
 6. **Judge each fix on its own region:** keep it when the region is closer to the photo and nothing else changed, and revert it alone otherwise. Three fixes in one job gave two kept and one reverted; one score for the bundle would have hidden the reverted one.
 7. **Write the checkpoint:** the verdict, each fix kept or reverted with its reason, the faults left, and the visual verdict in one line.
 8. **Put each proven fix into `<car-kit>`,** as 'The shared kit' says.
-9. **Go to step 1,** or leave by one of the three exits below.
+9. **Go to step 1,** or end the loop in one of the two ways below.
 
 While a job waits in the render queue, work on what needs no render: references, measurements, the next fixes and the kit.
 
-Leave the loop only by one of three exits:
+The loop ends only in two ways:
 
 1. **The bar:** every line of 'The bar' holds, and the user accepts the beside-the-bar sheet.
 2. **A blocker only the user can lift,** such as no base model, too few photos or an account: report it with what is needed, and go on with every part that is not blocked.
-3. **A plateau:** three passes change nothing a person sees on the sheet. Change the technique, and report the plateau; a plateau below the bar never ends the work.
+
+A plateau does not end it: change the technique, as 'Plateaus' says, report, and go on.
 
 ### The fault table
 
@@ -526,13 +570,13 @@ Then place it in its world, and render it there by day and by night.
 - [ ] The delivered file opens every hinged part from its pivot.
 - [ ] Triangles, draw calls, texture memory and file size are measured against the brief's budgets.
 - [ ] The in-world shots, day and night, are in the last checkpoint.
-- [ ] The handoff lists the faults left, the next adjustments and how to rebuild.
+- [ ] The journal is written, and the handoff lists the faults left, the next adjustments and how to rebuild.
 - [ ] The base model's credit and licence are recorded for publication.
 
 ## Model routing
 
-Do a stage yourself when this session's model is the one the stage names.
-Hand a stage over, with the checkpoint and the handoff as `/handover` says, only when the stage names another model, or when the user asks for separate agents.
+Do every stage yourself by default.
+When the project or the user sets the agents of this table, hand a stage over to the agent it names, with the checkpoint and the handoff as `/handover` says.
 
 | Stage | Agent | Why |
 |---|---|---|
@@ -551,6 +595,7 @@ Start a second leap only at a plateau, with a new technique.
 The car kit is the shared folder of tools that every car's project copies.
 Use the tools `<car-kit>` holds; where one is missing, write it to its contract here and add it to the kit.
 Each tool reads the car's own values from its facts file, so the tools hold no car's numbers.
+The leap needs Place, Survey, Split, Material map, Look, Plate, Review render and the three sheet tools; write the scoring and rig tools only when their stage is reached.
 
 | Tool | Stage | Contract |
 |---|---|---|
