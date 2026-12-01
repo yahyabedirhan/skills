@@ -97,3 +97,27 @@ After each model built with the skill, compare its journal with the skill and fo
 - **Options:** One narrow rule per case, such as texture mode first, a part ruler first and a colour measure first: three rules for one cause. A rule that the gate always overrules the score: a builder would then keep a pass alone while a check view falls.
 - **Choice and why:** `decision-rules.md` gains 'What the ruler can see', one check before every pass. A leap takes one cause per job, with geometry scored before colour. A flat score with a declared gate-only pass is kept by the builder. When the gate passes and a view falls, the builder reverts and reports, and the user decides. A base model passes checks of identity, quality and licence before a render job.
 - **Consequences:** The count behind the one-cause rule is one batch of reports: 11 of 15 single-cause passes kept, and 7 of 7 bundled or stacked jobs reverted. A light gain measured per facing was tried for photo colours and did not hold, so it is not a rule. The painted-projection pilot has one view, so its figures stay the source projects' own.
+
+## 2026-12-01: kinds inside one skill, not a skill per kind
+
+- **Status:** accepted
+- **Context:** A fleet of cars, landmark buildings, ordinary blocks, trees and street objects were built with this skill. Each kind needs its own order of stages and its own quality bar. The maintainer wants each repeatable, and prefers one skill that holds many kinds, as `diagram-design` holds its visual types.
+- **Options:** A skill per kind, such as `3d-car-design`, which a first draft of this change built: five descriptions load in every session, and the shared method needs a cross-skill pointer from each. Kind lessons spread through the shared references: the order a car needs stays hidden.
+- **Choice and why:** `SKILL.md` gains 'Kinds', a table from what the user is building to a kind and its reference. Each kind is one file, `references/kind-<name>.md`, with only what the kind adds: its stages and their checklists, its bar, its sources and base models, its scoring limits and its game readiness. The core method and the shared references stay as they are. The first kind is the car. Building, landscape and street kinds follow, each written from its build's ledger.
+- **Consequences:** `kind-car.md` is long, at about 590 lines, because one file per kind was preferred to several. What other kinds share moved out of it: `game-ready.md` is a shared reference, and the base-model search, licence and donor rules are in `construction.md`. The quality bar of a kind is a parameter, such as `<bar-car>`, so the skill names no project.
+
+## 2026-12-01: a car starts from a real base model and is judged beside a bar car
+
+- **Status:** accepted
+- **Context:** Car bodies cut from drawings and fitted to silhouettes scored above 94 on shape and looked 3D-printed. One pass on a published model of the same car overtook ten passes on a carved one. The maintainer judged cars by eye and named one finished taxi as the bar. Real bases scored 2.7 and 4.0 points of shape below the carved solids they replaced, because the cameras had been fitted on the solids.
+- **Options:** A score target as the exit: it rewards the carved body. A checklist alone: two agents read "clean paint" differently. One fix per render job: each job waits about an hour in a shared queue.
+- **Choice and why:** A car starts from a published model of the exact car, checked for identity, quality and licence, with each difference from the identity card recorded as a decision. The exit is nine lines judged on fixed review shots, with one sheet that puts the car beside the bar car and the photo. A fresh agent judges first, and the user's verdict is final. One leap on the most capable model takes the car near the bar. Polish passes follow on a cheaper model, one cause per region, and a proven fix goes into the shared kit before the next car's job.
+- **Consequences:** The skill does not bundle the kit's scripts: `kind-car.md` gives each tool's contract, and a project supplies the folder as `<car-kit>`. Bundling a cleaned kit as `scripts/` is an open follow-up.
+
+## 2026-12-01: a game-ready stage with a drive test
+
+- **Status:** accepted
+- **Context:** The maintainer wants to get into the cars and drive them through the city, as in an open-world game.
+- **Options:** Rig requirements inside Delivery: a model for a still scene would carry them for nothing.
+- **Choice and why:** `game-ready.md` is a shared reference that Delivery points to for a game engine. It fixes the node names of a vehicle, the wheel pivots, the collision pieces, the mass, the levels of detail, the driver's nodes and the lights. Its exit is a drive test of ten lines in the engine.
+- **Consequences:** No car has passed the drive test yet. The node names and the stand-in values are a first design, to change when the first car is driven.
