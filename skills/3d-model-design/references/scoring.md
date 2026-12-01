@@ -105,6 +105,13 @@ After every score, write the images that show where points were lost, because th
 - **Edge map:** reference edges the model misses, and model edges the reference lacks.
 - **Rendered values per class:** the model's median luminance and saturation inside each reference class, which shows a material sitting on the wrong side of a class threshold.
 
+## Checks without a render
+
+A full render can wait an hour in a shared queue, so check a pass in a minute before it joins the queue:
+
+- **Score shape without a render.** A silhouette needs no light: project the model's triangles with each view's solved camera and fill them. One such check lay within 0.3 points of the ruler on photos and within 2.3 points on mesh views, always on the same side, and would have caught two passes lost to shape after a full render.
+- **Draw the model flat-shaded from each photo's camera,** on the photo's own pixels, so a misplaced block or a part built in the wrong frame shows at once.
+
 ## The ceiling
 
 At a plateau, compute what the current approach can reach at best: score the approach's ideal input, such as the traced material maps or a perfect silhouette, against the reference.

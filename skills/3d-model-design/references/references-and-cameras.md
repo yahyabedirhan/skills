@@ -122,4 +122,6 @@ When two sources disagree, record both and say which the model uses and why.
 When no source states a fact, measure it from a solved reference and mark it measured, so a later reader knows how certain it is.
 When no source states a fact and no reference can measure it, mark it as a Gap and write the stand-in value the model uses.
 Read the base of every stated dimension before you use it, because a height can count from a roof or a podium and not from the ground.
+Read a small part's size with ticks projected from the solved camera on an enlarged crop: height ticks every metre along the part's axis and width marks at its foot turn a crop into a measured drawing. One part read as 2.6 m wide on an orthophoto measured 3.8 m this way.
+Prefer photo ticks to a city mesh for anything under about 3 m, because the mesh smears a thin part into its neighbours: a mesh profile made a tower's base 3.7 m wide where the photos showed 2.8 m, and set its bands 0.5 to 0.9 m too low.
 Take a size from several scales in a photo, such as fittings, windows and the camera's range, and keep their spread as a known error: one vessel's scales gave 40 to 66 m, and the model took the median.

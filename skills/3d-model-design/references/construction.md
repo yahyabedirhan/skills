@@ -45,4 +45,5 @@ Build the module at full detail once, because a single module can carry detail t
 
 - A voxel remesh gives a clean closed surface from a messy volume, but leaves faint terraces. Smooth it, then check reflections in a perspective view with an HDRI.
 - Smoothing rounds corners and can shrink silhouettes; compare the shape score before and after.
+- Orient a rib or a block on a curved surface by the surface's normal, not by a fixed axis: radial blocks along a dome's meridians stood out as a saw edge near the flat crown.
 - A crease that defines the form, such as a beltline or a roof edge, should be geometry, not only texture, because light reveals it.
