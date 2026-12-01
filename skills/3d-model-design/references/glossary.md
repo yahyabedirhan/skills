@@ -149,6 +149,28 @@ Use them the same way every time, and explain one to the user the first time it 
 
 **Journal**: the HTML page that tells how the model was built.
 
+## Kinds
+
+**Kind**: a class of subject with a playbook of its own, such as car, building, landscape or street.
+
+**The bar**: the quality of a finished object of the kind that the user accepted, written as the numbered lines of the kind's 'The bar'. A new object stands beside it on the review shots.
+
+**Review shots**: the fixed views a kind is judged on, each beside the photo of the same view.
+
+**Track**: one of the two routes of the building kind: landmark or ordinary block.
+
+**Wing**, of a building: one block of a building with its own footprint, height and roof.
+
+**Front**: one face of a building. **Element**: a part of a front, such as a bay, a column or a cornice. **Facade kit**: the shared components that dress the fronts of ordinary blocks.
+
+**Species**: one kind of tree or shrub, with its variants. **Stand**: the trees of one park, wood or street.
+
+**Class material**: a library material laid on every area of one ground class, such as asphalt or lawn.
+
+**Station**: in the street kind, one place with its own photo, such as a bus stop; its furniture is placed and judged there.
+
+**Component kit**: a folder of shared, versioned components. **Family's kit**: a folder of shared tools for one family of models, such as the car kit.
+
 ## Cars
 
 The words of [kind-car.md](kind-car.md).
@@ -173,7 +195,7 @@ The words of [kind-car.md](kind-car.md).
 
 **Bonnet**: the panel over the engine. **Boot lid**: the panel over a saloon's boot. **Tailgate**: the rear door of a hatchback, an estate or an SUV, hinged at the roof.
 
-**Wing**: the body panel round a front wheel.
+**Wing**, of a car: the body panel round a front wheel.
 
 **Greenhouse**: the glass and the pillars above the beltline. **Beltline**: the line along the bottom of the side windows.
 

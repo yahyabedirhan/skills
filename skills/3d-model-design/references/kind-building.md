@@ -11,8 +11,8 @@ The third is the **bundled dressing**: plinth, courses, materials and weathering
 
 ## Parameters
 
-- `<bar-landmark>`: a finished landmark front that the user accepted, with its review shots. When none: the first front the user accepts becomes it.
-- `<bar-block>`: a finished ordinary block that the user accepted. When none: the first accepted block becomes it.
+- `<bar-landmark>`: a finished landmark front that the user accepted, with its review shots. When none: line 9 of 'The bar' is left out, and the first front the user accepts becomes it.
+- `<bar-block>`: a finished ordinary block that the user accepted, with its review shots. When none: the same.
 - `<component-kit>`: the folder of shared facade components, such as window types, cornices and balustrades. When none: start one, as `parts-and-components.md` > 'Components' says.
 - `<city-mesh>`: a photogrammetry mesh or point cloud of the area, when one exists. When none: massing comes from map footprints, plans and photos.
 
@@ -46,6 +46,14 @@ Brief → References → Massing → Part tree → Facades → Roofs → Surface
 | Game-ready | Delivery, for a game | Collision, entries, lit windows and levels of detail. |
 | Delivery | Delivery and Journal | The delivered file, its measures and its place in the world. |
 
+### What a building changes in the core
+
+- **The judge:** the score decides a pass by the core keep rule, and the visual gate decides whether a part is done. Where they disagree, `decision-rules.md` > 'When the visual gate overrules the score' applies.
+- **Review shots:** per front, one frontal and one oblique shot from eye level at the brief's viewing distance, beside the photo of the same view, with close crops of each element type; per group of blocks, one aerial shot and one from each street.
+- **Reporting:** in all-in mode, report a landmark front or a group of blocks when it reaches the bar or a blocker, not each pass.
+- **The brief's extra fields,** asked once, together, with your defaults: the track; the building's date; the fronts in scope; the viewing distance; day and night; whether a player enters; the triangle budget per level; the shared texel density in texels per metre; and where `<bar-landmark>`, `<bar-block>`, `<component-kit>` and `<city-mesh>` are.
+- **Budgets:** when the brief gives none, measure a finished block and a finished landmark of the same world, and take their figures as the budgets.
+
 ## The bar
 
 A building passes when a person who knows it accepts each review shot as that building, at the distance the brief names.
@@ -75,8 +83,9 @@ Add to the core Brief: the track, the building's state by date, the fronts in sc
 
 Collect photos per front, as `references-and-cameras.md` says: a frontal and an oblique photo of each front, close photos of each element type, a high view of the roof, and night photos when the brief asks.
 
-- [ ] Each front in scope has a frontal and an oblique ground photo of the right date.
-- [ ] Every photo camera is tested on points measured apart from the model: a second depth, or a symmetric form off the solve plane.
+- [ ] Landmark: each front in scope has a frontal and an oblique ground photo of the right date.
+- [ ] Ordinary blocks: the group has mesh views from four sides and above, and one street photo per street for the facade kit's bays, storeys and colours. A block needs no photo of its own.
+- [ ] Every photo camera that a front is measured or scored through is tested on points measured apart from the model: a second depth, or a symmetric form off the solve plane.
 - [ ] Each photo's time is checked against its own shadows, and each photo view has its own fitted light.
 - [ ] The ruler has photo views for lines and materials, not mesh views alone, and check views the passes never tune on.
 - [ ] Each photo is placed in the plan by its camera, so a photo named for one front is not scored on another.
@@ -97,7 +106,7 @@ Derive the mass in one pass from one source, as `decision-rules.md` > 'Leaps' sa
 
 Split along the building's own construction: wings, then fronts, then elements.
 
-- [ ] Each front lists its elements: plinth, bays, openings by type, piers or columns, string courses, cornice, attic, parapet or balustrade, crown.
+- [ ] Landmark: each front lists its elements: plinth, bays, openings by type, piers or columns, string courses, cornice, attic, parapet or balustrade, crown.
 - [ ] Each element type that repeats on this building or on another is a component, pinned by version.
 - [ ] Each part that a pass will change has a part ruler, or is too small to score and is listed for the visual gate.
 
@@ -112,7 +121,8 @@ Measure a front before you model it: project its photo through the solved camera
 - **Split a front into elements, each with its own measured size,** before any tuning: each bay as an element gained 15.9 on one front.
 - **One element type per pass.** A pass that bundled coffers, walls, materials and pavilions lost, and one cause on the next front gained.
 
-- [ ] Each front's axes, bay widths and storey heights are read from a rectified photo and written in the facts.
+- [ ] Landmark: each front's axes, bay widths and storey heights are read from a rectified photo and written in the facts.
+- [ ] Ordinary blocks: each street's bay width, storey height and opening types are read from its street photo, and the facade kit repeats them on every block of that street.
 - [ ] Each opening type is a module, and each module is placed by count, phase and spacing.
 - [ ] A photo view scores each front's lines, and each element pass names the views that will fall, when views rendered from the mesh disagree with the photos.
 
@@ -152,12 +162,12 @@ A plateau on a part does not end it: split the part, make a leap, or seal a revi
 Run this stage when a player walks around or into the building.
 
 - [ ] Collision is a few simple solids per wing, with real steps, ramps and kerbs where a player walks.
-- [ ] Each door a player uses is a part on its hinge with an entry point, and what stands behind it is modelled or closed.
+- [ ] Each door a player uses is a part on its hinge, named `door_<name>`, with an `entry_<name>` node on the ground before it, and what stands behind it is modelled or closed.
 - [ ] Lit windows and the building's lamps are separate emissive materials or nodes that a night switch turns on.
 - [ ] Each level of detail meets its triangle budget, and the far level is baked for a group of blocks, as `webgl-delivery.md` says.
 - [ ] Repeated components are instanced in the export.
 
-**Exit:** in the engine, a player walks along every front in scope and through each entry without passing through a wall or floating over a step, by day and by night, inside the frame budget.
+**Exit:** the walk test of `game-ready.md` passes: in the engine, a player walks along every front in scope and through each entry without passing through a wall or floating over a step, by day and by night, inside the frame budget.
 
 ### Delivery
 

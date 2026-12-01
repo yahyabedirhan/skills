@@ -111,3 +111,27 @@ Run the test in the engine, on a test ground with a flat area, a kerb, a slope a
 
 Record a short capture of the test in the checkpoint.
 A failed line is a fault for the pass loop, with one cause per pass.
+
+## Buildings and ground
+
+A building or a stretch of ground that a player walks on takes these nodes:
+
+| Node | What it is |
+|---|---|
+| `collision` | The parent of the collision solids: a few per wing, and the walkable ground with its kerbs, steps and ramps. |
+| `door_<name>` | A door a player uses, with its origin on its hinge line. |
+| `entry_<name>` | Where a player stands before that door, on the ground. |
+| `light_window`, `light_lamp_<name>` | The lit windows as one emissive material, and each lamp's light. |
+
+## The walk test
+
+Run the test in the engine, and record each line as pass or fail:
+
+1. **Ground:** a player walks every footway, square and path of the area without falling through or catching on a join.
+2. **Edges:** the player steps up each kerb and stair, and no step is higher than a player can climb where the real place has none.
+3. **Walls:** the player cannot pass through a wall, a fence, a trunk or a piece of furniture.
+4. **Entries:** each door opens from its entry point, and the player goes in and out.
+5. **Seams:** the edge between two areas has no gap, step or hole.
+6. **Night:** the lit windows and the lamps switch on, and the ground under a lamp is lit.
+7. **Cost:** the frame time stays inside the budget at each viewer position.
+

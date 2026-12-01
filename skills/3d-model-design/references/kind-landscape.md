@@ -11,8 +11,8 @@ The third is the **view from nowhere**: a near tree scored from the air, where n
 
 ## Parameters
 
-- `<bar-tree>`: a finished species that the user accepted, with its review shots. When none: the first accepted species becomes it.
-- `<bar-stand>`: a finished park or wood that the user accepted, seen from the air and from a path.
+- `<bar-tree>`: a finished species that the user accepted, with its review shots. When none: line 9 of 'The bar' is left out, and the first accepted species becomes it.
+- `<bar-stand>`: a finished park or wood that the user accepted, seen from the air and from a path. When none: the same.
 - `<species-library>`: the folder of finished species, each with its levels of detail. When none: start one.
 
 ## Scales
@@ -40,6 +40,14 @@ Brief → References → Species ⟲ → Stand → Ground → Review → Passes 
 | Ground | Passes | Class materials and paths. |
 | Game-ready | Delivery, for a game | Trunk collision, levels of detail and the counts per view. |
 
+### What a landscape changes in the core
+
+- **The judge:** the score decides a pass where the ruler can see it; the visual gate decides whether a species or a stand is done.
+- **Review shots:** per species, the whole tree from a path at 10 to 20 m, the crown from below, and a close view of leaves and bark, each beside its photo; per stand, one aerial shot and one from a path.
+- **The brief's extra fields,** asked once, together: the area, the season, the viewer's positions, day and night, the triangle budget per level, and where `<bar-tree>`, `<bar-stand>` and `<species-library>` are.
+- **The species list's sources:** ground photos of the area, a public tree register where the place has one, and the user. Aerial views give the canopy, not the species.
+- **Order in a larger scene:** the ground is laid first so other objects can stand on it, and the ground under trees is revisited after the stands.
+
 ## The bar
 
 1. **Species:** a person names the species from the review shot at first glance, by its crown form, its leaf mass and its bark.
@@ -48,8 +56,9 @@ Brief → References → Species ⟲ → Stand → Ground → Review → Passes 
 4. **Stand:** from the air, canopy stands where the views show canopy, with clearings and paths open, and no wood reads as a carpet.
 5. **Walk:** from a path, near trees hold up from below, and no two neighbours are the same tree at the same turn.
 6. **Ground:** lawns, beds and soil are materials laid by class, not a photo draped on the terrain.
-7. **Cost:** the walker's view and the aerial view both stay inside the frame budget.
-8. **Beside the bar:** the species stands level with `<bar-tree>`, and the stand with `<bar-stand>`.
+7. **Night:** when the brief asks, crowns near lamps take their light, and the wood is dark and not black.
+8. **Cost:** the walker's view and the aerial view both stay inside the frame budget.
+9. **Beside the bar:** the species stands level with `<bar-tree>`, and the stand with `<bar-stand>`.
 
 The user's verdict on the review shots is final.
 
@@ -96,7 +105,7 @@ Build one species per render job, so one species' gain is kept when another fall
 
 ### Ground
 
-- [ ] Lawns, beds, soil and paths are class materials laid by world position, as `kind-street.md` says for hard ground.
+- [ ] Lawns, beds, soil and paths are class materials laid by world position, as `kind-street.md` > 'Ground classes' says for hard ground.
 - [ ] The ground under trees is darker and barer where the photos show it.
 
 ### Review and passes

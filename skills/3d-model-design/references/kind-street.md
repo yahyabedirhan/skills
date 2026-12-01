@@ -11,8 +11,8 @@ The third is the **clean tile**: weathering judged with no photo of that surface
 
 ## Parameters
 
-- `<bar-ground>`: a finished stretch of ground that the user accepted, seen from the air and from eye level.
-- `<bar-furniture>`: a finished station of street furniture that the user accepted.
+- `<bar-ground>`: a finished stretch of ground that the user accepted, seen from the air and from eye level. When none: line 8 of 'The bar' is left out, and the first accepted stretch becomes it.
+- `<bar-furniture>`: a finished station of street furniture that the user accepted. When none: the same.
 - `<street-kit>`: the folder of shared street components, such as a bollard, a lamp, a bench and a kerb stone. When none: start one, as `parts-and-components.md` > 'Components' says.
 
 ## Layers
@@ -37,6 +37,12 @@ Brief → References → Network → Ground classes → Stations → Surfaces �
 | Stations | Passes | Each station's furniture, placed from its solved photo. |
 | Surfaces | Passes | Joints, markings and wear. |
 | Game-ready | Delivery, for a game | Drivable and walkable collision, kerb heights, lanes. |
+
+### What a street changes in the core
+
+- **The judge:** the score decides a pass, with a score per material class; the visual gate decides whether a stretch or a station is done.
+- **Review shots:** per stretch, one aerial shot and one from eye level along the street; per station, the view of its photo, each beside the photo, with close crops of joints and wear.
+- **The brief's extra fields,** asked once, together: the area, the surface state, the viewer's positions, day and night, the shared texel density, and where `<bar-ground>`, `<bar-furniture>` and `<street-kit>` are.
 
 ## The bar
 
@@ -90,10 +96,25 @@ Build and judge each station on its own, so one that passes is kept when another
 
 - **Place each element by ray casting from the solved camera:** a foot onto the pavement, an arm onto the plane of its mast.
 - **Seed a thin element's mask with its own projection,** and clip the result a few pixels beyond it, because a pole against a bright sky leaks into a wide wedge.
-- **Make each piece a component,** so every bollard and lamp of the area is one module.
+- **Make each piece a component,** so every bollard and lamp of the area is one module. Build a component from close photos of that piece and its measured size, from a base model that passes the checks of `construction.md` > 'Base models', or modelled from its profile.
+- **Place furniture that repeats between stations by its rule,** as `construction.md` > 'Repetition' says: the count, phase and spacing of lamps, bollards and trees along a kerb, measured at a station and checked on the aerial views.
 
 - [ ] Each station's elements stand within the photo's tolerance of their typed pixels.
 - [ ] Each element type is a component in `<street-kit>`, pinned by version.
+
+### Tracks
+
+Rails for a tram or a train are part of the ground.
+
+- **Measure the gauge, the rail's head width and the distance from the kerb** on an aerial view and a street photo, and check the gauge against the operator's published figure.
+- **Set a street-running rail flush in its paving,** with its groove as geometry where a walker sees it, and the paving class between and beside the rails from the photos.
+- **Build a platform as a kerb of its measured height,** with its edge strip and shelter as a station.
+- **Build the poles, arms and overhead wire as components,** placed by their measured spacing.
+
+- [ ] The track's centreline, gauge and rail level are in the facts, each with its source.
+- [ ] A wheel set of the published gauge runs the whole line without leaving the rails.
+
+The vehicle that runs on the track has no kind yet and follows the core framework.
 
 ### Surfaces
 
@@ -124,7 +145,7 @@ The work ends only in two ways:
 - [ ] Furniture has simple collision; a lamp and a signal have light nodes that switch.
 - [ ] Furniture is instanced, and its far level is baked for a group.
 
-**Exit:** in the engine, a player walks every footway and drives every carriageway of the area without falling through, catching on a join or floating over a kerb, by day and by night, inside the frame budget.
+**Exit:** the walk test of `game-ready.md` passes, and the drive test's ground lines: in the engine, a player walks every footway and drives every carriageway of the area without falling through, catching on a join or floating over a kerb, by day and by night, inside the frame budget.
 
 ### Delivery
 
