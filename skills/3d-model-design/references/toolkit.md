@@ -33,9 +33,15 @@ Ask before using a paid service; none is a default.
 ## Delivering
 
 - **Blender's glTF exporter:** GLB with JPEG or WebP textures.
+- **glTF Transform with KTX-Software:** converts a GLB's textures to KTX2.
 - **three.js:** the runtime. Load a GLB with `GLTFLoader`, instance modules with `InstancedMesh`, switch detail with `LOD`.
 - **3D Studio,** through `studio3d` and `/3d-studio`: components, versions, variants, checks, shots, performance measures and the user's app.
 
 ## Generating
 
 - **TRELLIS and Hunyuan3D,** run locally where the machine allows: a rough starting mesh from images, for organic one-off objects only.
+- **FLUX through ComfyUI or diffusers, and Hunyuan3D-Paint,** run locally: the image models for painted projection. Run them inside the GPU lock.
+- **potemkin3D** (`wrong-nebula/potemkin3D`, Apache 2.0): a painted-projection engine with a CLI and an MCP server. Its hosted painting is paid and needs `allowPaid`; plan with `--plan-only` first.
+- **coevolution** (`wrong-nebula/coevolution`, Apache 2.0): depth residuals, mask lifting, proposals, audits and a bake from calibrated views. Every stage but painting and its sculptor agent is free; start with `python3 coevolution/cli.py doctor`.
+- **MoGe and MapAnything,** run locally: depth and normals from a view, for the fidelity check and geometry proposals.
+- **xatlas:** automatic UV unwrapping. **manifold3d:** watertight booleans in Python. **CoACD with MuJoCo:** a support and gravity audit of parts.
