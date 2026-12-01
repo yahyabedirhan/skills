@@ -71,6 +71,20 @@ Use them the same way every time, and explain one to the user the first time it 
 
 **Ambient occlusion**: the darkening of creases and corners that ambient light reaches less.
 
+**Painted projection**: an image model paints a render of the model from a known camera, and the painting is projected back onto the model's UVs.
+
+**Clay render**: a render of the model in plain grey under overcast light, with no cast shadows, given to an image model to paint.
+
+**Geometry buffer**: a render that stores each pixel's position, normal, UV and part instead of its colour.
+
+**View label**: the one view a texel takes its paint from when several views see it.
+
+**Delighting**: removing the light and shade baked into a photo or a painting, so only base colour remains.
+
+**Bent normal**: the mean open direction at a point of a surface, baked with ambient occlusion.
+
+**Parallax occlusion mapping**: a shader that moves the apparent surface by a height texture. It changes no silhouette and casts no shadow on other parts.
+
 **Material class**: one of the few kinds of surface the scorer tells apart, such as paint, glass, dark plastic, metal and light.
 
 ## Light and rendering

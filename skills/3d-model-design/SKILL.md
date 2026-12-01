@@ -104,6 +104,7 @@ A pass names its one cause and its one part, such as "the roof edge is 2 m too l
 - **When a part plateaus,** split it when the split rule allows it, or seal a review version and go on with the next part.
 - **When a download, a render queue or a tool blocks a part,** check the pass without a render, as [scoring.md](references/scoring.md) > 'Checks without a render' says, or go on with another part or another source at once, and record the blocked item for the user, so no wait holds the whole model.
 - [materials-and-textures.md](references/materials-and-textures.md) covers material passes, applied part by part, leaf first.
+- **When a part's surface plateaus as a clean repeat,** or painted or photographed views show geometry the model lacks, read [painted-projection.md](references/painted-projection.md). An image model paints only on a measured baseline, never from scratch, and never invents text or emblems.
 
 ### Checkpoints
 
@@ -152,6 +153,7 @@ Each lesson came from a real build; the reason beside it is what makes it genera
 - [scoring.md](references/scoring.md): the measures, the fair comparison render, the ruler, the noise band, the keep rule, diagnosis maps, checks without a render, the ceiling, the craft checklist, the visual gate and the plateau rule.
 - [construction.md](references/construction.md): the techniques that build parts, base models, assembly and repetition.
 - [materials-and-textures.md](references/materials-and-textures.md): geometry over wallpaper, the material library, materials part by part, atlases, traced material maps, decals and baking.
+- [painted-projection.md](references/painted-projection.md): when an image model may paint a measured model, the paint pass, anchors on real photos, inscriptions and emblems, the fidelity check, the keep rule for a paint pass, the atlas, surface response, local and paid providers, and geometry proposals from views.
 - [night-readiness.md](references/night-readiness.md): fixtures, glazing, measured light colour and power, the night ruler and lights in WebGL.
 - [webgl-delivery.md](references/webgl-delivery.md): GLB export, budgets, instancing, levels of detail, progressive quality and export to other engines such as Godot.
 - [toolkit.md](references/toolkit.md): the free tools, what each is for and how to drive it.

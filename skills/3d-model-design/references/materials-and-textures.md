@@ -10,6 +10,7 @@ Use PBR materials throughout, because Blender, glTF and three.js all speak base 
 | Large plain areas, such as paint, concrete, grass or glass | A material with constant values or a tiling texture. |
 | Repeated detail, such as seats, cladding panels or bricks | A tiling texture or a trim sheet shared by every module. |
 | Unique detail in known places, such as lamps, signs, crests or markings | An atlas or decals, placed from the references. |
+| Unique surface detail with no fixed place, such as stains, repairs and uneven stone, on a model that is already measured | Painted projection, as [painted-projection.md](painted-projection.md) says. |
 | Fine geometry that is too costly to model, such as grooves, vents or bolts | A normal map baked from a detailed model or drawn. |
 
 Free CC0 textures and HDRIs from Poly Haven and ambientCG cover most generic surfaces, such as concrete, steel, grass and asphalt.
@@ -19,7 +20,7 @@ Free CC0 textures and HDRIs from Poly Haven and ambientCG cover most generic sur
 Shape stays geometry, and a texture carries material only.
 A photo projected on a wall looks like wallpaper: its baked light and shadows disagree with the scene's light, and the user rejects it.
 
-- **Copy no photo pixels onto the model.** Take positions, proportions and colours from photos, and build the look from your own materials. Take a letter's shape from a font and only its place from the photo, and check that the font has every glyph, because a missing glyph draws nothing.
+- **Copy no photo pixels onto the model.** Take positions, proportions and colours from photos, and build the look from your own materials. The one exception is an inscription or an emblem, as [painted-projection.md](painted-projection.md) > 'Inscriptions and emblems' says. Take a letter's shape from a font and only its place from the photo, and check that the font has every glyph, because a missing glyph draws nothing.
 - **Model what casts a shadow.** A normal map casts no crisp shadow: plain walls with painted openings scored lines of 5.9 where modelled openings scored 36.8, and stepped blocks read as pixels.
 - **Model a moulding as the shadow line the photo shows,** one strong edge at the right height, before you add its profile.
 - **Use a normal map for relief below the modelled scale,** such as carving: read the fine part of a pattern as height. On one carved surface a normal map raised lines from 16 to 37, where 17 passes of part-scale geometry had reached 14.
