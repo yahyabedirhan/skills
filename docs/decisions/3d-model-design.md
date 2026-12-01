@@ -89,3 +89,11 @@ After each model built with the skill, compare its journal with the skill and fo
 - **Options:** Project painted views over a whole part, as the first version of `painted-projection.md` said: every error of the camera and of the model shows as misplaced detail, and the image serves one wall only.
 - **Choice and why:** Painted projection covers one material tile or one component unit. A tile is laid by the part's own UVs at the shared texel density. A component is painted once on its own and reused everywhere. Each part gets its own weathering.
 - **Consequences:** `painted-projection.md` gains 'Scope', and its paint pass plans cameras round one unit. Camera planning from walkable ground, which both source projects use for whole scenes, is no longer part of the method.
+
+## 2026-12-01: one cause per leap, and a ruler that can see the change
+
+- **Status:** accepted
+- **Context:** Builders applied the leap rule of [2026-12-01: decision rules come from a method ledger](#2026-12-01-decision-rules-come-from-a-method-ledger) and sent 22 reports. Leaps that bundled several changes were all reverted. Several passes were scored on a ruler that could not see their change. Builders answered in three different ways when the visual gate passed and the score did not rise.
+- **Options:** One narrow rule per case, such as texture mode first, a part ruler first and a colour measure first: three rules for one cause. A rule that the gate always overrules the score: a builder would then keep a pass alone while a check view falls.
+- **Choice and why:** `decision-rules.md` gains 'What the ruler can see', one check before every pass. A leap takes one cause per job, with geometry scored before colour. A flat score with a declared gate-only pass is kept by the builder. When the gate passes and a view falls, the builder reverts and reports, and the user decides. A base model passes checks of identity, quality and licence before a render job.
+- **Consequences:** The count behind the one-cause rule is one batch of reports: 11 of 15 single-cause passes kept, and 7 of 7 bundled or stacked jobs reverted. A light gain measured per facing was tried for photo colours and did not hold, so it is not a rule. The painted-projection pilot has one view, so its figures stay the source projects' own.

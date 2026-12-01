@@ -73,6 +73,7 @@ Image models repaint the scene instead of the surfaces: a prop becomes paving, a
 - **Repaint a merged face,** where a mask runs well beyond the face, with a prompt that names the shapes as separate parts.
 - **Compare edges, not colour, to check registration.** Measure the distance from each pixel of the clay render's silhouette to the nearest painted edge of the same direction. A colour threshold counts backdrop gradients and soft shadows as the subject, and scored a correctly placed paint 0.40.
 - **Estimate depth and normals from the painted view,** with a model such as MoGe or MapAnything, and compare them with the geometry buffer. A large residual means the paint shows a shape the model lacks: reject the paint there, or treat it as a proposal, as 'Geometry proposals' says.
+- **Never run a paint pass with the check off.** In a first local trial without it, a small 4-bit model returned a convincing weathered wall and replaced the roof with a mansard and dormers.
 - **Test an image model on three to five views before a run,** and count the share of the clay render it paints over. On one scene a masked-fill model painted over 26% of the blockout where an edit model painted over 1 to 5%.
 
 ## The keep rule for a paint pass

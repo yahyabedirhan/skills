@@ -57,6 +57,9 @@ The ruler never moves with the model, because a score from a moved ruler cannot 
 - **Record the ruler's identity in every checkpoint,** with a digest per view of its camera, light and masks, so a score from another ruler is never compared by mistake.
 - **A ruler step.** A checkpoint whose ruler differs from its baseline's, on an unchanged model, is a ruler step: keep it as the new baseline, and report its change without judging it. A light refit, a mask fix, a new view or a re-solved camera is a ruler step. The keep rule would otherwise read the score's movement as a pass and revert it. Write a new camera into the manifest only with its ruler step.
 - **Never both.** A checkpoint that changes the ruler and the model together cannot tell either change apart from the other. Score the baseline's model on the new ruler first, then the pass against it.
+- **Trace a mask from the photo's own edges,** not from the model's projection, because a mask that moves with the model cannot judge a placement.
+- **Show a ruler fault on a photo the pass did not use, before the rescore,** when a ruler step follows a revert. A ruler changed after the result and kept for the result is a choice by the result.
+- **Split a pass that covers several places by place,** so the place that passes the visual gate is kept when the others fail.
 - **Mask what stands in front of the subject.** A view from a city mesh can treat a neighbour's roof in front of the subject as background, so a right model loses points there. When a check view falls, read its silhouette overlay first; if the loss lies behind an occluder, add an ignore polygon for it as a ruler step, then score the pass again.
 - **Prove a light or parameter sweep deterministic:** put a throwaway setting first and repeat the reference setting last. Equal scores at both ends show that no setting leaks into the next. Verify the sweep's inputs in the same run: one sweep ran without its material library after a file format changed. A check that finds a feature by its pixels must report how many pixels it found, because a flat image matched every setting.
 - **Change a ruler default per object, not for all at once.** An object that gains painted or image textures switches its score render to keep them, as a ruler step at that pass, with a fresh noise band; scores before and after the switch are not compared. A render that flattens textures to one colour gives paint nothing, and a render that keeps them can reward a photo on a flat wall, so hold the score views out of the painting.
@@ -113,6 +116,11 @@ After every score, write the images that show where points were lost, because th
 A full render can wait an hour in a shared queue, so check a pass in a minute before it joins the queue:
 
 - **Score shape without a render.** A silhouette needs no light: project the model's triangles with each view's solved camera and fill them. One such check lay within 0.3 points of the ruler on photos and within 2.3 points on mesh views, always on the same side, and would have caught two passes lost to shape after a full render.
+- **Match the proxy's coverage to the render's for thin geometry.** A proxy that fills every triangle read a crown's porosity as 0.05 where the render gave 0.15, so it hid leaves thinner than a pixel.
+- **Relight the last score render per material before a colour pass.** One such check showed that measured colours would gain nothing, so the render was not spent.
+- **Print a text map of the first material each view's rays hit,** to check a build's parts and looks.
+- **Settle by measurement a loss you can declare in advance,** such as a hull length against the reference's, and keep the render job.
+- **Check a new mask's median on open surface before a render;** an occlusion mask's must be near 1.
 - **Draw the model flat-shaded from each photo's camera,** on the photo's own pixels, so a misplaced block or a part built in the wrong frame shows at once.
 
 ## The ceiling
