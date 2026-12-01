@@ -44,6 +44,7 @@ Add a fourth measure, **texture**, for such views:
 - **Keep it off by default,** and turn it on per view as a ruler step. Report it beside the overall until its noise band is measured: on the denoised render, five renders gave a band of 0.13 to 0.14 points, ten times tighter than on the undenoised score render.
 - **Read it only where the grain is resolved,** as 'Close views for surfaces' below says. At 5 to 30 cm a pixel, a library stone moved texture by about 1 point either way. At 2.6 cm a pixel the same stone raised its view by about 10 points.
 
+Plan a colour pass from what each region of a view shows, not from the pooled mix of every view: moving nine garments toward the pooled colours raised one view by 4.2 and dropped another by 6.0.
 Weight each class by its share of the reference, so a large wall counts more than a small lamp.
 Average only the measures a view uses, and leave an unused measure empty rather than zero.
 
@@ -56,6 +57,8 @@ The ruler never moves with the model, because a score from a moved ruler cannot 
 - **Record the ruler's identity in every checkpoint,** with a digest per view of its camera, light and masks, so a score from another ruler is never compared by mistake.
 - **A ruler step.** A checkpoint whose ruler differs from its baseline's, on an unchanged model, is a ruler step: keep it as the new baseline, and report its change without judging it. A light refit, a mask fix, a new view or a re-solved camera is a ruler step. The keep rule would otherwise read the score's movement as a pass and revert it. Write a new camera into the manifest only with its ruler step.
 - **Never both.** A checkpoint that changes the ruler and the model together cannot tell either change apart from the other. Score the baseline's model on the new ruler first, then the pass against it.
+- **Mask what stands in front of the subject.** A view from a city mesh can treat a neighbour's roof in front of the subject as background, so a right model loses points there. When a check view falls, read its silhouette overlay first; if the loss lies behind an occluder, add an ignore polygon for it as a ruler step, then score the pass again.
+- **Prove a light or parameter sweep deterministic:** put a throwaway setting first and repeat the reference setting last. Equal scores at both ends show that no setting leaks into the next.
 - **Calibrate the ruler with shifted copies of each reference,** such as 2, 4 and 8 px shifts. A small subject lost 12 points at 8 px where a large one lost 5, so set targets per object, not one target for all.
 - **Have an independent agent rescore from the written method** once the ruler is frozen. One such rescore found 3 faults in a ruler that its author trusted.
 
@@ -69,6 +72,7 @@ Measure the band again when the albedo mode changes or a view is added.
 - **Judge a pass by the band of the change, not the band of one score.** Two versions scored on the same references share the references' sampling and the seeds, which cancel in their difference. Score both versions in one run, bootstrap their difference with shared indices, and keep when the change exceeds that paired band. One figure ruler had a band of 12.87 for a score, and a paired band of 4.27 for a change of every figure and 0.30 for a change of two.
 - **Split a paired band by measure before you choose what a ruler judges.** A measure that rests on a few samples cannot judge a pass until more samples are typed: on 36 people, stature and shoulder width had paired bands near 14 points, silhouette 8 and colour 2.8.
 - **Pool the samples of every view when a measure is a statistic over samples,** not over views, and normalise each view's values by its own median first, so each view's calibration error cancels before pooling.
+- **Score an animated surface at several moments,** such as water or flags, and measure its band over them: one sea's band was 5.6 points, most of it from whitecaps in the closest view. A viewer that draws only on change can skip a repeated camera pose, so nudge the camera by a millimetre per capture to draw a new moment.
 - **Measure a seeded layout's band over several seeds,** such as a crowd or scattered vegetation, and keep a zone's seed when its outline changes. Renaming one zone redrew its people and lost 6.91 points to the reshuffle alone.
 GPU renders differ on a few pixels between runs, so allow a small share of pixels to differ, or render the score on the CPU.
 A pass that changes the score by exactly 0.00 never reached the comparison: check that the build read the changed input, and never edit inputs while a checkpoint waits in a queue.
@@ -105,6 +109,7 @@ After every score, write the images that show where points were lost, because th
 
 At a plateau, compute what the current approach can reach at best: score the approach's ideal input, such as the traced material maps or a perfect silhouette, against the reference.
 Where the ceiling is low, the approach itself limits the score; change the technique or accept the limit and tell the user.
+A measure can have a low ceiling for a view's height alone: the texture of real chop averages out from a drone at 1.4 km, so read such a view against its ceiling, or take it from photos at the same height as the view.
 Where the ceiling is high but the score is low, the rendering or the geometry loses the points; the diagnosis maps show where.
 
 ## The craft checklist

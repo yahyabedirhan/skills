@@ -42,7 +42,7 @@ A part ruler scores one part inside its own **part mask**, in the object's views
 - **The part mask:** the pixels where the part shows, in each view, cut to the part's own region in the reference. Make it from two sources: the model's part render (a pass that renders only the part, with everything else as a holdout) and a segmentation of the reference, such as SAM masks prompted from the part's projected outline. A view where the part covers too few pixels has no part mask.
 - **Close crops:** where a part is small in the object's views, crop each view round the part's mask and score the crop at the reference's native resolution, because a downscaled view leaves a cornice two pixels high.
 - **The measures:** shape, materials and lines, as [scoring.md](scoring.md) defines them, computed inside the part mask. Shape is the IoU of the model's part pixels and the reference's part pixels; materials and lines are taken only where both masks agree, so a neighbour's error does not count against the part.
-- **The noise band:** measure it inside the part mask as [scoring.md](scoring.md) > 'The noise band' says, before the part's first pass.
+- **The noise band:** measure it inside the part mask as [scoring.md](scoring.md) > 'The noise band' says, before the part's first pass. Never borrow the whole object's band: one part's band was 0.009, a tenth of its object's, because the reference half of its mask is fixed, and a borrowed band would hide a real change of a few tenths.
 
 Score the reference against itself inside the part mask first. It must return 100, or the mask is broken.
 
