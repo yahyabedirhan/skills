@@ -111,6 +111,11 @@ A low reprojection error proves only that the points agree with each other, so c
 - **Confirm which face a symmetric subject shows,** with the sun, GPS, text or the ground, because a mirrored camera fits a silhouette just as well.
 - **Ray-cast from each solved camera before scoring,** and check that the camera stands in free space. One solved camera stood inside a solid stand.
 - **Keep a camera's fitted features out of its tests.** A camera solved on a feature cannot measure that feature's position, and two cameras that share a fitted point do not confirm each other. Hold some elements out of each solve to measure placement.
+- **Test a camera on points measured apart from the model,** such as a symmetric form in a point cloud: rectify the photo onto the form's plane and compare its axes. Cameras solved on the model's own elements fitted them to 1 to 4 px and stood 1.3 to 3.1 m off, because such a camera agrees with the model, not with the world.
+- **Count collinear points as one constraint.** A row of points on one line fixes no pose, however many they are. Register the photo to a rectified frontal photo of the same plane to get points all over the plane.
+- **Solve a street photo from its own straight lines:** three families of line segments give the vanishing points, and the EXIF focal length turns two of them into the rotation. Solve each vanishing point on every second segment and measure how far the others miss it.
+- **Take the scale from one known length on a known plane,** then test it with things the solve did not use.
+- **Check what a reference shows from its camera's place in the plan,** not from its name. A photo named for one front showed another building's front.
 - **Overlay known geometry and the mask on the photo before you blame the camera,** because a wrong mask or a misread point looks the same as a wrong solve.
 - **Clear the line of sight in a point-cloud render:** leave out mesh points between a street camera and the subject, such as a tree crown overhead, because they fill the render and look like a wrong camera.
 - **Place objects near the camera by fitting their projected silhouettes to their outlines,** and cross-check with a view from above. A ray near the camera crosses a height plane at a grazing angle, so back-projection at one height leaves depth loose: five boats side by side fell on one spot.

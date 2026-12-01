@@ -34,6 +34,14 @@ A published base model, such as a human body, a tree or a car, can start a part 
 - **Build a product as an assembly of its real parts,** such as a car's body shell, doors, bonnet, boot lid, wheels and lamps, each a separate object with its origin on its real hinge or axle. A door then opens about its hinge line and a wheel turns about its axle, and an opened-part reference can score the model in the same pose.
 - Grow the parts into a part tree and share modules across models as components, as [parts-and-components.md](parts-and-components.md) says.
 
+## Measuring before modelling
+
+- **Measure a facade before you model it:** project the photo through its solved camera onto the facade's plane with a metre grid, and read the axes, widths and heights from it.
+- **Survey every footprint from above before you plan a building on it:** draw each outline and its id on the overhead views and look. Map tags called 27 footprints apartments, and the views showed 16 of them as sheds, annexes, yards and outlines under trees.
+- **Distrust a height measured where trees stand over a footprint,** because a photogrammetry mesh gives the canopy's top: three sheds became blocks of 6 and 7 storeys.
+- **Measure each member of a group before a pass moves the group.** One shared offset cannot fix errors of opposite sign.
+- **Model only the joints and lines the photo shows.** A full grid of paving joints lost 3 points of lines, and the visible joints alone gained 6.6.
+
 ## Repetition
 
 Find the rule behind a repeated element before placing it: equal spacing, a count around a ring, rows that follow a rake angle.
@@ -46,4 +54,5 @@ Build the module at full detail once, because a single module can carry detail t
 - A voxel remesh gives a clean closed surface from a messy volume, but leaves faint terraces. Smooth it, then check reflections in a perspective view with an HDRI.
 - Smoothing rounds corners and can shrink silhouettes; compare the shape score before and after.
 - Orient a rib or a block on a curved surface by the surface's normal, not by a fixed axis: radial blocks along a dome's meridians stood out as a saw edge near the flat crown.
+- Grow a tree's crown from the outside in: put the growth targets in a shell under the crown's envelope, and carry the leaves on hanging sprays. Leaves stand where the light is, and a crown filled from the trunk outward stays thin: this moved shape by 10 to 22 points per view in one step, where four density passes had moved it by 5.
 - A crease that defines the form, such as a beltline or a roof edge, should be geometry, not only texture, because light reveals it.

@@ -26,6 +26,7 @@ Count instanced triangles separately: a million seats from one instanced module 
 - **Choose the level of detail before the frame,** not in a mesh's render callback, because a renderer that culls the empty meshes never calls it.
 - **Parent instances to one node before a GPU-instanced export.** One export fell from 36,642 nodes to 3, and from 7.8 MB to 1.5 MB.
 - **Measure frame time on the target GPU,** not triangle counts. Ten thousand trees as one `BatchedMesh` drew at 120 fps on one machine and cost 1.5 to 6 ms a frame on another, where an `InstancedMesh` per species cost about 1 ms.
+- **Measure a whole-scene light change twice, in separate runs, before a keep decision.** One draft gave 10.4 ms and then 13.1 ms at the 95th percentile. Measure an environment map apart from the shadows, because it costs on every material on its own.
 - **Progressive quality:** draw a light version while the camera moves and the full one when it stops, or lower the pixel ratio during motion. This keeps orbiting smooth without lowering the model's detail.
 
 ## Exporting a GLB from Blender

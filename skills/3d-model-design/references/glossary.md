@@ -135,6 +135,12 @@ Use them the same way every time, and explain one to the user the first time it 
 
 **Keep rule**: the rule, written before a pass is scored, that decides whether the pass stays or is reverted.
 
+**Leap**: a pass that replaces a part's technique or its source instead of tuning its parameters.
+
+**Fact pass**: a pass that sets a measured fact, kept when its loss stays inside the noise band.
+
+**Method ledger**: the table of every checkpoint of a build, with its method, result, visual verdict and reason.
+
 **Craft checklist**: the details a benchmark-quality model of the subject shows, each counted present or missing.
 
 **Visual gate**: written checks for the subject's class, passed on review shots from fixed angles before a model is sealed or placed.

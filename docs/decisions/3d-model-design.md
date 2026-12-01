@@ -73,3 +73,11 @@ After each model built with the skill, compare its journal with the skill and fo
 ### References
 - [wrong-nebula/potemkin3D at 6626577](https://github.com/wrong-nebula/potemkin3D/tree/6626577): `README.md`, `ENGINE.md` and `docs/material-maps.md` support the paint pass, the fidelity check, the atlas layout, the surface response and the provider costs. Apache 2.0. It extends [Patch-gg/trompe](https://github.com/Patch-gg/trompe).
 - [wrong-nebula/coevolution at 3918b0e](https://github.com/wrong-nebula/coevolution/tree/3918b0e): `README.md`, `SKILL.md`, `llms.txt` and `coevolution/pipeline.py` support registration by edges, the depth noise figures, mask lifting, the audits and the record of each pass. Apache 2.0.
+
+## 2026-12-01: decision rules come from a method ledger
+
+- **Status:** accepted
+- **Context:** The maintainer wants the method to be repeatable and to improve over time. The skill held lessons as separate bullets, and nothing said when to stop tuning, or what to do when the score and the eye disagree.
+- **Options:** More lessons in the same lists: a list does not choose the next pass. Rules without evidence: nobody can test or change such a rule.
+- **Choice and why:** A long build keeps a method ledger with one row per checkpoint. A new reference, `decision-rules.md`, holds the rules that choose the next pass, each with its evidence from a ledger. It also holds the anti-patterns, each with its reason. The first ledger holds 638 checkpoints. Half of its decided passes were reverted, and its large gains were changes of technique. So the rules add the leap, and a checkpoint now records a visual verdict.
+- **Consequences:** A rule in `decision-rules.md` changes only with ledger evidence. The checkpoint gains one line for the visual verdict. The first ledger's method classes come from checkpoint names, so its counts per class are rough.

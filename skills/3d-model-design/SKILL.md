@@ -96,7 +96,7 @@ A blockout whose shape score is far from the target means the proportions or the
 Raise the score one **pass** at a time.
 A pass names its one cause and its one part, such as "the roof edge is 2 m too low in the side view", changes only what that cause needs, rebuilds, and scores every view.
 
-- **Before each pass:** read the **diagnosis maps** from the last score, find the largest loss, and name its cause.
+- **Before each pass:** read the **diagnosis maps** from the last score, find the largest loss, and name its cause. Choose the kind of pass with [decision-rules.md](references/decision-rules.md): tune, leap, split, paint, or fix the ruler.
 - **After each pass:** keep the change by the keep rule written before scoring: the overall score rose by more than its **noise band** and no check view fell by more than its band. Otherwise revert it and record why. A pass on one part follows the part keep rule in [parts-and-components.md](references/parts-and-components.md) instead, so a part cannot improve at the whole's cost.
 - **When the ruler must change,** such as a new view or a better mask, make it a **ruler step** of its own and rescore the kept model on it, because a pass scored on a moved ruler proves nothing.
 - **Every few passes:** render the check views and the benchmark side by side, because the score can rise while the model gets worse where no score view looks.
@@ -113,7 +113,8 @@ After the blockout and after every pass, save a checkpoint, so the user can foll
 - the score table and its change since the last checkpoint;
 - side-by-side images of the model and the reference at every score view, and the check views;
 - a turntable GIF or video for the larger milestones;
-- one paragraph: what the pass changed, why, and what is next.
+- one paragraph: what the pass changed, why, and what is next;
+- the visual verdict in one line: pass or fail on the visual gate, and what the review shots show.
 
 [project-layout.md](references/project-layout.md) fixes where checkpoints live and how they are named.
 In all-in mode, send the user a short report with the score table and two or three images at each scored checkpoint.
@@ -151,6 +152,7 @@ Each lesson came from a real build; the reason beside it is what makes it genera
 - [flows.md](references/flows.md): the four ways a model starts, and what each changes in References and Blockout.
 - [references-and-cameras.md](references/references-and-cameras.md): finding, rating and capturing references, the manifest, solving each reference's camera, and facts.
 - [scoring.md](references/scoring.md): the measures, the fair comparison render, the ruler, the noise band, the keep rule, diagnosis maps, checks without a render, the ceiling, the craft checklist, the visual gate and the plateau rule.
+- [decision-rules.md](references/decision-rules.md): when to tune, leap, split, start from a base model, paint or fix the ruler; when the visual gate overrules the score; the anti-patterns; and the method ledger.
 - [construction.md](references/construction.md): the techniques that build parts, base models, assembly and repetition.
 - [materials-and-textures.md](references/materials-and-textures.md): geometry over wallpaper, the material library, materials part by part, atlases, traced material maps, decals and baking.
 - [painted-projection.md](references/painted-projection.md): when an image model may paint a measured model, the paint pass, anchors on real photos, inscriptions and emblems, the fidelity check, the keep rule for a paint pass, the atlas, surface response, local and paid providers, and geometry proposals from views.

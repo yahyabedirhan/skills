@@ -58,7 +58,9 @@ The ruler never moves with the model, because a score from a moved ruler cannot 
 - **A ruler step.** A checkpoint whose ruler differs from its baseline's, on an unchanged model, is a ruler step: keep it as the new baseline, and report its change without judging it. A light refit, a mask fix, a new view or a re-solved camera is a ruler step. The keep rule would otherwise read the score's movement as a pass and revert it. Write a new camera into the manifest only with its ruler step.
 - **Never both.** A checkpoint that changes the ruler and the model together cannot tell either change apart from the other. Score the baseline's model on the new ruler first, then the pass against it.
 - **Mask what stands in front of the subject.** A view from a city mesh can treat a neighbour's roof in front of the subject as background, so a right model loses points there. When a check view falls, read its silhouette overlay first; if the loss lies behind an occluder, add an ignore polygon for it as a ruler step, then score the pass again.
-- **Prove a light or parameter sweep deterministic:** put a throwaway setting first and repeat the reference setting last. Equal scores at both ends show that no setting leaks into the next.
+- **Prove a light or parameter sweep deterministic:** put a throwaway setting first and repeat the reference setting last. Equal scores at both ends show that no setting leaks into the next. Verify the sweep's inputs in the same run: one sweep ran without its material library after a file format changed. A check that finds a feature by its pixels must report how many pixels it found, because a flat image matched every setting.
+- **Change a ruler default per object, not for all at once.** An object that gains painted or image textures switches its score render to keep them, as a ruler step at that pass, with a fresh noise band; scores before and after the switch are not compared. A render that flattens textures to one colour gives paint nothing, and a render that keeps them can reward a photo on a flat wall, so hold the score views out of the painting.
+- **Hash everything a score reads when you reuse renders,** the masks too, not only what the render reads.
 - **Calibrate the ruler with shifted copies of each reference,** such as 2, 4 and 8 px shifts. A small subject lost 12 points at 8 px where a large one lost 5, so set targets per object, not one target for all.
 - **Have an independent agent rescore from the written method** once the ruler is frozen. One such rescore found 3 faults in a ruler that its author trusted.
 
@@ -92,6 +94,7 @@ Stone joints, grain and weathering live at centimetres, and far views see walls 
 Write the keep rule before the pass is scored, because a rule chosen after the score is a choice by the result.
 
 - **The usual rule:** keep the pass when the overall score rises by more than the noise band and no check view falls by more than its band.
+- **The fact rule:** keep a pass that sets a measured fact when no view loses more than its noise band. Declare it as a fact pass before scoring.
 - **The craft exception:** keep a sourced craft detail that the score views cannot resolve, such as joints below the views' pixel size, when it costs at most a small amount fixed in advance, such as 0.2 overall, and no check view falls by more than the same amount. Declare the exception in the pass's notes before scoring.
 - **Store each verdict as data:** the scores, the baseline, the ruler's identity, the rule used and the time. Never rescore a checkpoint in place, so the history stays a true record.
 - **Stop tuning when every try loses the same check view,** because the passes then fit the score views at the check view's cost.
