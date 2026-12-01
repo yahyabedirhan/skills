@@ -116,7 +116,7 @@ Derive the mass in one pass from one source, as `decision-rules.md` > 'Leaps' sa
 - **Distrust a height where trees stand over the footprint.**
 - **For a landmark, use the mesh for mass only.** Its fronts come from photos in the next stages.
 - **Build an attached row as one group,** such as a terrace or a block of apartments that share party walls, when the joins between them cannot be seen: one massing for the whole row, each visible street front its own part, and no hidden party wall modelled. The maintainer decided this on 1 Dec 2026.
-- **On a slope, give each front its own ground height,** not one per block. Read it in a band just outside the front, and trust only readings lower than the block's ground: a higher one is a neighbour's roof or a tree. A block whose downhill feet were set this way gained 0.21.
+- **On a slope, give each corner one foot, shared by every wall that meets there,** not one height per block and not one per front. Read the ground in a band just outside each front, and trust only readings lower than the block's ground: a higher one is a neighbour's roof or a tree. Then let each wall run between its two corner feet. A block whose downhill feet were set per front gained 0.21, and a block whose foot was lowered on one wall only gapped at its corners.
 
 - [ ] Every wing has its own footprint, height and roof form, each with its source.
 - [ ] An attached row whose joins cannot be seen is one massing, with no party walls inside it.
@@ -135,18 +135,21 @@ Split along the building's own construction: wings, then fronts, then elements.
 
 Measure a front before you model it: project its photo through the solved camera onto the front's plane with a metre grid, and read the axes, widths and heights.
 Before a facade pass, read in the baseline's notes which measures each view scores. An aerial ruler that scores shape only sees roofs and massing, never openings, and a facade pass judged on it was reverted.
+**The first gate of a facade pass is an eye-level review shot of each front it changes,** rendered in the pass's own job beside the front's street reference. Two passes kept on an aerial score had glass floating past the ends of their walls, and only the street shots showed it.
 
 - **Rebuild a front on its measured planes,** where its outline came from a trace. Three fronts rebuilt this way gained 1.5 to 4 points, and one gained 2.9 on materials through its shadows alone.
 - **Place piers and bays where the photo's light and dark columns stand,** and repeat the measured bay on fronts with no photo. A kit placed by measurement gained where one placed by a guessed rhythm drew edges the photo lacks.
 - **Keep relief inside the measured outline:** step the body back and let the kit stand up to the outline, so shape holds while lines rise.
 - **Build each opening as a module of its type:** frame, leaves, glazing bars, glass in a reveal, sill and hood. Every window as a detailed module gained 10.6 points on one building.
+- **Check each kit parameter's unit on one placed module before placing it at scale:** render one module in a close shot and measure it against its wall. One kit read an opening's width per light where the plan gave the whole opening's width, so 203 wide windows and 62 shopfronts stood wider than their walls from the first checkpoint on.
 - **Split a front into elements, each with its own measured size,** before any tuning: each bay as an element gained 15.9 on one front.
 - **One element type per pass.** A pass that bundled coffers, walls, materials and pavilions lost, and one cause on the next front gained.
 
 - [ ] Landmark: each front's axes, bay widths and storey heights are read from a rectified photo and written in the facts.
 - [ ] Ordinary blocks: each street's bay width, storey height and opening types are read from its street photo, and the facade kit repeats them on every block of that street.
 - [ ] Each opening type is a module, and each module is placed by count, phase and spacing.
-- [ ] Each front has a street-level review camera before its first facade pass. An aerial crop is too coarse to pass a front on the visual gate; one front passed only on an aerial crop still waits for its street shot.
+- [ ] Each front has a street-level review camera before its first facade pass, and each facade pass is judged first on its eye-level shots. An aerial crop is too coarse to pass a front on the visual gate.
+- [ ] Each kit module was placed once and measured in a close shot, and its parameters' units are written in the kit.
 - [ ] A photo view scores each front's lines, and each element pass names the views that will fall, when views rendered from the mesh disagree with the photos.
 
 ### Roofs
