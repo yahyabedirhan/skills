@@ -39,7 +39,9 @@ It walks the stages one building at a time, and its bar is the bar building of i
 - **Keep a group of blocks as a set of objects.** One shared builder takes a filter per object; each object's fronts live in its own facts, and the group reads them by reference, so every fact has one home.
 - **Move a building out of a group by moving its facts,** and check that the group's build is byte-equal before and after the move.
 - **Share a capture by reference:** an object's manifest names the source capture's path and gives it the object's own view id. Copy no image between objects.
+- **Start every building object from one generator,** a script that writes the folder, brief, facts, parts, notes, scorecard and builder entry from the block's id, so the tenth object costs minutes. One builder made six objects for eleven blocks this way.
 - **Make one collection per part in the builder,** named by the part, before a part tree is planned on it. A part tree written ahead of a builder that makes one collection per block has no part ruler.
+- **Match a group object's masks to what it builds.** Where a row's masks hold attached neighbours that the object does not build, build them or take them out of the masks as a ruler step, before a pass is scored on those views.
 - **Record each object in `<building-ledger>`,** so the next building is planned on the last ones' time and cost.
 
 ## Stages
@@ -101,6 +103,7 @@ Where no photo of a front can be kept, a Street View screenshot of it is the fro
 - [ ] Ordinary blocks: the group has mesh views from four sides and above, and one street photo per street for the facade kit's bays, storeys and colours. A block needs no photo of its own.
 - [ ] Each building has a top-down reference, from a municipal orthophoto first, such as İBB's, for its roof outline and rooftop furniture, its footprint, setbacks and yard. It is registered to the city mesh before any score uses it.
 - [ ] Before planning on a satellite view, the block is checked in it: some city blocks are blurred whole, and the mesh's top view is then the only roof reference.
+- [ ] Each block's street visibility is checked before a street front is planned for it: a block that stands behind a frontage has no street view, and its fronts are scored from the air or recorded as a gap.
 - [ ] Each screenshot of Street View or a satellite view is one view, taken in a browser, with its place, heading, capture date and attribution recorded in the manifest. It may be a reference and a score view. No bulk download and no tile API.
 - [ ] Every photo camera that a front is measured or scored through is tested on points measured apart from the model: a second depth, or a symmetric form off the solve plane.
 - [ ] Each photo's time is checked against its own shadows, and each photo view has its own fitted light.
