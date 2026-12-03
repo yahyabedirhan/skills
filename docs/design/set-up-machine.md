@@ -32,7 +32,7 @@ Everything about one harness sits in `harnesses/<harness>/` and `references/<har
 - **Setup source**: anything the skill reads to set up a machine, named in the **source list**, `~/.config/agents/sources.toml`, in order. Any number of sources, or none. `sources.Source` holds one.
 - **Machine record**: `~/.config/agents/sources/<name>/setup/`, the default-pattern files the agent recorded for one source on this machine, read in its source's list position; a record's file replaces the source's file of the same name.
 - **Default pattern**: the `setup/` files, each optional, and how sources combine, in `skills/set-up-machine/references/setup-source.md` > 'Default pattern'.
-- **Instruction topic**: one `[[topic]]` of a `setup/instructions.toml`, with an `id` unique across all sources and records, a `section`, a `title` where the section needs one, and its Markdown `text`. `instructions.Topic` holds it.
+- **Instruction topic**: one `[[topic]]` of a `setup/instructions.toml`, with an `id` unique across all sources and records, a `section`, a `title` where the section needs one, its Markdown `text`, and optional `os` and `target` arrays that limit it to some machines. `instructions.Topic` holds it, and `sources.Setup.applies` decides whether this machine gets it.
 - **Shared file composition**: the complete shared file, from the fixed parts and roles in `global-instructions.toml`, the topics and roles of every source, and two rows per source from the source list. `instructions.render` builds it; `compose.py` prints it and `verify.py` compares the machine's file with it.
 - **Combined setup**: what every source and record asks for together, by the combine rules of 'Default pattern'. `sources.Setup` holds it, with its problems and notes.
 - **Problem**: one finding with a stable code; `problems.Problem` holds it, and every script prints it the same way.
@@ -116,7 +116,8 @@ skills/set-up-machine/
 agent
   Inspect   read the source list; read each source as Source reading says, proposing a machine record
             for one without setup/; read each references/<h>.md for each harness found;
-            ask once per optional install group this machine hasn't answered (machine.json)
+            ask once per optional install group this machine hasn't answered, and once for its
+            target, local or remote, when something names one (machine.json)
   Compose   compose.py instructions; on a problem, fix the source with its fix and rerun; ask only for a judgement
   Diff      the shared file against the composed file; per harness: shared file link or copy, own instructions, rule entries, hook wiring,
             memory off, declared config keys, plugins, skills and commands from installs.json

@@ -12,7 +12,11 @@ It reads the machine and writes nothing. The steps:
    - setup: names every source; the source list and the default-pattern files are readable and
      combine, and the shared global instructions file (`~/.config/agents/AGENTS.md`) equals what
      `compose.py instructions` prints, through the same function, so nothing is derived twice;
-     a gap when an optional install group has no answer in `~/.config/agents/machine.json`.
+     a gap when an optional install group has no answer in `~/.config/agents/machine.json`, or
+     when a topic or install entry names a `target` and that file records none for this machine.
+     The composed file is per machine, by each topic's `os` and `target`: the file was written
+     from `compose.py instructions` on this machine, and the check composes it again from the
+     same platform and `machine.json`, so it compares like with like.
      It checks structured data and drift only: what a source holds and whether it fits the source's
      purpose is the agent's judgement, and no check reads it;
    - rules: every sample of every rule-table row and personal permission gets its row's
@@ -111,6 +115,13 @@ def setup_line(ctx) -> tuple:
     if setup.unanswered():
         gaps.append(f"this machine hasn't answered the optional groups {', '.join(setup.unanswered())} in "
                     f"{sources.MACHINE}: ask the user once")
+    # A machine with no recorded target leaves out every topic and plugin that names one, so the gap
+    # names them: the user sees what the machine is missing until they say whether it is local or remote.
+    targeted = [f"topic `{i}`" for i in instructions.targeted_topics(setup)] + setup.targeted()
+    if setup.target is None and targeted:
+        gaps.append(f"this machine has no `target` in ~/{sources.MACHINE}, so what names one is left out "
+                    f"({', '.join(targeted)}): ask the user once whether this machine is local or remote, "
+                    "and record it")
     notes = [f"note: {n.source}: {n.text}" for n in setup.notes]
     if not setup.sources:
         text = "the source list names no source, so the shared file is its own source"

@@ -1873,3 +1873,23 @@ The spec is "Spec: every harness and project is set up and audited from the skil
   - The cloud bootstrap takes the setup repo and any number of other sources, attached and cloned in order.
   - Grok Bot's instructions lock holds one commit per source name, `shas`; a lock from before is rewritten on the next apply.
   - `/maintain-environment` has one 'Source creation' procedure for any source, and chooses a change's source by the person's own rules.
+
+## 2026-12-03: a topic takes `os` and `target`, and each machine records its target
+
+- **Status:** accepted
+- **Context:** A source added a rule that tells agents to run a backup command. The tool is macOS-only and is installed only on the user's own Mac. Every topic reached every machine, so the rule also reached Linux cloud sessions and servers that lack the tool. `installs.json` entries already took `os` and `target`, but no script could read `target`, since no script can tell a local machine from a remote one.
+- **Options:**
+  - Scope the rule in its wording, such as "on the Mac only". Rejected: every machine still loads the rule, and each agent must judge whether it applies, which is the guess the rule should remove.
+  - Give topics the same optional `os` and `target` arrays that `installs.json` entries take, and record each machine's target once.
+- **Choice and why:** Topic keys, with one vocabulary for topics and installs.
+  - `os` takes `macos` and `linux`, matched against the platform through the same code that matched plugins.
+  - `target` takes `local` and `remote`. Each machine records its own as `"target"` in `~/.config/agents/machine.json`, beside its group answers. Inspect asks the user once, as for an optional group.
+  - A topic that names a `target` on a machine with no recorded target is left out. The rule is about something that machine may lack, so leaving it out is the safer error. `verify.py` reports it as a `gap` on its `setup` line, and `compose.py` prints a note.
+  - The values are checked on every machine. A wrong value is `bad-field`, naming the topic, so a typo can't drop a topic without notice. No new error code was needed.
+  - The Claude Code cloud bootstrap records `"target": "remote"`, and keeps the other keys. On a Cursor cloud VM, the agent records it without asking.
+  - Plugins in `installs.json` now take `target` too. The reason they didn't, that `verify.py` couldn't tell local from remote, is gone, and `Setup.applies` serves both.
+- **Consequences:**
+  - The shared file is per machine. `verify.py` composes it again on the same machine, from the same platform and `machine.json`, so the comparison stays exact.
+  - Any machine whose sources name a `target`, in a topic or an install entry, gets a `setup` gap until it records its target. This includes machines whose `installs.json` commands already named one.
+  - A machine that runs an older copy of the skill refuses a topic with `os` or `target` as `unknown-key`. So a source can use the keys only after the skill update reaches its machines.
+  - `installs.json` still doesn't check its own `os` and `target` values; only topics and `machine.json` are checked.

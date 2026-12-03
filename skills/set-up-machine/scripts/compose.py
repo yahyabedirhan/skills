@@ -15,8 +15,11 @@ its machine record, `<home>/.config/agents/sources/<name>/setup/`; `--home` defa
 a NAME the list doesn't have is added at the end. The list still fills each source's two rows.
 It reads and never writes.
 
-Output: the text on stdout. Each note, a source the agent reads by judgement, goes to stderr and
-never fails the run. On an error it prints each one to stderr with its code, source, file, place,
+The shared file is per machine: a topic's optional `os` and `target` are matched against this
+machine's platform and the `target` in `<home>/.config/agents/machine.json`.
+
+Output: the text on stdout. Each note, such as a source the agent reads by judgement or a topic left
+out because this machine has no recorded target, goes to stderr and never fails the run. On an error it prints each one to stderr with its code, source, file, place,
 error, expected value, fix and contract section, prints nothing to stdout, and exits 1.
 `--json` prints one object on stdout instead: {"ok", "output", "errors", "notes"}, with the same
 fields. `references/setup-source.md` > 'Error codes' lists the codes. Python 3.11+, for tomllib.
@@ -36,7 +39,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from setupmachine import instructions, sources  # noqa: E402
 from setupmachine.harnesses import ENVIRONMENTS  # noqa: E402
-from setupmachine.errors import SourceError  # noqa: E402
+from setupmachine.errors import Note, SourceError  # noqa: E402
 
 
 def main() -> int:
@@ -65,6 +68,13 @@ def main() -> int:
                                 "add a source to the list, or keep the shared file as its own source"))
     if not errors and args.what == "instructions":
         output, errors = instructions.shared_file(setup)
+        # The output is for this machine: a topic whose `target` this machine hasn't recorded is left out.
+        # The note says so, so the agent asks for the target instead of reading the output as complete.
+        left_out = instructions.targeted_topics(setup) if setup.target is None else []
+        if left_out:
+            setup.notes.append(Note("machine", f"~/{sources.MACHINE} records no `target`, so the topics "
+                                    f"{', '.join(left_out)} are left out: ask the user once whether this machine "
+                                    "is local or remote, and record it", instructions.SECTION))
     elif not errors:
         installs = sources.combined_installs(setup, ENVIRONMENTS, errors)
         output = json.dumps(installs, indent=2) + "\n"

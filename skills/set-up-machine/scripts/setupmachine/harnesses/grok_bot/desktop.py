@@ -104,10 +104,11 @@ def sources(ctx) -> list:
 
 
 def facts(path: Path) -> tuple:
-    """What user memory holds from one `setup/instructions.toml`: its roles, and each topic's id, title and text."""
+    """What user memory holds from one `setup/instructions.toml`: its roles, and each topic's id, title and text,
+    with its `os` and `target`, since a change to which machines a topic reaches changes what memory holds."""
     loaded = load(path)
     return (tuple(loaded.errors), tuple(sorted(loaded.roles.items())),
-            tuple((t.id, t.title, t.text) for t in loaded.topics))
+            tuple((t.id, t.title, t.text, tuple(t.os or ()), tuple(t.target or ())) for t in loaded.topics))
 
 
 def _same(source: Path, then: str) -> bool:
