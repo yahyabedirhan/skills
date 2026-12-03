@@ -17,7 +17,9 @@ and the agent records their effect in the machine record. The default-pattern fi
 - `setup/harnesses.json`: where each harness's own instructions and declared config are;
 - `setup/releasing.md`: shared release rules, which set-up-project reads, not this module.
 
-It also reads this machine's answers about optional install groups, `~/.config/agents/machine.json`.
+It also reads `~/.config/agents/machine.json`, what this machine answered once: its answers about
+optional install groups, and its `target`, `local` or `remote`. No script can tell a laptop from a
+server, so the target is recorded, and an entry or topic that names a `target` is matched against it.
 
 The steps: read the source list, find each clone and record, read each default-pattern file that exists,
 combine them by the rules in `references/setup-source.md` > 'Default pattern', and record one `SourceError`
@@ -50,7 +52,9 @@ SOURCE_LIST = Path(".config/agents/sources.toml")
 OLD_POINTER = Path(".config/agents/source.md")  # read only to propose the source list
 RECORDS = Path(".config/agents/sources")  # a source's machine record is RECORDS/<name>/setup/
 SHARED = Path(".config/agents/AGENTS.md")
-MACHINE = Path(".config/agents/machine.json")  # this machine's answers: {"groups": {"<group>": true | false}}
+# This machine's answers: {"groups": {"<group>": true | false}, "target": "local" | "remote"}
+MACHINE = Path(".config/agents/machine.json")
+TARGETS = ("local", "remote")
 DEFAULT_PATTERN = ("instructions.toml", "permissions.json", "installs.json", "harnesses.json", "releasing.md")
 HARNESS_SECTION = "## Instructions"
 OSES = {"macos": "darwin", "linux": "linux"}
@@ -102,6 +106,8 @@ class Setup:
     installs: dict = field(default_factory=dict)  # every `installs.json` combined, or {} without one
     groups: dict = field(default_factory=dict)  # {group name: its `installs.json` definition}
     answers: dict = field(default_factory=dict)  # {group name: true | false}, from `machine.json`
+    target: str | None = None  # `local` or `remote`, from `machine.json`; None until the machine records it
+    machine: dict = field(default_factory=dict)  # `machine.json` as read, {} when missing or malformed
     # {harness: {"instructions" | "config": Path, "environments": {env: {"instructions" | "config": Path}}}}
     harness_files: dict = field(default_factory=dict)
 
@@ -169,11 +175,26 @@ class Setup:
         """The `installs.json` entries of one kind, such as `skills`, that this machine takes."""
         return [e for e in self.installs.get(kind, []) if self.wanted(e)]
 
-    def plugins(self, harness: str) -> list:
-        """The `installs.json` plugin entries for this harness that apply to this machine's OS and groups."""
+    def applies(self, entry: dict) -> bool:
+        """Whether an `installs.json` entry or an instructions topic reaches this machine, by its optional
+        `os` and `target` arrays: both must match, and a field left out, or empty, matches every machine.
+        `os` is matched against `sys.platform`. `target` is matched against `machine.json`; with no target
+        recorded yet, an entry that names one is left out, since it is about something a machine of the
+        other kind may lack, and `verify.py` asks for the target as a gap."""
         here = "darwin" if sys.platform == "darwin" else "linux"
-        return [e for e in self.entries("plugins")
-                if harness in e["harnesses"] and (not e.get("os") or any(OSES.get(o) == here for o in e["os"]))]
+        if entry.get("os") and not any(OSES.get(o) == here for o in entry["os"]):
+            return False
+        return not entry.get("target") or self.target in entry["target"]
+
+    def targeted(self) -> list:
+        """Where `installs.json` names a `target`, such as `installs.json commands[0]`: these, and the topics
+        that name one, need this machine's target."""
+        return [f"installs.json {kind}[{i}]" for kind in INSTALL_KINDS
+                for i, e in enumerate(self.installs.get(kind, [])) if isinstance(e, dict) and e.get("target")]
+
+    def plugins(self, harness: str) -> list:
+        """The `installs.json` plugin entries for this harness that apply to this machine's OS, target and groups."""
+        return [e for e in self.entries("plugins") if harness in e["harnesses"] and self.applies(e)]
 
     def file(self, harness: str, kind: str, env: str | None = None) -> Path | None:
         """The environment's own file when a `harnesses.json` names one, else the harness's shared one."""
@@ -192,7 +213,7 @@ def load(home: Path, table: list, harness_ids) -> Setup:
     setup.rows = _personal_rows(setup.paths("permissions.json"), table, setup.errors)
     setup.installs = combined_installs(setup, harness_ids, setup.errors)
     setup.groups = {g["name"]: g for g in setup.installs.get("groups", [])}
-    setup.answers = _answers(home / MACHINE, setup.errors)
+    setup.answers = _answers(setup.machine, home / MACHINE, setup.errors)
     for layer, path in setup.paths("harnesses.json"):  # in list order, so a later source's file wins
         _merge_files(setup.harness_files, _harness_files(layer, path, dict(harness_ids), setup.errors))
     return setup
@@ -208,6 +229,9 @@ def read_sources(home: Path, overrides: dict | None = None) -> Setup:
     so a composition from another checkout describes this machine."""
     setup, overrides = Setup(home=home, list_path=home / SOURCE_LIST), overrides or {}
     listed = _read_list(setup, bool(overrides))
+    # `machine.json` is read here, not in `load`, since `compose.py` composes the shared file from this
+    # Setup alone, and the topics a machine gets depend on its target.
+    setup.machine, setup.target = _machine(home / MACHINE, setup.errors)
     for source in setup.sources:
         if source.name in overrides:
             source.clone = Path(overrides[source.name]).expanduser().resolve()
@@ -542,13 +566,29 @@ def _installs(paths: list, harness_ids: set, errors: list, roles: dict | None = 
     return {kind: items for kind, items in merged.items() if items}
 
 
-def _answers(path: Path, errors: list) -> dict:
-    """This machine's answers about optional groups, from `machine.json`; {} when the file is missing.
-    An answer for a group no `installs.json` defines any more is kept, so a group that comes back isn't asked again."""
+def _machine(path: Path, errors: list) -> tuple:
+    """(`machine.json` as an object, this machine's target or None). A missing file is {} and no target.
+    A malformed file, or a target other than `local` or `remote`, is an error, and the target is None,
+    so what names a target is left out rather than guessed. Other keys, such as `groups`, are read by
+    their own functions, so the file can grow without this one changing."""
     if not path.is_file():
-        return {}
+        return {}, None
     data = _json(path, None, errors, INSTALLS)
-    answers = data.get("groups", {}) if data else {}
+    if not data:
+        return {}, None
+    target = data.get("target")
+    if target is not None and target not in TARGETS:
+        errors.append(SourceError("bad-field", "machine", str(path), "`target`", f"`target` is {target!r}",
+                                "`\"local\"` for the machine the user sits at, `\"remote\"` for a server or cloud session",
+                                INSTALLS, "set `target` to local or remote, after asking the user which this machine is"))
+        target = None
+    return data, target
+
+
+def _answers(data: dict, path: Path, errors: list) -> dict:
+    """This machine's answers about optional groups, from `machine.json` as `_machine` read it; {} without any.
+    An answer for a group no `installs.json` defines any more is kept, so a group that comes back isn't asked again."""
+    answers = data.get("groups", {})
     if not isinstance(answers, dict) or not all(isinstance(v, bool) for v in answers.values()):
         errors.append(SourceError("bad-field", "machine", str(path), "`groups`", "an answer isn't true or false",
                                 "`groups` mapping each group name to true or false", INSTALLS,

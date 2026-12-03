@@ -119,6 +119,12 @@ text = """
   - `section`: `agreement` for the Working agreement, `glossary` for the Glossary, `tool-glossary` for a tool glossary after the Environment defaults table, or `workflow` for the Personal workflow.
   - `title`: required for `tool-glossary` and `workflow`, where the topic is composed as `### <title>`; absent for `agreement` and `glossary`, whose topics are joined by a blank line under their section.
   - `text`: the topic's Markdown body, copied as it is, without its surrounding blank lines.
+  - `os` and `target`: optional arrays that limit the topic to some machines, with the words and meaning they have in `setup/installs.json`. Use them for a rule about a tool only some machines have, such as a backup command on the user's Mac: `target = ["local"]` and `os = ["macos"]`.
+- **Topics for some machines:** a topic applies when both its `os` and its `target` match this machine; a field left out matches every machine. `os` is matched against the machine's platform, and `target` against the `target` in `~/.config/agents/machine.json`, as `setup/installs.json` > `target` and `os` says.
+  - A topic that doesn't apply is left out of this machine's shared file. So the shared file is per machine, and `verify.py` compares it with `compose.py instructions` run on the same machine.
+  - **When a topic names a `target` and `machine.json` records none:** the topic is left out until the target is recorded, since it is about something the machine may lack. `compose.py` says so in a note, and `verify.py` reports it on its `setup` line as a `gap`.
+  - A value that isn't a non-empty array of those words is `bad-field`, naming the topic, on every machine, so a typo can't quietly drop a topic.
+  - A topic id is unique across all sources whatever its `os` and `target`, so a source is valid on every machine.
 - **Comments:** notes, such as why a role has its value, stay in the source; nothing composes them.
 - **The old format,** `setup/instructions.md`, is never read. A source that still has it is the error `old-instructions-md`.
 - There are no modes to extend, override or reorder another source's topic: a topic lives in one file.
@@ -185,12 +191,15 @@ Without the file in any source, set-up-machine installs `<skills-repo>`.
   - Tool lists come from `setup/permissions.json` and the rule table: a deny or allow row that names this entry's server supplies the tools. Leave `enabled_tools` and `disabled_tools` unset when a row already names the tool.
   - A Pi bundle names an installable package and only the `pi` harness: `npm:<name>@latest`, `git:<host>/<owner>/<repo>`, or an `https://` Git URL, with no `marketplace`. Refuse a Pi source on an entry that names another harness, a `<plugin>@<marketplace>` source on one that names `pi`, and two entries for the same Pi extension.
   - `kind: "mcp"`: a standalone MCP server. `server` is the entry the harness's config takes, with a `url`, or a `command` and its `args`.
-  - An optional `os` works as below; `target` isn't taken, since `verify.py` can't tell a remote machine from a local one.
+  - An optional `os` and `target` work as below; `verify.py` checks only the plugins that apply to this machine.
   - Each harness reference's **Plugins** section says how it gets each kind, or names the gap.
 - **`commands`:** each entry has a `name`, a `check` and an `install`. Run each as written, as a shell command in the home folder, never wrapped in `sh -c`, since the rule table's `shell-inline-command` row refuses that.
-- **`target` and `os`:** optional arrays on any entry. `target` takes `local`, the machine the user sits at, and `remote`, a machine Inspect treats as remote or headless. `os` takes `macos` and `linux`. An entry applies when both match this machine; a field left out matches every machine. An entry that doesn't apply is an `n/a` line naming the field.
+- **`target` and `os`:** optional arrays on any entry. `target` takes `local`, the machine the user sits at, and `remote`, a remote or headless machine, such as a VPS or a cloud session. `os` takes `macos` and `linux`. An entry applies when both match this machine; a field left out matches every machine. An entry that doesn't apply is an `n/a` line naming the field.
+  - No script can tell a local machine from a remote one, so each machine records its target once, in `~/.config/agents/machine.json`, as `"target": "local"` or `"target": "remote"`, beside its `groups` answers. Any other value is `bad-field`.
+  - **When an entry or a topic names a `target` and `machine.json` records none:** in Inspect, ask the user once whether this machine is local or remote, and record the answer in `machine.json` with the diff. Until then, what names a target is left out, and `verify.py` reports it on its `setup` line as a `gap`.
+  - A cloud session is always `remote`: the Claude Code cloud bootstrap records it, and on another cloud environment the agent records it without asking.
 - **`groups`:** named sets of entries, each defined once with a `name`, `optional` (true or false) and a `summary`. Any entry may name one group in `group`, defined in any source. An entry outside a group, or in a group whose `optional` is false, applies to every machine its `target` and `os` match.
-  - An optional group installs only on a machine whose user said yes to it. Each machine keeps its answers in `~/.config/agents/machine.json`, as `{"groups": {"<group>": true}}`.
+  - An optional group installs only on a machine whose user said yes to it. Each machine keeps its answers in `~/.config/agents/machine.json`, as `{"groups": {"<group>": true}, "target": "local"}`.
   - **When an optional group has no answer on this machine:** in Inspect, ask the user once per group, naming the group, its `summary` and its entries, and record the answer in `machine.json` with the diff. Until then `verify.py` reports the group on its `setup` line as a `gap`.
   - An entry of a group this machine said no to is an `n/a` line naming the group. Nothing installed is removed: a group the user drops later leaves its installs for the user to remove.
 - **Placeholders:** any string value in an entry, such as a skills `source` or a command's `check` and `install`, may name a role as `<role>`. A script replaces it with the role's value before it checks or uses the entry, and `compose.py installs` prints the replaced list.

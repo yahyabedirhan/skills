@@ -10,10 +10,13 @@ The steps:
 
 1. `load` reads one file and records a `SourceError` for each thing it refuses.
 2. `merge_errors` refuses a topic id or a role that two files both have, naming both.
-3. `compose` puts the parts in their fixed order and returns the complete file text.
+3. `shared_file` keeps only the topics that apply to this machine: a topic's optional `os` and
+   `target` arrays work as an `installs.json` entry's do, and `sources.Setup.applies` decides.
+4. `compose` puts the parts in their fixed order and returns the complete file text.
 
-`shared_file` runs the three for a loaded `sources.Setup`; `compose.py instructions` prints its
-text, and `verify.py` compares the machine's shared file with it. Nothing here writes a file.
+So the composed file is per machine. `compose.py instructions` prints its text, and `verify.py`
+compares the machine's shared file with it; both run on the same machine and read the same
+`machine.json`, so they compare like with like. Nothing here writes a file.
 
 It needs Python 3.11+ for `tomllib`. On an older Python, `load` records that as an error instead of
 failing the import, since the pre-tool hook imports the harness modules on Python 3.9 and never reads TOML.
@@ -42,7 +45,10 @@ HEADINGS = {"agreement": "## Working agreement", "glossary": "## Glossary", "too
 TITLED = {"tool-glossary", "workflow"}  # sections whose topics are composed as `### <title>`
 DEFAULTS = "## Environment defaults"
 TOP_KEYS = {"version", "roles", "topic"}
-TOPIC_KEYS = {"id", "section", "title", "text"}
+TOPIC_KEYS = {"id", "section", "title", "text", "os", "target"}
+# The values a topic's `os` and `target` arrays take: the same words, and the same meaning, as an
+# `installs.json` entry's, so one vocabulary scopes both.
+SCOPES = {"os": ("macos", "linux"), "target": ("local", "remote")}
 SOURCE_ROW_KEYS = ("repo-what", "repo-when-none", "path-what", "path-when-none")
 # A role name that only a source row may have: `<name>-repo` or `path-to-<name>-repo`.
 SOURCE_ROLE = re.compile(r"(path-to-)?[a-z0-9][a-z0-9-]*-repo")
@@ -83,6 +89,8 @@ class Topic:
     title: str | None
     text: str
     path: Path
+    os: list | None = None  # the OSes the topic applies to, from SCOPES["os"]; None for every OS
+    target: list | None = None  # `local`, `remote` or both; None for every machine
 
 
 @dataclass
@@ -185,7 +193,7 @@ def load(path: Path, shape: Shape | None = None, source: str = "") -> Loaded:
             where = f"topic `{entry['id']}`"
         before = len(loaded.errors)
         for key in sorted(set(entry) - TOPIC_KEYS):
-            error("unknown-key", where, f"unknown key `{key}`", "only id, section, title and text",
+            error("unknown-key", where, f"unknown key `{key}`", "only id, section, title, text, os and target",
                     f"remove `{key}`")
         topic_id, section, title, text = (entry.get(k) for k in ("id", "section", "title", "text"))
         if not isinstance(topic_id, str) or not topic_id:
@@ -206,10 +214,25 @@ def load(path: Path, shape: Shape | None = None, source: str = "") -> Loaded:
         if not isinstance(text, str) or not text.strip():
             error("bad-field", where, "the topic has no `text`", "a non-empty `text`",
                     "add the topic's Markdown as `text`, or remove the topic")
+        # `os` and `target` are checked here, on every machine, so a typo fails everywhere instead of
+        # silently leaving the topic out on the machines whose value it was meant to name. An empty
+        # array is refused too: it would match no machine, which removing the topic says more plainly.
+        for key, allowed in SCOPES.items():
+            value = entry.get(key)
+            if value is None:
+                continue
+            if not isinstance(value, list) or not value or not all(isinstance(v, str) for v in value):
+                error("bad-field", where, f"`{key}` is {value!r}", f"a non-empty array from {', '.join(allowed)}",
+                        f"write `{key} = [\"{allowed[0]}\"]`, or remove `{key}` so the topic reaches every machine")
+            elif set(value) - set(allowed):
+                unknown = ", ".join(sorted(set(value) - set(allowed)))
+                error("bad-field", where, f"`{key}` names {unknown}", f"only {', '.join(allowed)}",
+                        f"use the {key} words `installs.json` uses: {', '.join(allowed)}")
         if len(loaded.errors) > before:
             continue
         seen.add(topic_id)
-        loaded.topics.append(Topic(topic_id, section, title, text.strip("\n").rstrip(), Path(path)))
+        loaded.topics.append(Topic(topic_id, section, title, text.strip("\n").rstrip(), Path(path),
+                                   entry.get("os"), entry.get("target")))
     return loaded
 
 
@@ -307,10 +330,26 @@ def shared_file(setup) -> tuple:
             "read the sources and the current shared file, and record what fits as "
             "~/.config/agents/sources/<name>/setup/instructions.toml in the run's diff"))
     errors += [e for loaded in sources for e in loaded.errors]
+    # Duplicates are checked across every topic, before any is left out, so a source that is valid on
+    # one machine is valid on all of them.
     errors += merge_errors(sources)
     if errors:
         return None, errors
+    for loaded in sources:
+        loaded.topics = [t for t in loaded.topics if setup.applies(vars(t))]
     return compose(sources, setup.source_rows(), shape), []
+
+
+def targeted_topics(setup) -> list:
+    """The ids of the topics, in every source and record, that name a `target`. A machine with no recorded
+    target leaves each one out, so `verify.py` asks for the target when this list isn't empty. A file
+    that doesn't load gives no ids here; the shared file's own check reports its errors."""
+    try:
+        shape = definitions()
+    except InstructionsError:
+        return []
+    return [t.id for layer, path in setup.paths(SOURCE_FILE.name)
+            for t in load(path, shape, layer.label).topics if t.target]
 
 
 def role_values(setup) -> dict:

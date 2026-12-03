@@ -29,7 +29,7 @@ Set up every selected harness and environment from its sources, as [Harnesses](#
 - Each harness's permission entries, from the rule table and the personal permissions.
 - The **pre-tool hook**, `scripts/pre_tool_hook.py`, run before every tool call.
 - The **source list**, when it is missing, and each **machine record** the agent proposes.
-- **This machine's answers** about optional install groups, `~/.config/agents/machine.json`, as `references/setup-source.md` > `setup/installs.json` describes.
+- **This machine's answers**, `~/.config/agents/machine.json`: its optional install groups, and its `target`, `local` or `remote`, as `references/setup-source.md` > `setup/installs.json` describes.
 - Each harness's **declared config**, from the `config` file `setup/harnesses.json` names for it: only the keys that file sets are merged into the harness's own config file, as `references/setup-source.md` > 'Declared config' describes, and every other key stays the user's.
 - The skills and commands `setup/installs.json` lists for this machine, and its **plugins** in each harness it names: the plugins setup area, a plugin bundle or a standalone MCP server per entry.
 - Memory off in every harness.
@@ -63,6 +63,7 @@ Set up every selected harness and environment from its sources, as [Harnesses](#
    - **When a script reports an error:** fix the file in the source with the error's fix and contract section, and run the script again. Ask the user only for a judgement: which source owns a role or a topic, or what to take from a source not in the default pattern. For a source the user doesn't own, put the fix in its machine record. Leave the shared file out of the diff until it renders.
    - **Codex and Pi:** use one resolved Codex config home, and one resolved Pi agent folder, throughout setup and verification.
    - **When `setup/installs.json` has an optional group this machine hasn't answered:** ask the user once per group, with its summary and entries, and record the answer in `~/.config/agents/machine.json` through the diff.
+   - **When a topic or an install entry names a `target` and `machine.json` records none:** ask the user once whether this machine is `local`, the one they sit at, or `remote`, and record it in `machine.json` through the diff. On a cloud session, record `remote` without asking.
    - **When the source list is missing and `~/.config/agents/source.md` exists:** the scripts report `old-source-md`, with the source list to write as the fix. Propose that file as one `added` line, and remove the old pointer in the same diff.
    - **When there is no source list:** ask the user once which sources this machine reads, in order, or none. The diff writes the list, with no source for none, so the next run doesn't ask.
    - **When the source list names no source:** set up the machine without one; the shared file's personal parts are then their own source. Say in the report that `/maintain-environment` can create a source.
@@ -108,7 +109,7 @@ Cursor       FAIL          ok            ok            ok            ok         
 FAIL  Cursor instructions: ~/.cursor/rules/global-instructions.mdc is stale; generate it again
 ```
 
-- **`setup`:** the source list and every default-pattern file of each source and record are readable and combine with no error, and the shared file equals the output of `compose.py instructions`, checked through the same function. It names every source it read, and each note. `n/a` when the source list names none. `gap` when an optional install group has no answer on this machine yet. It checks structured data and drift only, never what a source holds or its purpose.
+- **`setup`:** the source list and every default-pattern file of each source and record are readable and combine with no error, and the shared file equals the output of `compose.py instructions`, checked through the same function. It names every source it read, and each note. `n/a` when the source list names none. `gap` when an optional install group has no answer on this machine yet, or when a topic or install entry names a `target` and `machine.json` records none. The shared file is per machine: a topic's `os` and `target` decide whether this machine gets it. It checks structured data and drift only, never what a source holds or its purpose.
 - **`rules`:** every sample of every rule-table row and personal permission gets its row's answer from the hook.
 - **A row per harness present.** Each cell is `ok`, `FAIL`, `gap` when the harness can't do it or the check can't see it, or `n/a` when the area doesn't apply. The columns:
   - `instructions`: the harness reads the shared file, its own instructions from `setup/harnesses.json` when named, and memory is off;
