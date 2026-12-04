@@ -11,6 +11,7 @@ description = "absolute home directory path; write $HOME instead"
 regex = '''(/Users/|/home/)[A-Za-z0-9._-]+/'''
 [rules.allowlist]
 # The cloud sandbox's own home folder, the same on every cloud session.
+regexTarget = "match"
 regexes = ['''/home/user/''']
 
 [[rules]]
