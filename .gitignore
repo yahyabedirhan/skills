@@ -2,3 +2,6 @@
 .scratch/
 .claude/worktrees/
 __pycache__/
+
+# terms that must never appear in this repository, kept on each machine only
+.gitleaks.local.toml
