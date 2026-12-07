@@ -38,7 +38,7 @@ Each source adds two rows to the Environment defaults table of the shared file, 
 No source sets these rows.
 A source name whose rows would be named like a defined role, such as `skills`, is the error `name-clash`.
 
-A machine reads a source only when its account can clone the source.
+A machine reads a source only when it can clone the source.
 A source that isn't cloned at its `clone` is the error `missing-clone`.
 
 **Source list migration.**

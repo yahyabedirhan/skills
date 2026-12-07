@@ -30,3 +30,14 @@ Before changing a skill, read its decision file in `docs/decisions/`: why the sk
 
 A decision entry has five fields, as `docs/decisions/index.md` shows.
 Before changing `maintain-environment`, `set-up-machine` or `set-up-project`, read its design in `docs/design/`.
+
+## Leak check
+
+- Before the first commit in a clone, run `./scripts/install-hooks.sh`.
+  Every commit then runs gitleaks on the staged changes and on its message.
+- The hooks read `.gitleaks.toml`, and `.gitleaks.local.toml` when it exists.
+  The local file is gitignored and holds terms that must never appear here, so keep it on the machine only.
+- When a hook blocks a commit, remove the finding.
+  Never skip the hook.
+- Before a pull request opens, an agent does a leak review of the whole change and its commit messages.
+  When it finds a leak, rewrite the branch's history so no commit holds it.
