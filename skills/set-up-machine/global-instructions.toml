@@ -66,6 +66,11 @@ name = "handoff-folder"
 what = "where a session saves a handoff, as `<date>-<topic>.md`, outside every repo"
 when-none = "Use `.handoff/` in the repository and keep it out of git."
 
+[[role]]
+name = "object-storage"
+what = "where files are stored as objects, such as backups and large assets"
+when-none = "Ask the user before storing files in any service."
+
 # The What it is and When none columns of each source's two rows, with `{name}` replaced by the source's name.
 # A source's purpose is its owner's to define, in an instruction topic, so these texts name no kind of source.
 [source-rows]

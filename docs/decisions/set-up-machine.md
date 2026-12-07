@@ -1873,3 +1873,11 @@ The spec is "Spec: every harness and project is set up and audited from the skil
   - The cloud bootstrap takes the setup repo and any number of other sources, attached and cloned in order.
   - Grok Bot's instructions lock holds one commit per source name, `shas`; a lock from before is rewritten on the next apply.
   - `/maintain-environment` has one 'Source creation' procedure for any source, and chooses a change's source by the person's own rules.
+
+## 2026-12-04: object storage is a role
+
+- **Status:** accepted
+- **Context:** A person who keeps backups and large assets in one object storage service had no way to name it in the Environment defaults, and an unknown role is an error.
+- **Options:** A workflow topic that names the service. Rejected: the Environment defaults table is where a session looks up which tool fills a job.
+- **Choice and why:** A role, `object-storage`, defined here like every other role. With no value, an agent asks before it stores files in any service.
+- **Consequences:** A setup source may set `object-storage`; the shared file gains one row when one does.
