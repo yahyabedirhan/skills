@@ -16,6 +16,7 @@ Present when `/run/cursor/api.sock` is a socket. That is the VM, so a `--home` f
 - **Agent setup:** the agent applies the setup itself at session start, as on any machine. This skill writes the setup; scripts only enforce and check.
 - **Entry point:** a section of the repo `AGENTS.md` titled "Cursor Cloud specific instructions", Cursor's documented channel for cloud-only instructions ([setup](https://cursor.com/docs/cloud-agent/setup)). This skill doesn't use a `.cursor/CLOUD.md` file: Cursor's docs don't name it, and a test saw no cloud agent load it.
 - **Cloud section:** tells the agent, before other work, to follow this skill for harness `cursor`, environment `cloud`, as a first-time setup or a reconcile; to run `verify.py --harness cursor --env cloud`; and to stop and ask when a step needs more access.
+- **Target:** a cloud VM is remote. When `~/.config/agents/machine.json` records no `target`, the agent records `"target": "remote"` without asking, keeping the file's other keys, so topics and entries for the user's local machine stay off the VM.
 - **Cloud instructions file:** the file the key `setup/harnesses.json` > `harnesses` > `cursor` > `environments` > `cloud` > `instructions` names. The agent follows its `## Instructions` lines for the session.
 
 `~/.config/agents/AGENTS.md` is the shared file, written by the agent as on any machine from the output of `scripts/compose.py instructions`, and the `setup` line checks it. Do not append the cloud-only lines to the shared file.

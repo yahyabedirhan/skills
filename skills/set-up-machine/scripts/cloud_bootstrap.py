@@ -3,13 +3,15 @@
 
 A cloud environment's setup script runs as root before Claude Code starts, on whatever repo the session is on.
 At that point only public repos can be cloned: a private repo is reachable only after the agent attaches it with `add_repo`.
-So this script does not set anything up. It writes three files that let the agent do it, as references/claude-code/cloud.md > 'Bootstrap' describes:
+So this script does not set anything up. It writes four files that let the agent do it, as references/claude-code/cloud.md > 'Bootstrap' describes:
 
 1. `~/.config/agents/sources.toml`: the source list, from its arguments: each `<source-repo>` in the order given, then `<setup-repo>` last.
    Each source is named after its repo, lowercased with any other character than a letter, digit or `-` made `-`, and cloned at `/home/user/<repo>`.
    These arguments are the session's only record of which sources it reads and where each clone is: every later script reads the list and never searches.
 2. `~/.claude/CLAUDE.md`: before any other work, attach and clone each other source, attach the setup repo, clone it, run its setup command, and attach any repo that command reports it can't reach.
 3. `~/.claude/settings.json`: an allow rule for exactly that setup command, so auto mode doesn't refuse it. Every other key is kept.
+4. `~/.config/agents/machine.json`: `"target": "remote"`, since a cloud session is never the machine the user sits at.
+   Every other key, such as the `groups` answers, is kept. A topic or install entry with `"target": ["local"]` then stays off the session.
 
 Usage, from the environment's setup script field:
 
@@ -21,7 +23,7 @@ Each `<source-repo>`, also `<owner>/<repo>`, is another source in the source lis
 Each clone is `/home/user/<repo>`, where a cloud session keeps its repos.
 A source the session can't attach or clone is a gap the agent names in its report; the setup goes on without it, and `verify.py` reports the missing clone.
 
-It is safe to run again: it writes the same source list and instructions each time, replacing any list already there, and prints what it wrote. It always exits 0, printing the usage on bad arguments:
+It is safe to run again: it writes the same source list, instructions and target each time, replacing any list already there, and prints what it wrote. It always exits 0, printing the usage on bad arguments:
 a setup script that exits non-zero stops the session from starting, and a session without these files still starts, only without the setup.
 Standard library only.
 """
@@ -89,6 +91,22 @@ Before any other work, set up this session from {sources}:
 
 """ + "".join(f"{i}. {step}\n" for i, step in enumerate(steps, 1)))
 print(f"wrote {claude / 'CLAUDE.md'}")
+
+# This machine's target, merged into a machine.json the image may already have: only `target` is set.
+# No script can tell a local machine from a remote one, so set-up-machine reads the target from this file;
+# a cloud session is always remote, so the bootstrap records it and the agent never has to ask.
+# A malformed file is left as it is, and set-up-machine's verifier then reports it.
+machine = agents / "machine.json"
+try:
+    recorded = json.loads(machine.read_text()) if machine.is_file() else {}
+except ValueError:
+    recorded = None
+if isinstance(recorded, dict):
+    recorded["target"] = "remote"
+    machine.write_text(json.dumps(recorded, indent=2) + "\n")
+    print(f"wrote {machine}: target remote")
+else:
+    print(f"{machine} isn't a JSON object, so no target was written; set-up-machine's verifier reports the file")
 
 # The allow rule, merged into the settings the image may already have: only this one entry is added.
 path = claude / "settings.json"
