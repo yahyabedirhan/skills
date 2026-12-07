@@ -1893,3 +1893,11 @@ The spec is "Spec: every harness and project is set up and audited from the skil
   - Any machine whose sources name a `target`, in a topic or an install entry, gets a `setup` gap until it records its target. This includes machines whose `installs.json` commands already named one.
   - A machine that runs an older copy of the skill refuses a topic with `os` or `target` as `unknown-key`. So a source can use the keys only after the skill update reaches its machines.
   - `installs.json` still doesn't check its own `os` and `target` values; only topics and `machine.json` are checked.
+
+## 2026-12-04: object storage is a role
+
+- **Status:** accepted
+- **Context:** A person who keeps backups and large assets in one object storage service had no way to name it in the Environment defaults, and an unknown role is an error.
+- **Options:** A workflow topic that names the service. Rejected: the Environment defaults table is where a session looks up which tool fills a job.
+- **Choice and why:** A role, `object-storage`, defined here like every other role. With no value, an agent asks before it stores files in any service.
+- **Consequences:** A setup source may set `object-storage`; the shared file gains one row when one does.
