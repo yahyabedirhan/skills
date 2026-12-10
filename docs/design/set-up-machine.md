@@ -116,7 +116,7 @@ skills/set-up-machine/
 agent
   Inspect   read the source list; read each source as Source reading says, proposing a machine record
             for one without setup/; read each references/<h>.md for each harness found;
-            ask once per optional install group this machine hasn't answered, and once for its
+            ask once per optional install group with no default this machine hasn't answered, and once for its
             target, local or remote, when something names one (machine.json)
   Compose   compose.py instructions; on a problem, fix the source with its fix and rerun; ask only for a judgement
   Diff      the shared file against the composed file; per harness: shared file link or copy, own instructions, rule entries, hook wiring,

@@ -1901,3 +1901,14 @@ The spec is "Spec: every harness and project is set up and audited from the skil
 - **Options:** A workflow topic that names the service. Rejected: the Environment defaults table is where a session looks up which tool fills a job.
 - **Choice and why:** A role, `object-storage`, defined here like every other role. With no value, an agent asks before it stores files in any service.
 - **Consequences:** A setup source may set `object-storage`; the shared file gains one row when one does.
+
+## 2026-12-11: an optional group can carry a default
+
+- **Status:** accepted
+- **Context:** Some plugins and skills are wanted on one machine only, such as a vendor's plugin. An optional group asks about them on every machine, and the verifier reports a `gap` until each machine answers.
+- **Options:** Leave such entries out of `installs.json` and install them by hand. Rejected: the source then no longer lists what the machine has.
+- **Choice and why:** An optional group may set `default`, true or false. A machine without an answer takes the default, and nobody is asked. `"default": false` keeps an entry in the source but installs it only where the user asks for it.
+- **Consequences:**
+  - When the user asks for such a group on a machine, Inspect records `true` for it in `machine.json`.
+  - `default` on a group that isn't optional is a `bad-field` error, since it would change nothing.
+  - A group without `default` keeps the ask-once behaviour.
