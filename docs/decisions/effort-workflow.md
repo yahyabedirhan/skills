@@ -1320,3 +1320,13 @@ Older entries keep the skill names of their time, such as `close-effort` and `in
 - **Options:** Keep the review of every effort pull request. Wait only where the project-level instructions say the base waits.
 - **Choice and why:** The agent merges an effort pull request into a branch that doesn't wait, and asks the user in chat, naming the pull request and its base, when it does. The user's review point moves to the release pull request.
 - **Consequences:** `/orchestrating` > 'Settle' and `/settle-effort` read the project-level instructions before the merge. `/settle-effort` now carries the merge guard that [2026-10-01: no merge guard in settle-effort](#2026-10-01-no-merge-guard-in-settle-effort) left to the global "ask before merging" rule, since that rule now leaves the decision to the project.
+
+## 2026-12-10: treehouse v3.1.8 behaviour, from the source
+
+- **Status:** accepted
+- **Context:** Treehouse was updated from v3.1.1 to v3.1.8. The releases since v3.1.0 hold only bug fixes, and every command and flag `/treehouse` names is unchanged.
+- **Options:** None considered.
+- **Choice and why:** `/treehouse` follows the v3.1.8 help and source at `f168807`:
+  - `status` reports a new `locked` state for a slot with a stale `HEAD.lock`, and quarantines an incomplete acquisition beside a recovered entry. `/treehouse` preserves both, as it preserves a damaged entry.
+  - `return` removes the ignored files it seeded from `.worktreeinclude`, from its recorded inventory, and still keeps every other ignored file.
+- **Consequences:** None.
