@@ -5,7 +5,7 @@ description: Lease, list, return and destroy git worktrees with `treehouse`'s pr
 
 # Treehouse
 
-`treehouse` keeps a pool of pre-warmed git worktrees, with dependencies already installed. Lease worktrees autonomously for an authorized task. Return an empty worktree to the pool rather than destroying it, so the next effort finds one ready; destroy only one the pool shouldn't keep. Settlement keeps the calling session's occupied worktree leased and leaves its session host's topology open.
+`treehouse` keeps a pool of pre-warmed git worktrees, with dependencies already installed. Lease worktrees autonomously for an authorized task. Return an empty worktree to the pool rather than destroying it, so the next effort finds one ready; destroy only one the pool shouldn't keep.
 
 1. Check the installed version and help for the operation. For a new effort, use `get --lease --json --lease-holder <effort> -b <branch>` and save the returned `path`, `lease_id` and `lease_holder`. Resolve the path physically and verify its repository and branch before using it. Use the returned identity for later release; a holder label alone can be reused.
 2. Before releasing a worktree, verify its exact canonical path, repository, branch and current lease against that recorded acquisition. Confirm the worktree is clean, preserve any needed ignored files, and prove the branch merged using the invoking workflow's merge proofs. If the original acquisition has no recorded identity, verify ownership before recording the current lease; a current pool listing alone does not authorize adopting someone else's lease.
@@ -25,7 +25,7 @@ description: Lease, list, return and destroy git worktrees with `treehouse`'s pr
 | Need | Command | Notes |
 |---|---|---|
 | A durable worktree for an effort | `treehouse get --lease --json --lease-holder <effort> -b <branch>` | Returns the path and lease identity. |
-| See the pool | `treehouse status --json` | Reports leases and the processes `return` would terminate; it leaves out the caller and processes whose location it can't read. |
+| See the pool | `treehouse status --json` | Reports leases and the processes `return` would terminate. |
 | Give an empty worktree back | `treehouse return <path> --if-lease-id <id> --if-lease-holder <holder>` | Guards the lease; terminates the worktree's processes. |
 | Preview removal for good | `treehouse destroy <exact-path>` | Dry run; `--yes` removes. |
 
@@ -37,11 +37,8 @@ A leased worktree starts on a detached HEAD unless `get` makes its branch. `get 
 
 - A leased worktree is never handed out again or pruned until it is returned.
 - `return` terminates processes with a current directory in the worktree, except the return process and its ancestors, so a return run from an external shell can terminate the calling agent. A declined or unanswered dirty cleanup exits 3 and preserves the lease; other failures can happen after detach or termination.
-- `destroy --yes` executes the removal, and `--include-leased` permits a named leased target. `destroy` has no lease-identity guard: preserve a leased target unless exclusive ownership can be established through execution, and reapply the release checks before removal.
 - `return` removes the ignored files it seeded from `.worktreeinclude`, but keeps every other ignored file, even with `--force`. The next effort that leases the worktree finds them, such as an old `.scratch/` or build output. Copy out what's worth keeping before returning. Use ordinary guarded return for settlement; `--force` discards changes without confirmation and does not make an occupied worktree safe.
-- `destroy` removes everything in the worktree, ignored files included, without warning. Copy out anything worth keeping first.
-- `destroy --include-in-use` terminates processes and `--include-unlanded` permits discarding work. Settlement preserves those targets; these flags do not establish permission to terminate a session or service.
-- Lease guards do not make the separate occupancy check atomic; if safe ownership through execution cannot be established, preserve the target.
+- `destroy --yes` removes everything in the worktree, ignored files included, without warning, so copy out anything worth keeping first. It has no lease-identity guard: `--include-leased` permits a named leased target, so preserve one unless you own it exclusively, and reapply the release checks first. `--include-in-use` terminates processes and `--include-unlanded` discards work; neither gives permission to terminate a session or service.
 
 ## Notes
 
