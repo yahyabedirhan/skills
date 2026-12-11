@@ -45,11 +45,11 @@ Give the user that recap in a few lines, then continue the work here, in the ses
 
 ## 4. Continue its agents
 
-When the continued session is a coordinator or an orchestrator, its agents are often cold too.
-Carry an agent on only when the next step needs it, at the moment it does.
-An agent the work no longer needs, such as a cold agent on a task that was dropped, stays as it is: list it in the recap, so the maintainer can close it or ask for it.
+When the continued session is a coordinator or an orchestrator, its delegate agents, and a coordinator's orchestrators, are often cold too.
+Carry one on only when the next step needs it, at the moment it does.
+One the work no longer needs, such as a delegate agent on a task that was dropped, stays as it is: list it in the recap, so the maintainer can close it or ask for it.
 
-When the work needs an agent the continued session started, or that its brief names, judge it by its transcript's last entry:
+When the work needs a delegate agent or an orchestrator that the continued session started, or that its brief names, judge it by its transcript's last entry:
 
 - **Finished:** nothing left to do. Close its tab.
 - **Working:** it acts on its own. Leave it, and send it your sender prefix so it reports to this session.
@@ -61,8 +61,8 @@ When the work needs an agent the continued session started, or that its brief na
   4. When they match, close the old agent's tab. Its transcript stays on disk.
   5. Send to the new agent's pane id from then on.
 
-Leave every other session alone, including agents another coordinator or orchestrator started.
-A continued orchestrator carries on its own delegates this way; the coordinator carries on only the orchestrator.
+Leave every other session alone, including another coordinator's or orchestrator's delegate agents.
+A continued coordinator carries on its delegate agents and orchestrators this way, and each orchestrator it carries on does the same for its own delegate agents.
 
 The commands per session host:
 
