@@ -11,15 +11,13 @@ Every other session stays as it is, including another coordinator's or orchestra
 Take a delegate agent or an orchestrator that the continued session started, or that its brief names, and judge it by its transcript's last entry:
 
 - **Finished:** close its tab.
-- **Working:** send it your sender prefix, `[<your tab name> · <your pane id>]`, so it reports to this session.
-- **Warm:** idle for less than its harness's prompt cache lasts. Message it with your sender prefix; it continues in place.
+- **Working:** message it, so it reports to this session.
+- **Warm:** message it; it continues in place.
 - **Cold:** replace it:
-  1. Create a tab beside the old one, with the same name, in the old agent's worktree.
+  1. With `<session-host>`, create a tab beside the old one, with the same name, in the old agent's worktree.
   2. Start an agent of the same harness and model there. Its first task is this skill on the old agent's session id, and it reports to this session.
   3. Compare its recap with the end of the old transcript: the goal, what is done, what was in progress and the next step.
   4. When they match, close the old agent's tab. Its transcript stays on disk.
-  5. Send to the new agent's pane id from then on.
+  5. Work with the new agent from then on.
 
 An orchestrator carried on this way does the same for its own delegate agents.
-
-The commands for creating a tab, starting an agent and closing a tab are in `<session-host>`'s reference file, such as [herdr.md](herdr.md) > 'Replace a delegate agent'.
