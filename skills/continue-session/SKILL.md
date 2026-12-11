@@ -7,34 +7,27 @@ argument-hint: "<session id> or its place, such as \"top pane\", \"right tab\" o
 # Continue session
 
 Continue another session's work by reading its transcript, then do the work in this session.
-Send the other session no input and leave it unresumed, so it stays asleep: it is usually a **cold session**, idle longer than its prompt cache lasts, an hour for a Claude Code session and 5 minutes for a harness that documents none, and waking it rebuilds its whole history at full price.
+Send the other session no input and leave it unresumed, so it stays asleep: it is usually a **cold session**, idle longer than its harness's prompt cache lasts, and waking it rebuilds its whole history at full price.
 A session inside that time is **warm**.
 
 ## Parameters
 
 - `<session-host>`: where agent sessions run, e.g. `herdr`, Claude Code Desktop, Codex Desktop.
+- `<harness>`: the program the other session runs in, e.g. Claude Code, Codex, Grok Build.
+
+What differs per session host and per harness, such as its commands, where it keeps transcripts and how long its prompt cache lasts, is in `references/<name>.md`, such as [references/herdr.md](references/herdr.md) and [references/claude-code.md](references/claude-code.md).
+A harness with no reference file counts as cold after 5 minutes.
 
 ## 1. Find the session
 
 - **When the user gives a session id:** use it.
-- **When the user gives a place,** such as "top pane" or "left tab": start from this session's own place, find the target with `<session-host>`'s read-only commands, and read the session id of the agent there.
+- **When the user gives a place,** such as "top pane" or "left tab": start from this session's own place, find the target with `<session-host>`'s read-only commands from its reference file, and read the session id of the agent there.
   - **When the place is a scope,** such as "another workspace": list the agent sessions in it, leave out this session and the shell panes, and pick by title, working directory and status. Ask the user only when more than one still fits.
   - **When the host reports no session id:** take the newest transcript of that pane's harness whose working directory matches the pane's.
 
-The read-only commands per session host:
-
-- **`herdr`:**
-  1. Find this pane: `herdr pane current --current`.
-  2. Find the target pane: `herdr pane neighbor --pane <this pane> --direction <up|down|left|right>` for a neighbour, or `herdr pane list` and `herdr tab list` for one farther away.
-  3. Read the target's session id: the `agent_session` field of `herdr pane get <target pane>`.
-
 ## 2. Read the transcript
 
-Find the transcript on disk, where the session's harness stores it:
-
-- **Claude Code:** `~/.claude/projects/<project>/<session-id>.jsonl`, where `<project>` is the working directory with `/` and `.` turned into `-`.
-- **Codex:** under `~/.codex/sessions/`.
-- **Grok Build:** `~/.grok/agent-host/projects/*/agent-transcripts/<session-id>/<session-id>.jsonl`; the session id finds the project folder.
+Find the transcript on disk where `<harness>`'s reference file says it is kept. Without one, search the harness's folder in the home directory for a file named after the session id.
 
 Start with the last couple of messages, since they usually say where the session left off. Then search the rest rather than reading it whole: the user's requests, the latest tool results and any open decision. Then check the working directory's branch, uncommitted changes and pull requests.
 

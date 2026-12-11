@@ -12,7 +12,7 @@ Take a delegate agent or an orchestrator that the continued session started, or 
 
 - **Finished:** close its tab.
 - **Working:** send it your sender prefix, `[<your tab name> · <your pane id>]`, so it reports to this session.
-- **Warm:** message it with your sender prefix; it continues in place.
+- **Warm:** idle for less than its harness's prompt cache lasts. Message it with your sender prefix; it continues in place.
 - **Cold:** replace it:
   1. Create a tab beside the old one, with the same name, in the old agent's worktree.
   2. Start an agent of the same harness and model there. Its first task is this skill on the old agent's session id, and it reports to this session.
@@ -22,9 +22,4 @@ Take a delegate agent or an orchestrator that the continued session started, or 
 
 An orchestrator carried on this way does the same for its own delegate agents.
 
-## Commands per session host
-
-- **`herdr`:**
-  1. Create the tab: `herdr tab create --cwd <worktree> --label "<old tab name>" --no-focus`.
-  2. Start the agent: `herdr agent start <name> --kind <harness> --pane <the new tab's pane> -- <flags>`.
-  3. Close the old tab: `herdr tab close <old tab>`.
+The commands for creating a tab, starting an agent and closing a tab are in `<session-host>`'s reference file, such as [references/herdr.md](references/herdr.md) > 'Replace a delegate agent'.
