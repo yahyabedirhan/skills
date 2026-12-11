@@ -45,9 +45,11 @@ Give the user that recap in a few lines, then continue the work here, in the ses
 
 ## 4. Continue its agents
 
-When the continued session is a coordinator or an orchestrator, its agents are often cold too, and the work needs them. Carry each one on in a new agent instead of waking it.
+When the continued session is a coordinator or an orchestrator, its agents are often cold too.
+Carry an agent on only when the next step needs it, at the moment it does.
+An agent the work no longer needs, such as a cold agent on a task that was dropped, stays as it is: list it in the recap, so the maintainer can close it or ask for it.
 
-Take each agent the continued session started, or that its brief names, and judge it by its transcript's last entry:
+When the work needs an agent the continued session started, or that its brief names, judge it by its transcript's last entry:
 
 - **Finished:** nothing left to do. Close its tab.
 - **Working:** it acts on its own. Leave it, and send it your sender prefix so it reports to this session.
