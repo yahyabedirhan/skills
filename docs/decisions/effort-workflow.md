@@ -1342,3 +1342,13 @@ Older entries keep the skill names of their time, such as `close-effort` and `in
   The oversight check runs only when the maintainer wants one.
 - **Consequences:** A continued coordinator carries its workers on with `/continue-session`.
 
+## 2026-12-12: delegating gets its own skill
+
+- **Status:** accepted
+- **Context:** `/coordinating` pointed at `/orchestrating` > 'The discipline' and 'Talking to the user', so a coordinator loaded all of `/orchestrating` on every run, its effort lifecycle and notifications included, for the few rules on handing out work.
+  The rules also said a delegate is a sub-agent, though a ticket's work often waits on scripts, takes messages or gets follow-up tasks, which leave a sub-agent's prompt cache cold.
+- **Options:** Keep the pointer. Copy the rules into `/coordinating`. Rejected: the first loads a whole skill for one section, and the second keeps two copies that drift apart.
+- **Choice and why:** A `/delegating` skill holds the rules both roles share: give each delegate one meaningful piece, one ticket or a group of related tickets, triaged first when they need sorting; pick a delegate agent when the work waits, takes messages or gets a follow-up task, and a subagent for one-off work that runs without waiting; and the rules on working with delegates.
+  `/orchestrating` keeps 'Talking to the user' and 'Commit alone', which fit an orchestrator only.
+- **Consequences:** `/coordinating` and `/orchestrating` name `/delegating`, and `/orchestrate-effort` delegates pieces of one or more tickets, one commit per ticket.
+

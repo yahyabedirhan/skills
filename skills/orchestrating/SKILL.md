@@ -1,11 +1,11 @@
 ---
 name: orchestrating
-description: The orchestrator's discipline - delegate the work, trust delegates to build and verify it, and be the user's one contact. Use when coordinating tickets across agents, when asked to orchestrate, or when another skill says to.
+description: The orchestrator's discipline - carry an effort from idea to merged pull request, get it built through delegates, and be the user's one contact. Use when orchestrating an effort's tickets, when asked to orchestrate, or when another skill says to.
 ---
 
 # Orchestrating
 
-As the **orchestrator**, you get an effort built without building it yourself: read the plan, hand each piece to a **delegate**, commit what comes back, and keep the user informed. Keep your own context on coordination, so it has room for the whole effort while each delegate starts fresh on one ticket.
+As the **orchestrator**, you get an effort built without building it yourself: read the plan, hand each piece to a **delegate**, commit what comes back, and keep the user informed.
 
 ## Parameters
 
@@ -67,7 +67,7 @@ The session that hands over finishes its own work cleanly, through `/handover`. 
 
 ### Build
 
-`/orchestrate-with-handoff` picks up the handoff and runs `/orchestrate-effort`, which delegates the tickets to sub-agents in parallel, each building its ticket with `/implement` in its own worktree, integrates each ticket as its own commit, and opens the pull request with `/to-pr` after one branch review. In a project that opts in to QA, a ticket the user can try stays open and goes to them with try-this steps; the merge waits for it only when the spec says "QA: blocking".
+`/orchestrate-with-handoff` picks up the handoff and runs `/orchestrate-effort`, which delegates the tickets in parallel, each piece built with `/implement` in its own worktree, integrates each ticket as its own commit, and opens the pull request with `/to-pr` after one branch review. In a project that opts in to QA, a ticket the user can try stays open and goes to them with try-this steps; the merge waits for it only when the spec says "QA: blocking".
 
 ### Settle
 
@@ -75,17 +75,11 @@ When the pull request's base waits for the user's approval, as the project-level
 
 ### Why two sessions
 
-The thinking session fills its context with debate, dead ends, and prototype output. The builder needs none of it: the spec, tickets, and handoff carry the conclusions. Starting fresh leaves the orchestrator's context free for the long run, and each ticket's delegate starts even fresher, from one ticket file.
+The thinking session fills its context with debate, dead ends, and prototype output. The builder needs none of it: the spec, tickets, and handoff carry the conclusions. Starting fresh leaves the orchestrator's context free for the long run, and each delegate starts even fresher, from its own tickets.
 
 ## The discipline
 
-- **Delegate.** Hand every ticket to a delegate, even a small one. A delegate is a sub-agent unless the skill that started the orchestration says otherwise.
-- **Point, don't restate.** Give a delegate the paths to the ticket and the spec, not a paraphrase of them, because the documents are the source of truth.
-- **Trust the delegate.** A delegate builds, tests and reviews its own ticket, to the review depth its brief sets. Read its report against the ticket's acceptance criteria, and send back only what the report shows is missing or failing.
-- **Keep reviews in the delegate.** Tell delegates to run their reviews synchronously in their own context, because a sub-agent a delegate starts reports to you instead of back to the delegate.
-- **Be the one contact.** Delegates send their questions to you, so the user deals with one agent.
-- **Keep moving.** While one ticket waits on the user, run another that isn't blocked.
-- **Leave nothing running.** When a delegate reports, stop anything it left running, such as dev servers, preview and browser tabs or background tasks, unless its report names it with a reason. Sweep your own the same way before telling the user a run is finished.
+- **Delegate.** Hand out the work with `/delegating`.
 - **Commit alone.** Run each commit and each push as its own call, never chained with cleanup: a permission check that refuses one part refuses the whole chain, and the refusal then looks like a refused commit. Move what a delegate leaves behind into `.scratch/`, and put every record where `folder-standard.md` says.
 
 ## Talking to the user
