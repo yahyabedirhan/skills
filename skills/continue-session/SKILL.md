@@ -6,8 +6,8 @@ argument-hint: "<session id> or its place, such as \"top pane\", \"right tab\" o
 
 # Continue session
 
-Continue another session's work as a **silent reader**: read its transcript, then do the work in this session, and send the other session nothing.
-It is usually a **cold session**, idle longer than its prompt cache lasts, an hour for a Claude Code session and 5 minutes for a harness that documents none: any input wakes it and rebuilds its whole history at full price.
+Continue another session's work by reading its transcript, then do the work in this session.
+Send the other session no input and leave it unresumed, so it stays asleep: it is usually a **cold session**, idle longer than its prompt cache lasts, an hour for a Claude Code session and 5 minutes for a harness that documents none, and waking it rebuilds its whole history at full price.
 A session inside that time is **warm**.
 
 ## Parameters
