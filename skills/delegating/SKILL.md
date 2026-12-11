@@ -32,7 +32,7 @@ Pick a delegate agent's harness and model by the task.
 
 Set each piece's review depth in its brief, by what a mistake in it would cost, since every review loop slows the work:
 
-- **When a mistake would be costly or hard to undo, such as in security or infrastructure:** give the piece its own review loop: a separate, fresh agent reviews it, and the findings go back to the delegate, which improves its work in its own loop.
+- **When a mistake would be costly or hard to undo:** give the piece its own review loop: a separate, fresh agent reviews it, and the findings go back to the delegate, which improves its work in its own loop.
 - **When a mistake would be cheap to catch and undo, such as in a fast prototype or an easily reverted change:** give the piece no review of its own. Once the delegates finish, start one review over their combined work.
 
 ## Working with delegates
