@@ -134,9 +134,9 @@ This section explains how the skills in each family work together.
 An **effort**, such as a feature, a new app or a refactor, goes from an idea to a merged pull request in one worktree on one branch.
 A thinking session decides what to build, and a fresh orchestrator builds it, so the builder starts from conclusions instead of debate.
 
-![The effort workflow in five stages: start with init-effort, thinking with grilling, to-spec and to-tickets, handover with handover and handoff, build with orchestrate-effort and its sub-skills, and settle with settle-effort and settle-session.](docs/diagrams/effort-workflow.png)
+![The effort workflow: a coordinating session above the efforts, then five stages: start with init-effort, thinking with grilling, to-spec and to-tickets, handover with handover and handoff, build with orchestrate-effort, delegating and implement, and settle with settle-effort and settle-session.](docs/diagrams/effort-workflow.png)
 
-The diagram shows the five stages of an effort and the skill that runs each one.
+The diagram shows the coordinator above the efforts, then the five stages of an effort and the skill that runs each one.
 The build stage is highlighted, because that is where the fresh orchestrator takes over.
 Above the efforts, a project's [coordinating](skills/coordinating/SKILL.md) session talks with you on the default branch, hands each effort to an orchestrator and runs the smaller tasks through delegate agents.
 
