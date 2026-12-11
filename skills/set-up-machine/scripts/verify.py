@@ -28,8 +28,8 @@ It reads the machine and writes nothing. The steps:
 4. Print one detail line per FAIL and gap cell.
 5. Exit 1 when any line or cell is FAIL.
 
---harness keeps the rows of one harness, such as `cursor`: each of its environments found on the
-machine. --env keeps one of them, such as `cloud`. A row reads harness / environment: `Cursor / cloud`.
+--harness keeps the rows of one harness, such as `grok-build`: each of its environments found on the
+machine. --env keeps one of them, such as `cloud`. A row reads harness / environment: `Grok Build / cloud`.
 
 --codex-trust-hash prints the trusted_hash Codex needs in `config.toml` for a hook running
 COMMAND, as `references/codex/index.md` > 'Hook wiring' describes. Python 3.11+, for tomllib, and the
@@ -62,7 +62,7 @@ def main() -> int:
     parser.add_argument("--rules", type=Path, default=rules.DEFAULT_TABLE)
     parser.add_argument("--grok-bot-rules", action="store_true",
                         help="print the rule table and personal permissions as Grok Bot Auto-review rules")
-    parser.add_argument("--harness", help="only this harness's rows, such as cursor")
+    parser.add_argument("--harness", help="only this harness's rows, such as grok-build")
     parser.add_argument("--env", help="with --harness, only this environment, such as cli, desktop or cloud")
     parser.add_argument("--codex-trust-hash", metavar="COMMAND", help="print Codex's trusted_hash for this hook command")
     args = parser.parse_args()

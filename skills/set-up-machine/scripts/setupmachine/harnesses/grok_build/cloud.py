@@ -1,11 +1,11 @@
-"""Cursor cloud agents: one VM per run, the hook file at `/agent`, and the repo `AGENTS.md` cloud section,
-as `references/cursor/cloud.md` describes.
+"""Grok Build cloud agents, formerly Cursor's: one VM per run, the hook file at `/agent`, and the repo `AGENTS.md`
+cloud section, as `references/grok-build/cloud.md` describes.
 
 The checks read the repo the agent runs on: the clone of the last source in the source list that is
 cloned. A source the list names that isn't cloned is a `gap`.
 
-The hook payload is Cursor's, so read and write are Cursor's. The project hook
-calls the script with `--harness cursor`.
+The cloud agents run Cursor's engine, so read and write are Cursor's. The project hook
+calls the script with `--harness grok-build --env cloud`.
 """
 from __future__ import annotations
 
@@ -14,11 +14,11 @@ import re
 import shlex
 from pathlib import Path
 
-from . import read as _read, write as _write
+from . import HARNESS, LABEL as _LABEL, read_cursor as _read, write_cursor as _write
 from ...checks import Cell, cell, clone_gaps, na, read_json, skill_problems
 from ...sources import HARNESS_SECTION, section
 
-ID, LABEL = "cursor", "Cursor"
+ID, LABEL = HARNESS, _LABEL
 ENV = "cloud"
 SOCKET = Path("/run/cursor/api.sock")
 ENV_FILE = Path(".cursor/environment.json")
@@ -30,13 +30,14 @@ HOOKS = Path("/agent/.cursor/hooks.json")
 # A cloud agent runs these. beforeMCPExecution is in the file for the CLI and does not run here.
 RAN = ("beforeShellExecution", "beforeReadFile", "preToolUse")
 NOT_RAN = "beforeMCPExecution"
-# The keys a declared config may set, as `references/cursor/cloud.md` > 'Config' lists them.
+# The keys a declared config may set, as `references/grok-build/cloud.md` > 'Config' lists them.
 KEYS = ("secrets",)
-_HARNESS = re.compile(r"--harness(?:\s+|=)cursor(?:\s|$)")
+_HARNESS = re.compile(r"--harness(?:\s+|=)grok-build(?:\s|$)")
+_ENV = re.compile(r"--env(?:\s+|=)cloud(?:\s|$)")
 
 
 def present(home: Path) -> bool:
-    """A Cursor cloud VM has the agent API socket. A `--home` fixture on that VM still sees it,
+    """A cloud VM has the agent API socket. A `--home` fixture on that VM still sees it,
     the same way a CLI on PATH is seen from the real machine."""
     return SOCKET.is_socket()
 
@@ -69,7 +70,7 @@ def check_instructions(ctx) -> Cell:
     if not isinstance(data, dict) or not isinstance(data.get("install"), str) or not data["install"].strip():
         problems.append(("FAIL", f"{ctx.show(env_path)} needs an install command"))
     if declared is None:
-        problems.append(("gap", "setup/harnesses.json names no instructions for Cursor's cloud environment"))
+        problems.append(("gap", "setup/harnesses.json names no instructions for Grok Build's cloud environment"))
         return cell(problems)
     if not section(declared.read_text(), HARNESS_SECTION):
         problems.append(("FAIL", f"{ctx.show(declared)} has no `{HARNESS_SECTION}` section"))
@@ -122,14 +123,14 @@ def check_config(ctx) -> Cell:
     """The declared config's `secrets` are set as environment variables, by name only."""
     source = ctx.setup.file(ID, "config", ENV)
     if source is None:
-        return na("setup/harnesses.json names no Cursor cloud config")
+        return na("setup/harnesses.json names no Grok Build cloud config")
     declared = read_json(source)
     if not source.is_file() or declared is None:
         return Cell("FAIL", [f"{ctx.show(source)} isn't a JSON object"])
     problems = []
     for key in declared:
         if key not in KEYS:
-            problems.append(("gap", f"{source.name}: `{key}` has no Cursor cloud setting"))
+            problems.append(("gap", f"{source.name}: `{key}` has no Grok Build cloud setting"))
     secrets = [s for s in declared.get("secrets", []) if isinstance(s, str)]
     if secrets and ctx.home != Path.home().resolve():
         problems.append(("gap", "secrets are checked only in the real home"))
@@ -141,13 +142,13 @@ def check_config(ctx) -> Cell:
 
 
 def _resolves(ctx, path: Path, commands: list):
-    """None when one command runs an existing `pre_tool_hook.py` for Cursor's payload."""
+    """None when one command runs an existing `pre_tool_hook.py` for Cursor's payload, with `--env cloud`."""
     if not commands or not isinstance(commands[0], str):
         return ("FAIL", f"{ctx.show(path)} has no command")
     command = commands[0]
     script = _script(command)
-    if script is None or not _HARNESS.search(command):
-        return ("FAIL", f"{ctx.show(path)} does not run pre_tool_hook.py --harness cursor")
+    if script is None or not _HARNESS.search(command) or not _ENV.search(command):
+        return ("FAIL", f"{ctx.show(path)} does not run pre_tool_hook.py --harness grok-build --env cloud")
     if not script.is_file():
         return ("FAIL", f"{ctx.show(path)} runs {ctx.show(script)}, which doesn't exist")
     return None
