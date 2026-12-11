@@ -141,7 +141,7 @@ Done when every approved change is made.
 
 ### 5. Audit
 
-Read every harness file the project holds, from the root down, against **set-up-machine**'s `rules.json`, whether or not that harness is set up on this machine: `.claude/settings.json` and `settings.local.json`, `.cursor/cli.json`, `opencode.json` or `opencode.jsonc` and `.opencode/`, `.codex/config.toml`. [references/project-files.md](references/project-files.md) says what each harness lets a project file do to a global rule, and how to judge an entry. Report each finding as:
+Read every harness file the project holds, from the root down, against **set-up-machine**'s `rules.json`, whether or not that harness is set up on this machine: `.claude/settings.json` and `settings.local.json`, `.grok/config.toml` and `.grok/hooks/`, `opencode.json` or `opencode.jsonc` and `.opencode/`, `.codex/config.toml`. [references/project-files.md](references/project-files.md) says what each harness lets a project file do to a global rule, and how to judge an entry. Report each finding as:
 
 - `weakens`: a global rule no longer holds as the machine sets it, in some harness. Explain which and why, and propose the fix: remove the entry, or narrow it to the project's own commands. The file is the project's, so change it only on the user's approval.
 - `overlaps`: an allow that covers a rule's command while the rule still holds. Propose narrowing it.
