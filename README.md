@@ -71,6 +71,7 @@ Each fork's full list of changes is in [FORKS.md](FORKS.md).
 | Skill | What it does | Origin |
 |---|---|---|
 | [init-effort](skills/init-effort/SKILL.md) | Starts an effort on its own branch and worktree, or a new project in its own GitHub repo. It then starts the effort's thinking session in your session host. | [`yahyabedirhan`](https://www.skills.sh/?q=yahyabedirhan) |
+| [coordinating](skills/coordinating/SKILL.md) | The coordinator's role: it runs one project from its default branch, plans with you, and gets the work built by orchestrators, delegate agents in their own tabs and subagents, with a short digest for you. | [`yahyabedirhan`](https://www.skills.sh/?q=yahyabedirhan) |
 | [orchestrating](skills/orchestrating/SKILL.md) | The orchestrator's discipline: it delegates the work, stays your one contact and asks you only about a critical blocker. It also holds the effort lifecycle and when to notify you. | [`yahyabedirhan`](https://www.skills.sh/?q=yahyabedirhan) |
 | [orchestrate-effort](skills/orchestrate-effort/SKILL.md) | Builds an effort from its spec and tickets through sub-agents and opens the pull request. | [`yahyabedirhan`](https://www.skills.sh/?q=yahyabedirhan) |
 | [handoff](skills/handoff/SKILL.md) | Writes a handoff document in the handoff folder for another session to pick up, and never commits it. | Fork of `handoff` from [mattpocock/skills](https://github.com/mattpocock/skills) at [`d81f3a1`](https://github.com/mattpocock/skills/tree/d81f3a183412/skills/productivity/handoff). Adapted so agents can load it and it saves to the repository's handoff folder, with every change listed in [FORKS.md](FORKS.md#handoff). |
@@ -136,6 +137,7 @@ A thinking session decides what to build, and a fresh orchestrator builds it, so
 
 The diagram shows the five stages of an effort and the skill that runs each one.
 The build stage is highlighted, because that is where the fresh orchestrator takes over.
+Above the efforts, a project's [coordinating](skills/coordinating/SKILL.md) session talks with you on the default branch, hands each effort to an orchestrator and runs the smaller tasks through delegate agents.
 
 Install the family together with its [companions](GLOSSARY.md#skills-and-families), and leave out the upstream skills it replaces:
 
