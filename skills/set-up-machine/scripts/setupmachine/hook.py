@@ -10,7 +10,7 @@ knows its payload, then calls `decide` here. `decide` returns a `Verdict`:
 - **ask:** the verdict names the ask rows a call hits, and the harness's native ask
   entries do the asking. A row with `approver: "user"` is refused instead when the call
   shows that no one will ask the user, such as Claude Code in bypassPermissions mode.
-  A harness with no ask list, such as Cursor or Pi, gets every ask row refused when unattended.
+  A harness with no ask list, such as Grok Build's desktop app or Pi, gets every ask row refused when unattended.
 - **allow**, a personal permission's level: named in the verdict, and the hook says nothing.
 
 The steps of `decide`: split a shell command into the simple commands the shell runs, with `commands.py`,

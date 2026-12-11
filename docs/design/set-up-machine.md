@@ -93,10 +93,10 @@ skills/set-up-machine/
 
 | Name | What it is |
 |---|---|
-| `ID`, `LABEL` | `"cursor"`, `"Cursor"`: the harness, the same for each of its environments; the key in `setup/harnesses.json` and `installs.json`, and the hook's `--harness` |
-| `ENV` | `"cloud"`: the environment, what `--env` selects; the row reads `Cursor / cloud`. Every environment module defines `ENV` |
+| `ID`, `LABEL` | `"grok-build"`, `"Grok Build"`: the harness, the same for each of its environments; the key in `setup/harnesses.json` and `installs.json`, and the hook's `--harness` |
+| `ENV` | `"cloud"`: the environment, what `--env` selects; the row reads `Grok Build / cloud`. Every environment module defines `ENV` |
 | `present(home)` | its folder exists, or its CLI is on `PATH` |
-| `read(payload)` | the hook payload as one `ToolCall` |
+| `read(payload)` | the hook payload as one `ToolCall`; the hook takes the module `--env` names, or the harness's first one |
 | `write(denials, asks)` | the harness's answer to the hook |
 | `check_instructions(ctx)` … `check_skills(ctx)`, `check_config(ctx)` | one `Cell(status, detail)` per column |
 
@@ -143,18 +143,18 @@ verify.main
   exit 1 if any FAIL
 ```
 
-**A refused call (Cursor runs `rm -rf x`):**
+**A refused call (the Grok Build desktop app runs `rm -rf x`):**
 
 ```text
-pre_tool_hook.py --harness cursor
-  cursor.read(payload)        → ToolCall(tool="Shell", command="rm -rf x")
-  hook.decide(call, rows)     → deny: row rm-rf, with its instruction
-  cursor.write(denials)       → {"permission": "deny", ...}
+pre_tool_hook.py --harness grok-build --env desktop
+  grok_build.desktop.read(payload)   → ToolCall(tool="Shell", command="rm -rf x")
+  hook.decide(call, rows)            → deny: row rm-rf, with its instruction
+  grok_build.desktop.write(denials)  → {"permission": "deny", ...}
 ```
 
 ## Decisions
 
-- **One package per harness, one module per environment.** Cursor runs as a CLI, a desktop app and a cloud agent; each reads different files, so each is graded on its own row. What they share, such as the hook payload, sits once in the package's `__init__.py`. A harness with one environment is a package too, so a second environment is one new module. An id names a harness only, never an environment: the environment is its own dimension, in `ENV`, in `--env` and in `setup/harnesses.json`'s `environments`.
+- **One package per harness, one module per environment.** Grok Build runs as a CLI, a desktop app and a cloud agent; each reads different files, so each is graded on its own row. What they share sits once in the package's `__init__.py`. Its environments even send two hook payload formats, so a wiring names its environment with `--env`, and the hook takes that module's `read` and `write`. A harness with one environment is a package too, so a second environment is one new module. An id names a harness only, never an environment: the environment is its own dimension, in `ENV`, in `--env` and in `setup/harnesses.json`'s `environments`.
 
 - **`config` is a verifier column beside the five setup areas, not a sixth setup area.** A default model or reasoning effort is a personal choice, not part of setting a harness up: it is neither instructions, guardrails, sandbox, plugins nor skills. Pi's declared settings do not belong in the sandbox column, and Codex would otherwise allow only sandbox keys, so a declared model would have nowhere to go. Every harness can declare a config, the sandbox column holds sandbox state only, and the last column checks the declared keys, `n/a` without a declared config.
 

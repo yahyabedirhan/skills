@@ -2,7 +2,7 @@
 
 Every local setting lives in `~/.claude/settings.json`, including the declared config's keys. The instructions are `~/.claude/CLAUDE.md`, a link to the shared file, and `~/.claude/rules/harness-instructions.md`, a generated copy of what only Claude Code needs.
 
-Other harnesses reuse parts of this one: Cursor reads its plugins and permission lists, so `cursor/__init__.py` imports `plugins_installed` and `native_lists` from here, and Codex takes its hook answer.
+Other harnesses reuse parts of this one: Grok Build imports its plugins and merges its permission lists, so `grok_build/` imports `plugins_installed`, `native_lists` and `_entry` from here, and Codex takes its hook answer.
 """
 from __future__ import annotations
 
@@ -31,7 +31,7 @@ UNATTENDED = ("auto", "dontAsk", "bypassPermissions")
 
 
 def read(payload: dict) -> ToolCall:
-    """Claude Code's PreToolUse input. Cursor runs Claude Code's hooks too: its payload carries `cursor_version`, and then Cursor's own hook does the reporting, so no call is reported twice."""
+    """Claude Code's PreToolUse input. Grok Build's desktop app runs Claude Code's hooks too, through its Cursor engine: its payload carries `cursor_version`, and then the app's own hook does the reporting, so no call is reported twice."""
     tool = payload.get("tool_name") if isinstance(payload.get("tool_name"), str) else ""
     args = payload.get("tool_input") if isinstance(payload.get("tool_input"), dict) else {}
     command = args.get("command", payload.get("command"))
@@ -111,7 +111,7 @@ def check_config(ctx, env=None) -> Cell:
     return json_config_cell(ctx, ID, LABEL, ctx.home / FOLDER / "settings.json", env=env)
 
 
-# --- shared with Cursor --------------------------------------------------------------------
+# --- shared with Grok Build --------------------------------------------------------------------
 
 
 def plugins_installed(home: Path) -> dict:
