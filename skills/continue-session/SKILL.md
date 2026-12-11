@@ -14,8 +14,7 @@ Send the other session no input and leave it unresumed, so it stays asleep: it i
 - `<session-host>`: where agent sessions run, e.g. `herdr`, Claude Code Desktop, Codex Desktop.
 - `<harness>`: the program the other session runs in, e.g. Claude Code, Codex, Grok Build.
 
-Where a harness keeps transcripts and how long its prompt cache lasts is in `references/<harness>.md`, such as [references/claude-code.md](references/claude-code.md).
-A harness with no reference file counts as cold after 5 minutes.
+Where each harness keeps transcripts and how long its prompt cache lasts is in [references/harnesses.md](references/harnesses.md).
 
 ## 1. Find the session
 
@@ -26,7 +25,7 @@ A harness with no reference file counts as cold after 5 minutes.
 
 ## 2. Read the transcript
 
-Find the transcript on disk where `<harness>`'s reference file says it is kept. Without one, search the harness's folder in the home directory for a file named after the session id.
+Find the transcript on disk where [references/harnesses.md](references/harnesses.md) says `<harness>` keeps it.
 
 Start with the last couple of messages, since they usually say where the session left off. Then search the rest rather than reading it whole: the user's requests, the latest tool results and any open decision. Then check the working directory's branch, uncommitted changes and pull requests.
 
