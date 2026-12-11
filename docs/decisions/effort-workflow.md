@@ -1330,3 +1330,15 @@ Older entries keep the skill names of their time, such as `close-effort` and `in
   - `status` reports a new `locked` state for a slot with a stale `HEAD.lock`, and quarantines an incomplete acquisition beside a recovered entry. `/treehouse` preserves both, as it preserves a damaged entry.
   - `return` removes the ignored files it seeded from `.worktreeinclude`, from its recorded inventory, and still keeps every other ignored file.
 - **Consequences:** None.
+
+## 2026-12-12: a coordinator above the efforts
+
+- **Status:** accepted
+- **Context:** The maintainer works with one coordinator per project on its default branch, which starts an orchestrator for each spin-off branch and a delegate agent in its own tab for each task.
+  The orchestrator skills covered one effort, and nothing told a session how to run a whole project.
+- **Options:** Fold the coordinator into `/orchestrating`. Rejected: an orchestrator owns one branch, and a coordinator owns the project and its other workers.
+- **Choice and why:** A new `/coordinating` skill holds only the coordinator's own part: picking a worker for each piece, briefs with one writer per file in the shared checkout, the hand-off contract between delegate agents, committing their work, and the digest.
+  It follows `/orchestrating`'s discipline for its workers instead of restating it, starts orchestrators with `/handover`, and leaves messaging, the session host's layout and the terms to the sources that own them.
+  The oversight check runs only when the maintainer wants one.
+- **Consequences:** A continued coordinator carries its workers on with `/continue-session`.
+
