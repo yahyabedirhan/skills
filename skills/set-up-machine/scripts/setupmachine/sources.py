@@ -157,7 +157,7 @@ class Setup:
         return None
 
     def relative(self, path: Path) -> str:
-        """`path` relative to the folder that holds it, such as `harnesses/cursor/instructions.md`."""
+        """`path` relative to the folder that holds it, such as `harnesses/grok-build/instructions.md`."""
         layer = self.origin(path)
         return Path(path).resolve().relative_to(layer.root.resolve()).as_posix() if layer else str(path)
 

@@ -47,8 +47,8 @@ Each environment page says when its environment is present. Every setting below 
 
 - `permissions` holds the lists `deny`, `ask` and `allow`. A `deny` row goes to `deny`, `ask` to `ask`, `allow-and-report` to `allow`, and the hook does the reporting.
 - **Evaluation:** deny, then ask, then allow; the first match wins. So to tighten, add the stricter entry and leave the looser one in place: the looser one stops taking effect, and it's the user's to remove, not yours. An entry already stricter than the table is `stricter`, and kept.
-- **Always keep an `allow` list** beside `deny`, even an empty `[]`: the Cursor CLI reads this file too, and skips its whole deny list without one.
-- **Covered already:** an entry on the machine that matches everything the wanted one does counts as `present`. `Bash(gh repo delete*)` covers `Bash(gh repo delete *)`; `mcp__<server>` or a matching glob covers that server's tools. An old `Bash(<words>:*)` with a space in `<words>` doesn't count: Claude Code reads it like the ` *` form, but the Cursor CLI matches it only against the bare command. Add the ` *` entry beside it, and list the old one as `extra`.
+- **Always keep an `allow` list** beside `deny`, even an empty `[]`: the Grok Build CLI merges this file's lists too, and the Cursor CLI before it skipped the whole deny list without one. Whether Grok still does is unverified, so keep the list.
+- **Covered already:** an entry on the machine that matches everything the wanted one does counts as `present`. `Bash(gh repo delete*)` covers `Bash(gh repo delete *)`; `mcp__<server>` or a matching glob covers that server's tools. An old `Bash(<words>:*)` with a space in `<words>` doesn't count: Claude Code reads it like the ` *` form, but the Cursor CLI matched it only against the bare command, and how the Grok Build CLI reads it is unverified. Add the ` *` entry beside it, and list the old one as `extra`.
 - **Projects can't loosen it:** a user deny holds against any project `allow`.
 
 #### Command rows
@@ -56,9 +56,9 @@ Each environment page says when its environment is present. Every setting below 
 `Bash(<prefix> *)` matches the command text as written, so a row becomes one entry per spelling, as `../rule-table.md` > 'Spellings' describes: `Bash(git push --force *)`, `Bash(chmod -R 777 *)`. Rows with `any_operand` get one entry per operand word after the subcommand and flags. `Bash(git push --delete origin main *)` covers only that remote, so name the gap.
 - **Worked example,** `rm-recursive-force`, with flags `[r, R, recursive]` and `[f, force]`: `Bash(rm -rf *)`, `Bash(rm -Rf *)`, `Bash(rm -fr *)`, `Bash(rm -fR *)`, `Bash(rm -r -f *)`, `Bash(rm -r --force *)`, `Bash(rm -R -f *)`, … `Bash(rm --force --recursive *)`, then the same under `/bin/rm` and `/usr/bin/rm`.
 - **The space is a word boundary:** `Bash(git push --force *)` doesn't match `git push --force-with-lease`, which the ask row covers. A trailing ` *` that is the only wildcard also matches the bare command (`printenv`).
-- **` *`, never `:*`:** the Cursor CLI reads this file and matches `Bash(rm -rf:*)` only against the bare `rm -rf`.
+- **` *`, never `:*`:** the Grok Build CLI merges this file, and its documented form is `Bash(git *)`. The Cursor CLI before it matched `Bash(rm -rf:*)` only against the bare `rm -rf`; how Grok reads `:*` is unverified.
 - **No entry, and a gap instead:**
-  - `arguments: "none"`, for `env`, `export` or `set` alone: an exact `Bash(env)` reads as a prefix in the Cursor CLI, refusing `env FOO=1 cmd` and `set -e` too. The hook refuses the bare commands.
+  - `arguments: "none"`, for `env`, `export` or `set` alone: an exact `Bash(env)` read as a prefix in the Cursor CLI, refusing `env FOO=1 cmd` and `set -e` too, and how the Grok Build CLI reads it is unverified. The hook refuses the bare commands.
   - `arguments: "flags"` (`declare -x`): a rule on `declare -x` would refuse `declare -x NAME=value` too.
   - `variables` (`echo $API_TOKEN`): a prefix can't match a variable's name inside an argument; the hook refuses it.
   - `files` (`cat .env`): Bash rules match text, not paths. Claude Code's own Read rules refuse `cat`, `head`, `tail` and `grep` on a denied file; the hook refuses the rest (`less`, `source`, `.`).
@@ -67,7 +67,7 @@ Each environment page says when its environment is present. Every setting below 
 #### File rows
 
 - A `read` row becomes `Read(<path>)`, a `write` row `Edit(<path>)`. Project paths get `./` (`./**/.env`), `~/` paths stay as they are, and an absolute path gets a second `/` (`Read(//proc/**/environ)`), because Claude Code reads `/path` as relative to the settings file. A path with no `/` after the `./` matches at any depth, as in `.gitignore`: `Read(./.env.*)` refuses `sub/.env.local` too. A `Read` deny also blocks edits.
-- **Only `Edit(...)`, never `Write(...)`.** Claude Code never checks a `Write(...)` deny, and warns at startup for each one: "Use Edit(**/.env) instead (Edit rules cover all file-editing tools)". The Cursor CLI gets its `Write(...)` entries in its own `cli-config.json`, as `../cursor/cli.md` > 'Guardrails' describes. An existing `Write(...)` entry, such as `Write(**/.env)` from an older run, is this skill's own outdated wiring: `removed`.
+- **Only `Edit(...)`, never `Write(...)`.** Claude Code never checks a `Write(...)` deny, and warns at startup for each one: "Use Edit(**/.env) instead (Edit rules cover all file-editing tools)". The Grok Build CLI gets its file entries as `Edit(...)` too, as `../grok-build/cli.md` > 'Guardrails' describes. An existing `Write(...)` entry, such as `Write(**/.env)` from an older run, is this skill's own outdated wiring: `removed`.
 - **No negation.** Globs have positive character classes only: `[!e]` matches `!` or `e`. On macOS they match without case. An `except` of literal names therefore becomes the globs around them. For `**/.env.*` minus `.env.example`, `.env.sample` and `.env.template`:
   - each name the literals start with but none of them is: `.env.`, `.env.e`, `.env.ex`, … `.env.exampl`, `.env.s`, … `.env.templat`;
   - after each of those, a class of every letter in both cases, every digit, `_` and `.` except the literals' next letters, then `*`: `.env.[0-9A-DF-RU-Za-df-ru-z_.]*`, which leaves out `e`, `s` and `t`, and `.env.exa[0-9A-LN-Za-ln-z_.]*`, which leaves out `m`;
@@ -90,7 +90,7 @@ A personal permission, as the section `../setup-source.md` > `setup/permissions.
 - **Worked example,** an `allow` MCP-tool row with `server` `<server>` and `tool` `^read_`: each tool of the listing above that it matches becomes an exact entry in `allow`, `mcp__<server>__read_<name>`, marked `added, personal`. With no match in the listing, the row is `n/a` here, "no tool it matches in Claude Code", and nothing is written.
 - **Its tool exists** for a command row when one of its programs is on `PATH`, for an MCP-tool row when the listing above has a tool it matches, and for a file row always.
 - **It can't loosen a table row:** deny and ask are evaluated before allow, so a personal `allow` entry never overrides the table's.
-- **The Cursor CLI** unions this file's `allow` and `deny` lists, so a personal entry written here reaches it too.
+- **The Grok Build CLI** merges this file's `allow`, `ask` and `deny` lists, whatever its `[compat.claude]` switches say, so a personal entry written here reaches it too.
 - The verifier's `guardrails` cell fails when a personal permission has no entry here. It skips a row whose tool Claude Code lacks, an MCP-tool row, and the kinds under **No entry, and a gap instead**.
 
 #### Auto mode
@@ -108,7 +108,7 @@ The plugins setup area, from `plugins` in `setup/installs.json`, as the section 
 - **A bundle:** `added` when `~/.claude/plugins/installed_plugins.json` lacks its `source`. Install it with `claude plugin install <source>`, after `claude plugin marketplace add <marketplace>` when the entry names a marketplace Claude Code doesn't list (`claude plugin marketplace list`). Installing enables it in `~/.claude/settings.json` (`enabledPlugins`); an entry `"<plugin>": false` there is a `FAIL`, which the user decides on. Installed and enabled proves readiness only, not freshness. Mark it `present` only after comparing installed code with the latest marketplace source. Docs: [plugins](https://code.claude.com/docs/en/plugins).
 - **Freshness:** inspect the selected marketplace source and the plugin's installed version or commit. Update only that marketplace with `claude plugin marketplace update <marketplace-name>`. Update only the selected plugin with `claude plugin update <source> --scope user`, then compare its installed code again. Report an unresolved freshness check as `gap`. Do not run broad updates or reinstall bundles to force freshness.
 - **A standalone MCP server:** a `gap`. Claude Code keeps user-scope servers in `~/.claude.json`, beside data that can hold tokens, so `verify.py` doesn't read it. Prefer a bundle.
-- **An enabled bundle the list leaves out** is `extra`: kept, for the user to add or turn off. Cursor imports every enabled bundle too, as `../cursor/index.md` > 'Plugins' describes.
+- **An enabled bundle the list leaves out** is `extra`: kept, for the user to add or turn off. Grok Build imports every enabled bundle too, as `../grok-build/index.md` > 'Plugins' describes.
 
 ### Skills
 
@@ -128,7 +128,7 @@ Claude Code reads skills from `~/.claude/skills`. When that folder is a link to 
 - **Input:** `tool_name`, `tool_input`, `cwd`, `session_id` and `permission_mode`. `tool_input` holds `command` for Bash; `file_path` or `notebook_path` for Read, Edit, MultiEdit, Write and NotebookEdit; `path` and `glob` for Grep. `permission_mode` is `default`, `plan`, `acceptEdits`, `auto`, `dontAsk` or `bypassPermissions`.
 - **Answer:** a deny is `{"hookSpecificOutput": {"hookEventName": "PreToolUse", "permissionDecision": "deny", "permissionDecisionReason": "<the refusal>"}}` with exit 0; Claude Code shows the agent the reason. Otherwise nothing, exit 0, so the native permissions decide. It never answers `allow`, which would skip them, and leaves `ask` rows to the native `ask` list.
 - **Reports** are written when the call is submitted, before any permission prompt.
-- **Cursor runs this hook too:** it loads `~/.claude/settings.json` hooks, Claude's `PreToolUse` as its `preToolUse`. The hook still refuses what it recognises there, and leaves reporting to Cursor's own hook when the payload carries `cursor_version`, so no call is reported twice.
+- **Grok Build's desktop app runs this hook too:** its Cursor engine loads `~/.claude/settings.json` hooks, Claude's `PreToolUse` as its `preToolUse`. The hook still refuses what it recognises there, and leaves reporting to the app's own hook when the payload carries `cursor_version`, so no call is reported twice. The Grok Build CLI doesn't run it: set-up-machine sets `[compat.claude] hooks = false`, as `../grok-build/cli.md` > 'Hook wiring' describes.
 - **Hooks off:** `"disableAllHooks": true` in this file turns every hook off, so the hook never runs: `verify.py` fails guardrails. Name it and leave the change to the user.
 - **Gap:** a project's settings can set `"disableAllHooks": true` too.
 

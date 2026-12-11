@@ -25,7 +25,7 @@ Set up every selected harness and environment from its sources, as [Harnesses](#
 ## Outputs
 
 - **Shared global instructions file**, `~/.config/agents/AGENTS.md`, which every harness reads: the output of `scripts/compose.py instructions`, built from `global-instructions.toml` and `setup/instructions.toml`.
-- **Harness instructions**, for a harness whose `instructions` file `setup/harnesses.json` names: Cursor's `~/.cursor/rules/harness-instructions.mdc` and Claude Code's `~/.claude/rules/harness-instructions.md`, as `references/setup-source.md` > 'Harness instructions file' describes.
+- **Harness instructions**, for a harness whose `instructions` file `setup/harnesses.json` names: Grok Build's `~/.grok/rules/harness-instructions.md` and `~/.cursor/rules/harness-instructions.mdc`, and Claude Code's `~/.claude/rules/harness-instructions.md`, as `references/setup-source.md` > 'Harness instructions file' describes.
 - Each harness's permission entries, from the rule table and the personal permissions.
 - The **pre-tool hook**, `scripts/pre_tool_hook.py`, run before every tool call.
 - The **source list**, when it is missing, and each **machine record** the agent proposes.
@@ -102,11 +102,11 @@ Two global lines, then one table, then one detail line per `FAIL` and `gap` cell
 setup  ok    shared (<owner>/<shared-repo>) + private (<owner>/<private-repo>): the shared file matches compose.py instructions
 rules  ok    38 rows and 2 personal permissions, 197 samples
 
-harness      instructions  guardrails    sandbox       plugins       skills        config
-Claude Code  ok            ok            n/a           ok            ok            ok
-Cursor       FAIL          ok            ok            ok            ok            ok
+harness               instructions  guardrails    sandbox       plugins       skills        config
+Claude Code / cli     ok            ok            n/a           ok            ok            ok
+Grok Build / desktop  FAIL          ok            n/a           ok            ok            n/a
 
-FAIL  Cursor instructions: ~/.cursor/rules/global-instructions.mdc is stale; generate it again
+FAIL  Grok Build / desktop instructions: ~/.cursor/rules/global-instructions.mdc is stale; generate it again
 ```
 
 - **`setup`:** the source list and every default-pattern file of each source and record are readable and combine with no error, and the shared file equals the output of `compose.py instructions`, checked through the same function. It names every source it read, and each note. `n/a` when the source list names none. `gap` when an optional install group has no answer on this machine yet, or when a topic or install entry names a `target` and `machine.json` records none. The shared file is per machine: a topic's `os` and `target` decide whether this machine gets it. It checks structured data and drift only, never what a source holds or its purpose.
@@ -114,7 +114,7 @@ FAIL  Cursor instructions: ~/.cursor/rules/global-instructions.mdc is stale; gen
 - **A row per harness present.** Each cell is `ok`, `FAIL`, `gap` when the harness can't do it or the check can't see it, or `n/a` when the area doesn't apply. The columns:
   - `instructions`: the harness reads the shared file, its own instructions from `setup/harnesses.json` when named, and memory is off;
   - `guardrails`: the hook is wired to an installed script, and each personal permission has its native entry where the harness has native rules;
-  - `sandbox`: the harness's sandbox and approval settings: Cursor's run mode, and the sandbox and approval keys of the declared Codex config;
+  - `sandbox`: the harness's sandbox and approval settings: the Grok Build CLI's permission mode and sandbox profile, and the sandbox and approval keys of the declared Codex config;
   - `plugins`: each `setup/installs.json` plugin for this harness is installed and enabled;
   - `skills`: each skill `setup/installs.json` lists is in a folder this harness reads skills from;
   - `config`: each key the harness's declared config sets has the same value in the harness's config file; `n/a` without a declared config. It isn't a setup area: a default model is none of the five.
@@ -131,7 +131,7 @@ The run passes when no line or cell is `FAIL`; the verifier then exits 0. Report
 
 - **deny** rows: it reads a command the way the shell runs it, and checks file tools, redirects and MCP tools too. It refuses the call, naming each refused part with its rule's reason and instruction.
 - **allow-and-report** rows: it writes one JSON line per call to `<report-folder>/<date>.jsonl`, readable by the user alone; the harness's permissions decide.
-- **ask** rows: the harness's native ask entries do the asking. A row with `approver: "user"` is refused instead where the call shows that no one will ask the user: Claude Code in `auto`, `dontAsk` or `bypassPermissions` mode, Codex with approval policy `never`, and every call under Cursor and opencode, which can't promise a prompt, as their references explain. Cursor has no ask list at all, so there the hook refuses every ask row, `approver` or not. Pi has no ask list either, but its extension can ask: with a UI, the hook names the ask rows and the extension asks the user in Pi's dialog; without one, the hook refuses every ask row, as `references/pi/cli.md` > 'Hook wiring' describes.
+- **ask** rows: the harness's native ask entries do the asking. A row with `approver: "user"` is refused instead where the call shows that no one will ask the user: Claude Code in `auto`, `dontAsk` or `bypassPermissions` mode, Codex with approval policy `never`, Grok Build's CLI in `always-approve` mode, and every call under Grok Build's desktop app and cloud agents and opencode, which can't promise a prompt, as their references explain. Grok Build's desktop app and cloud agents have no ask list at all, so there the hook refuses every ask row, `approver` or not. Pi has no ask list either, but its extension can ask: with a UI, the hook names the ask rows and the extension asks the user in Pi's dialog; without one, the hook refuses every ask row, as `references/pi/cli.md` > 'Hook wiring' describes.
 - **allow** rows: it says nothing; the harness's native allow entries let the call run without a prompt.
 
 A malformed personal file leaves the table's rows in force: the hook skips the personal permissions and `verify.py` reports the file. So does a Python older than 3.11 when a source list exists, since the list is TOML.
@@ -139,6 +139,11 @@ A malformed personal file leaves the table's rows in force: the hook skips the p
 ### Wiring
 
 Each harness reference shows its wiring with `<script>` in place of the script's path. Replace it with the absolute path of `scripts/pre_tool_hook.py` in the installed skill, under `~/.agents/skills` or `~/.claude/skills`, never in a checkout or worktree, which can be deleted. If there is no installed copy, name the gap. `verify.py` fails wiring whose script is elsewhere.
+
+The wiring names the harness with `--harness <id>`, and, where a harness's environments send different payloads, the environment with `--env <env>`: the hook then reads and answers in that environment's format.
+Grok Build needs it: its CLI sends Grok's payload, and its desktop app and cloud agents send Cursor's, as `references/grok-build/index.md` > 'Guardrails' describes.
+Without `--env`, the hook takes the harness's first environment, as `scripts/setupmachine/harnesses/__init__.py` lists them.
+The old id `cursor` is an alias: `--harness cursor` reads as `--harness grok-build --env desktop`, so old wiring keeps working until it is rewritten.
 
 The wiring fails open, written as `[ -f <script> ] && … || true` or in the form a harness reference gives: if the script is gone, each call goes on under the native entries. Without it, `python3` would exit 2 on the missing script, which blocks every call. Pi is the exception: it has no native entries underneath, so its extension fails closed and refuses each call the hook can't check, as `references/pi/cli.md` > 'Hook wiring' describes.
 
@@ -165,7 +170,7 @@ The one list of the harnesses and environments this skill sets up. The id is wha
 |---|---|---|
 | Claude Code (`claude-code`) | `cli`, `desktop`, `cloud` | [claude-code/index.md](references/claude-code/index.md) for what the CLI and the desktop app share, then [cli.md](references/claude-code/cli.md), [desktop.md](references/claude-code/desktop.md), [cloud.md](references/claude-code/cloud.md) |
 | Codex (`codex`) | `cli`, `desktop` | [codex/index.md](references/codex/index.md) for shared setup, then [cli.md](references/codex/cli.md) or [desktop.md](references/codex/desktop.md) |
-| Cursor (`cursor`) | `cli`, `desktop`, `cloud` | [cursor/index.md](references/cursor/index.md) for what the CLI and the desktop app share, then [cli.md](references/cursor/cli.md), [desktop.md](references/cursor/desktop.md), [cloud.md](references/cursor/cloud.md) |
+| Grok Build (`grok-build`), formerly Cursor | `cli`, `desktop`, `cloud` | [grok-build/index.md](references/grok-build/index.md) for what the environments share, then [cli.md](references/grok-build/cli.md), [desktop.md](references/grok-build/desktop.md), [cloud.md](references/grok-build/cloud.md) |
 | Grok Bot (`grok-bot`) | `desktop` | [grok-bot/desktop.md](references/grok-bot/desktop.md): instructions live in memory; permissions, connectors, secrets and routines live in the app |
 | opencode (`opencode`) | `cli` | [opencode/cli.md](references/opencode/cli.md) |
 | Pi (`pi`) | `cli` | [pi/cli.md](references/pi/cli.md): the hook's extension is its only enforcement |
@@ -192,7 +197,7 @@ A harness with environments has `references/<harness>/<env>.md` and `scripts/set
 - [scripts/verify.py](scripts/verify.py): the check above. It writes nothing.
   - `--home <folder>`: checks a copy of a home folder, where a harness is detected by its folder only, not by a CLI on `PATH`.
   - `--grok-bot-rules`: prints the rule table and personal permissions as Grok Bot's Auto-review rules, as `references/grok-bot/desktop.md` > 'Guardrails' describes.
-  - `--harness <harness> [--env <env>]`: keeps one harness's rows, or one environment's, such as `--harness cursor --env cloud`.
+  - `--harness <harness> [--env <env>]`: keeps one harness's rows, or one environment's, such as `--harness grok-build --env cloud`.
   - `--codex-trust-hash '<command>'`: prints the `trusted_hash` Codex needs for a hook command, as `references/codex/index.md` > 'Hook wiring' describes.
 - `scripts/setupmachine/`: the modules the scripts use. `sources.py` reads the source list and every source's and record's default-pattern files, and combines them. `instructions.py` loads `setup/instructions.toml` and composes the shared file. `errors.py` holds the error and the note every script reports. `harnesses/__init__.py` lists every environment in `ALL`. A harness is a package, `harnesses/<harness>/`, with one module per environment and the shared code in its `__init__.py`.
 - [references/opencode/opencode-plugin.js](references/opencode/opencode-plugin.js): the opencode plugin that calls the hook.

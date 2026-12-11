@@ -1912,3 +1912,22 @@ The spec is "Spec: every harness and project is set up and audited from the skil
   - When the user asks for such a group on a machine, Inspect records `true` for it in `machine.json`.
   - `default` on a group that isn't optional is a `bad-field` error, since it would change nothing.
   - A group without `default` keeps the ask-once behaviour.
+
+## 2026-12-11: Cursor becomes the grok-build harness
+
+- **Status:** accepted
+- **Context:** Cursor became Grok Build on 2026-11-30. The desktop app was renamed `Grok Build.app` and still reads `~/.cursor/`. The `cursor-agent` CLI was replaced by the `grok` CLI, which reads `~/.grok/` and also loads Claude Code's and Cursor's files by default. The `cursor` harness checked `~/.cursor/cli-config.json`, which the new CLI doesn't read, so its CLI row failed.
+- **Options:**
+  - Keep the `cursor` id and change only its paths. Rejected: the name no longer matches the product.
+  - Rely on Grok's Claude Code compatibility, with no Grok setup of its own. Rejected: the shared file loads twice, once through `~/.claude/CLAUDE.md` and once through `~/.cursor/rules/`, and the hook runs labelled `claude-code`.
+- **Choice and why:** A native `grok-build` harness replaces `cursor`, with environments `cli`, `desktop` and `cloud`.
+  - The CLI is set up in `~/.grok/`: `AGENTS.md` links to the shared file, the harness instructions go in `rules/`, the hook in `hooks/set-up-machine.json`, and permissions, sandbox, memory, MCP servers and the declared config in `config.toml`.
+  - `[compat.claude]` and `[compat.cursor]` turn every loader off, so each instruction file loads once and only this harness's hook runs.
+  - The desktop app and the cloud agents keep Cursor's files and payload, under the new id.
+  - The hook gains `--env`: the CLI sends Grok's payload and the other environments Cursor's, and the answer's format differs too, so a wiring names its environment.
+  - `--harness cursor` stays as an alias for `--harness grok-build --env desktop`, so old wiring keeps working until it is rewritten.
+- **Consequences:**
+  - Setup sources rename `cursor` to `grok-build` in `setup/harnesses.json` and `setup/installs.json`; the scripts refuse the old id there.
+  - The CLI's declared config is TOML, merged into `~/.grok/config.toml` leaf key by leaf key, since Grok groups unrelated keys in one table.
+  - Grok always merges `~/.claude/settings.json` permissions and imports Claude Code's plugins, whatever `[compat]` says; the references name both.
+  - The cloud page keeps its Cursor-era facts, since the docs don't confirm the cloud product's rename: a `gap`.

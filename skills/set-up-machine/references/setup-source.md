@@ -167,7 +167,7 @@ Without the file in any source, set-up-machine installs `<skills-repo>`.
       "kind": "bundle",
       "source": "<plugin>@<marketplace>",
       "marketplace": "<owner>/<repo>",
-      "harnesses": ["claude-code", "cursor", "codex"],
+      "harnesses": ["claude-code", "grok-build", "codex"],
       "mcp_policy": {
         "enabled_tools": ["<tool>"],
         "disabled_tools": ["<tool>"],
@@ -176,7 +176,7 @@ Without the file in any source, set-up-machine installs `<skills-repo>`.
       }
     },
     { "name": "<pi-extension>", "kind": "bundle", "source": "npm:<pi-package>@latest", "harnesses": ["pi"] },
-    { "name": "<server>", "kind": "mcp", "server": { "url": "<url>" }, "harnesses": ["cursor", "pi"] }
+    { "name": "<server>", "kind": "mcp", "server": { "url": "<url>" }, "harnesses": ["grok-build", "pi"] }
   ],
   "commands": [
     { "name": "<plugin>", "target": ["remote"], "check": "<check-command>", "install": "<install-command>" }
@@ -265,7 +265,7 @@ The file a harness's `instructions` names. It holds instructions for that harnes
 
 - **Copying:** everything under `## Instructions`, up to the next `## ` heading, is copied as it is into the harness's own instructions file. Other text is notes. A file with no `## Instructions` section, or an empty one, is a `FAIL`.
 - **Where it goes:** each harness's reference > 'Instructions' describes its file. Each generated file's header names the source and the path `setup/harnesses.json` gives.
-  - **Cursor:** `~/.cursor/rules/harness-instructions.mdc`. A Cursor cloud agent reads its lines from the source file through the repo `AGENTS.md` cloud section, as `cursor/cloud.md` > 'Instructions' describes.
+  - **Grok Build:** `~/.grok/rules/harness-instructions.md` for the CLI and `~/.cursor/rules/harness-instructions.mdc` for the desktop app, from one source file. A Grok Build cloud agent reads its lines from the source file through the repo `AGENTS.md` cloud section, as `grok-build/cloud.md` > 'Instructions' describes.
   - **Claude Code:** `~/.claude/rules/harness-instructions.md` on every environment. A Claude Code cloud session reads its lines through the repo `CLAUDE.md` cloud section, as `claude-code/cloud.md` > 'Instructions' describes.
   - **Codex, opencode and Pi:** they read the shared file through a link, so they have no place for it: an `instructions` entry for one of them is a `gap` line.
   - **Grok Bot:** its lines go into its memory, as `grok-bot/desktop.md` describes.
@@ -281,12 +281,12 @@ The file a harness's `config` names. It holds the keys the owner chose for that 
 |---|---|---|
 | `claude-code` | `harnesses/claude-code/environments/cli/config/settings.json` | `~/.claude/settings.json`, as `claude-code/cli.md` describes |
 | `codex` | `harnesses/codex/environments/cli/config/config.toml` | `config.toml` in the Codex config home, as `codex/index.md` describes |
-| `cursor` | `harnesses/cursor/environments/cli/config/cli-config.json` | `~/.cursor/cli-config.json` |
+| `grok-build` | `harnesses/grok-build/environments/cli/config/config.toml` | `~/.grok/config.toml`, leaf key by leaf key, as `grok-build/cli.md` describes |
 | `opencode` | `harnesses/opencode/environments/cli/config/opencode.json` | `opencode.jsonc` or `opencode.json` in `~/.config/opencode`, as `opencode/cli.md` describes |
 | `pi` | `harnesses/pi/environments/cli/config/settings.json` | `settings.json` in Pi's agent folder, as `pi/cli.md` describes |
 
 - **Each key is optional.** An omitted key declares no preference. Removing a declaration leaves its persisted value in place for the user to remove.
-- **A key's value is the whole value.** A nested object is written and compared as a whole. Keys the declared file doesn't name are never written or compared.
+- **A key's value is the whole value.** A nested object is written and compared as a whole. Keys the declared file doesn't name are never written or compared. Grok Build is the exception: its config groups unrelated keys in tables such as `[ui]`, so each leaf key is written and compared on its own.
 - **Declare only preferences.** Leave out credentials, trust decisions, runtime state the harness writes itself, and anything another part of set-up-machine owns: permissions, hooks, memory and plugins.
 - **Writing it:** mark each declared key `present, personal` when the value matches and `updated, personal` when it differs, showing the current and the declared value. Back up the file, write through a symlink at its target, keep every other key, and stop on a file that isn't valid JSON or TOML. Keep chosen values out of public reports, issues, pull requests and fixtures.
 - **Activation:** a new session reads the change. Project config and CLI flags such as `--model` can override it: name that in the report.
@@ -372,7 +372,7 @@ text = """
 │   ├── instructions.toml      # used: roles and topics
 │   ├── permissions.json       # used: personal permissions
 │   └── harnesses.json         # used, and the files it names
-├── harnesses/cursor/instructions.md   # used: harnesses.json names it
+├── harnesses/grok-build/instructions.md   # used: harnesses.json names it
 ├── notes/journal/             # ignored
 ├── docs/decisions/            # ignored
 └── brainstorming.md           # ignored
