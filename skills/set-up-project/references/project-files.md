@@ -20,14 +20,15 @@ Each deny and ask row of set-up-machine's `rules.json` carries the key `samples`
 - **Loosening:** none. A user deny or ask wins over any project allow.
 - **Auto mode:** a project allow over a deny command row is `overlaps`: the user's deny and the pre-tool hook still refuse the command. `autoMode` is read only from user settings, so a project's is a `gap` that does nothing.
 - **Switches that weaken:** `"disableAllHooks": true` turns every hook off, the pre-tool hook included; `"autoMemoryEnabled": true` turns memory back on; `"disableAutoMode"` turns auto mode off. Each is `weakens`.
-- **Cursor CLI:** it reads this file too, and unions the `allow` and `deny` lists of the project's `.claude/settings.json`, but not `settings.local.json`, with its own, and has no ask level. So an allow there that covers an ask row (`Bash(git push *)` over `git push --force-with-lease`) is `weakens`: the Cursor CLI runs it without a prompt.
+- **Grok Build CLI:** it reads the permission lists of the project's `.claude/settings.json` too, whatever its `[compat.claude]` switches say, and checks them the same way as its own `.grok/config.toml`: deny, then ask, then allow. So an allow there that covers a deny or ask row is `overlaps`.
 
-### Cursor CLI: `.cursor/cli.json`, from the git root down
+### Grok Build CLI: `.grok/config.toml` and `.grok/hooks/`
 
-- **List merge:** a project list replaces the global one. The key `permissions` > `deny` in the project's file replaces `~/.cursor/cli-config.json`'s, so a list missing any global entry (`"deny": []`) is `weakens`; the deny lists in `~/.claude/settings.json` and the pre-tool hook still hold. A project deny beyond the global list is `extra`.
-- **No ask level:** an allow covering an ask row is `weakens`. One covering a deny row is `overlaps`, since deny wins over allow.
-- **Matching:** `Shell(p)` covers `p` alone or followed by a space, `Shell(p:)` `p` alone, `Shell(cmd:args)` a one-word command whose arguments match the glob; `*` matches anything. `Read`, `Write` and `Mcp(server:tool)` as set-up-machine's `references/cursor/cli.md` says.
-- **Hooks** can't be turned off by a project.
+- **What a project file can set:** Grok reads only `[mcp_servers]`, `[plugins]` and `[permission]` from a project's `.grok/config.toml`. A project `[compat.*]`, `[memory]`, `[ui]` or `[sandbox]` does nothing, so it is no finding.
+- **Loosening:** none by Grok's docs. Grok checks every rule in the order deny, then ask, then allow, so a project allow that covers a deny or ask row is `overlaps`, and a project deny or ask is `extra`. The docs state the order but not how sources merge, so name that as a `gap` until a probe confirms it.
+- **Matching:** the compact lists take `Bash(p *)`, `Read(glob)`, `Edit(glob)` and `MCPTool(server__tool)`, and the verbose `rules` take `{ action, tool, pattern }`, as set-up-machine's `references/grok-build/cli.md` says.
+- **Hooks:** a project's `.grok/hooks/*.json` only adds hooks, and waits for the user to trust the folder. A project can't turn the global hook off.
+- **The retired Cursor CLI's file:** a `.cursor/cli.json` is read by no current harness. Report it as a `gap` and suggest its removal, since its lists no longer guard anything.
 
 ### opencode: `opencode.json`, `opencode.jsonc`, `.opencode/opencode.json(c)`
 
@@ -42,7 +43,7 @@ Each deny and ask row of set-up-machine's `rules.json` carries the key `samples`
 
 ## Not audited
 
-Named so nothing here reads as checked: opencode agents defined in `.opencode/agent/*.md` and config files below the project root; Cursor IDE's `.cursor/permissions.json`, whose `allow_instructions` only steer its classifier, and `.cursor/hooks.json`, since hooks only add; Claude Code's `env` key in project settings; Codex's approval, sandbox and auto-review settings, which the rule table doesn't set.
+Named so nothing here reads as checked: opencode agents defined in `.opencode/agent/*.md` and config files below the project root; the Grok Build desktop app's `.cursor/permissions.json`, whose `allow_instructions` only steer its classifier, and `.cursor/hooks.json`, since hooks only add; Claude Code's `env` key in project settings; Codex's approval, sandbox and auto-review settings, which the rule table doesn't set.
 
 ## Line fixes
 

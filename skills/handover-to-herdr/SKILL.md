@@ -41,7 +41,7 @@ When `/settle-session` calls this skill, read `settle-commands.md` instead of th
 
      It returns the workspace, its first tab and its root pane. Always pass `--workspace`, because without it a call from outside a pane can fail with `linked_worktree_source`.
    - **When the repository has no workspace:** create one first with `herdr workspace create --cwd <main checkout> --label <repo> --no-focus`. A plain workspace on the main checkout works as the source.
-3. Label the tab `<harness> · <role> · <topic>` with `herdr tab rename <tab_id> "<harness> · <role> · <topic>"`, so the maintainer can tell what runs in it. Write the harness in short form: `CC` for Claude Code, `Codex`, `OpenCode`, `Cursor`, or the harness's own name.
+3. Label the tab `<harness> · <role> · <topic>` with `herdr tab rename <tab_id> "<harness> · <role> · <topic>"`, so the maintainer can tell what runs in it. Write the harness in short form: `CC` for Claude Code, `Codex`, `OpenCode`, `Grok`, or the harness's own name.
 4. Start `<agent>` in the tab's root pane as an agent named `<topic>-<role>` in lowercase:
 
    ```bash

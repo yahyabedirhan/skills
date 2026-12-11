@@ -19,7 +19,7 @@ It explores, presents, takes one approval, then writes.
 
 - **Project files**: `AGENTS.md`, `CLAUDE.md`, `.gitignore`, `docs/agents/*.md`.
 - **Seed templates**: the files beside `SKILL.md` that the agent copies into `docs/agents/`.
-- **Project harness files**: `.claude/settings*.json`, `.cursor/cli.json`, `opencode.json`, `.codex/config.toml`.
+- **Project harness files**: `.claude/settings*.json`, `.grok/config.toml`, `opencode.json`, `.codex/config.toml`.
 - **Rule table**: read from the installed set-up-machine skill.
 - **Shared release rules**: `setup/releasing.md` of the last setup source in the source list that has one.
 

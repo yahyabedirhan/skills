@@ -33,7 +33,7 @@ Every create, update or delete of a saved draft needs the user's own approval in
 - **When the harness won't ask the user themselves,** keep the draft in chat and say why. An automatic reviewer's approval is not the user's. These harnesses don't ask:
   - **Claude Code:** the `bypassPermissions`, `dontAsk` and `auto` modes, and a non-interactive run.
   - **Codex:** a run with an automatic reviewer.
-  - **Cursor and opencode:** a mode that runs tools without asking.
+  - **Grok Build and opencode:** a mode that runs tools without asking, such as Grok's always-approve.
   - **Other harnesses:** any where the call doesn't ask.
 
 ## Safety
