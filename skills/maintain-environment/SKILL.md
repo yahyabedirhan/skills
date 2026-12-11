@@ -8,6 +8,7 @@ description: Change what agents run with - a permission rule, a global or projec
 The environment is what agents run with: permissions, global instructions, project instructions and skills. This skill is the starting point for a change to it. Choose the source the change belongs in, then follow that source's own guide. To set up a machine or a project, use `/set-up-machine` or `/set-up-project` instead.
 
 - **Write each change once, at its source,** so changing it later is a one-place edit.
+- **Keep each fact with its owner.** A skill or instruction holds only what its own job needs. What another source owns, such as a term a glossary defines, a convention the global instructions set, or a tool's commands in that tool's own skill, it uses by name and never restates, so the copy can't drift from its owner.
 - **Keep personal detail out of public files.** The skills repo and most projects are public. Names, accounts, paths on the user's machine and other projects go only in a private setup source the user's rules choose, or in the shared global instructions file on a machine without one. In a skill or a public `AGENTS.md`, generalise the detail or make it a parameter.
 - **Keep harness memory features off.** A memory is invisible to every other harness and lives outside any repository. Write what it would hold into a source instead.
 
@@ -45,6 +46,7 @@ Two questions choose the source. Who needs it: only this user, anyone on one pro
    - **When a skill picks the tool itself:** make it a parameter, and move the tool's commands into the tool's own skill.
    - **When it is an example or data:** keep it.
    - **When it names the environment defaults:** remove the mention.
+   - **When it restates what another source owns,** such as a glossary term's definition, a convention from the global instructions or another tool's commands: remove the copy, and use the term or the tool by name.
 5. Ship a skills-repo change on a branch, through a pull request opened with `/to-pr`, and stop. The user merges it or asks you to.
 6. Carry the change everywhere, as the table below says. `npx skills` installs from the default branch, so installs and updates run after the merge.
 7. Report each step this session can't carry, and whether it runs on this machine, on each other machine or in each project.
