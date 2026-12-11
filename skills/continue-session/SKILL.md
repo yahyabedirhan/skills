@@ -1,12 +1,14 @@
 ---
 name: continue-session
-description: Continue another session's work by reading its transcript, without sending it input. Use when the user asks to continue, pick up or take over from another session, named by its session id or by where it sits in the session host, and when a continued coordinator or orchestrator has cold agents to carry on.
+description: Continue another session's work by reading its transcript, without sending it input. Use when the user asks to continue, pick up or take over from another session, named by its session id or by where it sits in the session host, and when a continued coordinator or orchestrator has cold delegate agents to carry on.
 argument-hint: "<session id> or its place, such as \"top pane\", \"right tab\" or \"another workspace\""
 ---
 
 # Continue session
 
-Continue another session's work as a **silent reader**: read its transcript, then do the work in this session. Send the other session no text, keys, prompts or messages, and leave it unresumed: it is a **cold session**, idle longer than its prompt cache lasts, and any input wakes it and rebuilds its whole history at full price.
+Continue another session's work as a **silent reader**: read its transcript, then do the work in this session, and send the other session nothing.
+It is usually a **cold session**, idle longer than its prompt cache lasts, an hour for a Claude Code session and 5 minutes for a harness that documents none: any input wakes it and rebuilds its whole history at full price.
+A session inside that time is **warm**.
 
 ## Parameters
 
@@ -32,6 +34,7 @@ Find the transcript on disk, where the session's harness stores it:
 
 - **Claude Code:** `~/.claude/projects/<project>/<session-id>.jsonl`, where `<project>` is the working directory with `/` and `.` turned into `-`.
 - **Codex:** under `~/.codex/sessions/`.
+- **Grok Build:** `~/.grok/agent-host/projects/*/agent-transcripts/<session-id>/<session-id>.jsonl`; the session id finds the project folder.
 
 Start with the last couple of messages, since they usually say where the session left off. Then search the rest rather than reading it whole: the user's requests, the latest tool results and any open decision. Then check the working directory's branch, uncommitted changes and pull requests.
 
@@ -42,31 +45,4 @@ Read on until you can state the goal, what is done, what was in progress when it
 Give the user that recap in a few lines, then continue the work here, in the session's working directory.
 
 - **When the other session is still working:** tell the user and wait for their word, since two sessions editing one worktree overwrite each other.
-
-## 4. Continue its agents
-
-When the continued session is a coordinator or an orchestrator, its delegate agents, and a coordinator's orchestrators, are often cold too.
-Carry one on only when the next step needs it, at the moment it does.
-One the work no longer needs, such as a delegate agent on a task that was dropped, stays as it is: list it in the recap, so the maintainer can close it or ask for it.
-
-When the work needs a delegate agent or an orchestrator that the continued session started, or that its brief names, judge it by its transcript's last entry:
-
-- **Finished:** nothing left to do. Close its tab.
-- **Working:** it acts on its own. Leave it, and send it your sender prefix so it reports to this session.
-- **Warm:** idle for less than its prompt cache lasts, an hour for a Claude Code session in a tab and 5 minutes for a harness that documents none. Message it with your sender prefix: it continues in place.
-- **Cold:** replace it:
-  1. Create a tab beside the old one, with the same name, in the old agent's worktree.
-  2. Start an agent of the same harness and model there, and give it this skill with the old agent's session id as its first task, and say whom it reports to.
-  3. Compare its recap with the end of the old transcript: the goal, what is done, what was in progress and the next step.
-  4. When they match, close the old agent's tab. Its transcript stays on disk.
-  5. Send to the new agent's pane id from then on.
-
-Leave every other session alone, including another coordinator's or orchestrator's delegate agents.
-A continued coordinator carries on its delegate agents and orchestrators this way, and each orchestrator it carries on does the same for its own delegate agents.
-
-The commands per session host:
-
-- **`herdr`:**
-  1. Create the tab: `herdr tab create --cwd <worktree> --label "<old tab name>" --no-focus`.
-  2. Start the agent: `herdr agent start <name> --kind <harness> --pane <the new tab's pane> -- <flags>`.
-  3. Close the old tab: `herdr tab close <old tab>`.
+- **When the continued session is a coordinator or an orchestrator:** its delegate agents are often cold too. Read [delegates.md](delegates.md) before the work first needs one of them.
