@@ -22,4 +22,4 @@ Take a delegate agent or an orchestrator that the continued session started, or 
 
 An orchestrator carried on this way does the same for its own delegate agents.
 
-The commands for creating a tab, starting an agent and closing a tab are in `<session-host>`'s reference file, such as [references/herdr.md](references/herdr.md) > 'Replace a delegate agent'.
+The commands for creating a tab, starting an agent and closing a tab are in `<session-host>`'s reference file, such as [herdr.md](herdr.md) > 'Replace a delegate agent'.

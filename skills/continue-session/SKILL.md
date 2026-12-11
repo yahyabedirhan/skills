@@ -38,4 +38,4 @@ Read on until you can state the goal, what is done, what was in progress when it
 Give the user that recap in a few lines, then continue the work here, in the session's working directory.
 
 - **When the other session is still working:** tell the user and wait for their word, since two sessions editing one worktree overwrite each other.
-- **When the continued session is a coordinator or an orchestrator:** its delegate agents are often cold too. Read [delegates.md](delegates.md) before the work first needs one of them.
+- **When the continued session is a coordinator or an orchestrator:** its delegate agents are often cold too. Read [references/delegates.md](references/delegates.md) before the work first needs one of them.
