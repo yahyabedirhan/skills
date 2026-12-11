@@ -153,7 +153,8 @@ Without the file in any source, set-up-machine installs `<skills-repo>`.
 ```json
 {
   "groups": [
-    { "name": "<group>", "optional": true, "summary": "<what the group gives a machine>" }
+    { "name": "<group>", "optional": true, "summary": "<what the group gives a machine>" },
+    { "name": "<other-group>", "optional": true, "default": false, "summary": "<installed only where the user asks>" }
   ],
   "skills": [
     { "source": "<skills-repo>" },
@@ -198,9 +199,10 @@ Without the file in any source, set-up-machine installs `<skills-repo>`.
   - No script can tell a local machine from a remote one, so each machine records its target once, in `~/.config/agents/machine.json`, as `"target": "local"` or `"target": "remote"`, beside its `groups` answers. Any other value is `bad-field`.
   - **When an entry or a topic names a `target` and `machine.json` records none:** in Inspect, ask the user once whether this machine is local or remote, and record the answer in `machine.json` with the diff. Until then, what names a target is left out, and `verify.py` reports it on its `setup` line as a `gap`.
   - A cloud session is always `remote`: the Claude Code cloud bootstrap records it, and on another cloud environment the agent records it without asking.
-- **`groups`:** named sets of entries, each defined once with a `name`, `optional` (true or false) and a `summary`. Any entry may name one group in `group`, defined in any source. An entry outside a group, or in a group whose `optional` is false, applies to every machine its `target` and `os` match.
+- **`groups`:** named sets of entries, each defined once with a `name`, `optional` (true or false), a `summary` and, on an optional group, an optional `default` (true or false). Any entry may name one group in `group`, defined in any source. An entry outside a group, or in a group whose `optional` is false, applies to every machine its `target` and `os` match.
   - An optional group installs only on a machine whose user said yes to it. Each machine keeps its answers in `~/.config/agents/machine.json`, as `{"groups": {"<group>": true}, "target": "local"}`.
-  - **When an optional group has no answer on this machine:** in Inspect, ask the user once per group, naming the group, its `summary` and its entries, and record the answer in `machine.json` with the diff. Until then `verify.py` reports the group on its `setup` line as a `gap`.
+  - **When an optional group has a `default`:** a machine without an answer takes the default, and nobody is asked. Use `"default": false` for a group that installs only where the user asks for it, such as a vendor's plugin used on one machine. When the user asks for the group on a machine, record `true` for it in `machine.json` with the diff.
+  - **When an optional group has no `default` and no answer on this machine:** in Inspect, ask the user once per group, naming the group, its `summary` and its entries, and record the answer in `machine.json` with the diff. Until then `verify.py` reports the group on its `setup` line as a `gap`.
   - An entry of a group this machine said no to is an `n/a` line naming the group. Nothing installed is removed: a group the user drops later leaves its installs for the user to remove.
 - **Placeholders:** any string value in an entry, such as a skills `source` or a command's `check` and `install`, may name a role as `<role>`. A script replaces it with the role's value before it checks or uses the entry, and `compose.py installs` prints the replaced list.
   - The roles are the ones the shared file gives a value: each role a source's `setup/instructions.toml` sets, and each source's two rows, `<name>-repo` and `path-to-<name>-repo`. A role no source sets has no value.

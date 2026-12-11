@@ -163,13 +163,18 @@ class Setup:
 
     def wanted(self, entry: dict) -> bool:
         """Whether this machine takes an entry: one outside a group, or in a group that isn't optional, always;
-        one in an optional group only when this machine answered yes for that group."""
+        one in an optional group when this machine answered yes for that group, or, without an answer,
+        when the group's `default` is true."""
         group = self.groups.get(entry.get("group"))
-        return not group or not group.get("optional") or self.answers.get(entry["group"]) is True
+        if not group or not group.get("optional"):
+            return True
+        return self.answers.get(entry["group"], group.get("default", False)) is True
 
     def unanswered(self) -> list:
-        """The optional groups this machine has no answer for yet, which machine setup asks about once."""
-        return sorted(n for n, g in self.groups.items() if g.get("optional") and n not in self.answers)
+        """The optional groups this machine has no answer for yet, which machine setup asks about once.
+        A group with a `default` is never asked about: without an answer, its default decides."""
+        return sorted(n for n, g in self.groups.items()
+                      if g.get("optional") and "default" not in g and n not in self.answers)
 
     def entries(self, kind: str) -> list:
         """The `installs.json` entries of one kind, such as `skills`, that this machine takes."""
@@ -523,14 +528,17 @@ def _installs(paths: list, harness_ids: set, errors: list, roles: dict | None = 
             error("bad-field", at, "the skills entry has no `source`", "a `source`, `<owner>/<repo>`", "add `source`")
             return {}
     # A group is defined once, in `groups`, and an entry names it in `group`, so which groups exist,
-    # and which are optional, is read in one place.
+    # and which are optional, is read in one place. `default` fits only an optional group: it answers for
+    # a machine that hasn't, so the user is asked only about groups without one.
     names = {}
     for group, at in zip(merged["groups"], where["groups"]):
         ok = (isinstance(group, dict) and isinstance(group.get("name"), str) and isinstance(group.get("optional"), bool)
-              and isinstance(group.get("summary"), str) and set(group) <= {"name", "optional", "summary"})
+              and isinstance(group.get("summary"), str) and set(group) <= {"name", "optional", "summary", "default"}
+              and ("default" not in group or (group["optional"] and isinstance(group["default"], bool))))
         if not ok:
-            error("bad-field", at, "the group is malformed", "a `name`, an `optional` true or false, and a `summary`",
-                    "write the group with those three keys only")
+            error("bad-field", at, "the group is malformed",
+                    "a `name`, an `optional` true or false, a `summary`, and on an optional group an optional "
+                    "`default` true or false", "write the group with those keys only")
             return {}
         if group["name"] in names:
             error("duplicate-install", at, f"the group {group['name']!r} is also defined in "

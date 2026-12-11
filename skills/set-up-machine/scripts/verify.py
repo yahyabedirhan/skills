@@ -12,7 +12,7 @@ It reads the machine and writes nothing. The steps:
    - setup: names every source; the source list and the default-pattern files are readable and
      combine, and the shared global instructions file (`~/.config/agents/AGENTS.md`) equals what
      `compose.py instructions` prints, through the same function, so nothing is derived twice;
-     a gap when an optional install group has no answer in `~/.config/agents/machine.json`, or
+     a gap when an optional install group with no `default` has no answer in `~/.config/agents/machine.json`, or
      when a topic or install entry names a `target` and that file records none for this machine.
      The composed file is per machine, by each topic's `os` and `target`: the file was written
      from `compose.py instructions` on this machine, and the check composes it again from the
