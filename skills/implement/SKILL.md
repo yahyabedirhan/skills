@@ -9,7 +9,7 @@ Use /tdd where possible, at pre-agreed seams. With no one to agree them with, ch
 
 Run typechecking regularly (when the project has a typechecker), single test files regularly, and the full test suite once at the end.
 
-Once done, review the work at the depth the delegating agent sets: none, one light pass of your own, or /code-review. With no delegating agent, use /code-review.
+Once done, have the work reviewed at the depth the delegating agent sets: none, or /code-review, whose reviewers start fresh, separate from you. With no delegating agent, use /code-review. Fix what the review finds.
 
 Before you report, stop everything you started: dev servers, preview and browser tabs, background commands and watchers. Name anything you leave running on purpose in your report, with the reason. In zsh, split a list with `${=VAR}` or an array, and run a formatter only on a file list you've checked isn't empty: with none, it waits on stdin forever.
 

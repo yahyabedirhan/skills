@@ -31,7 +31,7 @@ Pick a delegate agent's harness and model by the task.
 ## Working with delegates
 
 - **Point, don't restate.** Give a delegate the paths to its tickets and the spec, not a paraphrase of them, because the documents are the source of truth.
-- **Trust the delegate.** Every delegate, agent or subagent, builds, tests and reviews its own piece, to the review depth its brief sets. The findings of each review go back to the delegate, which improves its work in its own loop, so only its final report comes to you. Read that report against the acceptance criteria in its tickets or the checks in its brief, and send back only what the report shows is missing or failing.
+- **Trust the delegate.** Every delegate, agent or subagent, builds and tests its own piece and has a separate, fresh agent review it, to the depth its brief sets. The findings of each review go back to the delegate, which improves its work in its own loop, so only its final report comes to you. Read that report against the acceptance criteria in its tickets or the checks in its brief, and send back only what the report shows is missing or failing.
 - **Be the one contact.** Delegates send their questions to you, so the user deals with one agent.
 - **Keep moving.** While one piece waits on the user, run another that isn't blocked.
 - **Leave nothing running.** When a delegate reports, stop anything it left running, such as dev servers, preview and browser tabs or background tasks, unless its report names it with a reason. Sweep your own the same way before telling the user a run is finished.
