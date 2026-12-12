@@ -156,3 +156,8 @@ The audit passes with no `weakens`. Done when it passes, or the user has chosen 
 ### 6. Done
 
 Tell the user the setup is complete, what the audit found, and which skills will now read from these files. Mention they can edit `AGENTS.md` and `docs/agents/*.md` directly later; re-running this skill audits the project again, updates the release page when the shared release rules change, and switches issue trackers when they want to. Leave the commit to the user or the skill that called this one, except for a new project, whose first commit `project-creation.md` makes.
+
+## References
+
+- [references/project-creation.md](references/project-creation.md): creating a brand-new project's repo, its first commit and its GitHub repo, around this skill's steps.
+- [references/project-files.md](references/project-files.md): what each harness lets a project file do to a global rule, and how to judge an entry.
