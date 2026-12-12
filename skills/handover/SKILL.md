@@ -37,5 +37,5 @@ The session that holds the context should put it to use before handing over. Whe
    | Work that isn't an effort | `Continue from the handoff at <path to the handoff>: <what to do, in one sentence>.` The sentence gives the new session something to start on. |
 
    - **When `<agent>` is Codex:** write `$orchestrate-with-handoff`, since Codex starts skills with `$`.
-7. **Start `<agent>` in `<session-host>`**, passing the worktree, its branch, the new session's role, such as `orchestrator`, or its task, the model it runs, and the starting prompt.
+7. **Start `<agent>` in `<session-host>`**, passing the worktree, its branch, the new session's role or its task, the model it runs, and the starting prompt.
 8. **Confirm it is working on the prompt**: `<session-host>` reports it working, the maintainer says it started, or this session runs it here. Tell the maintainer where it runs, and stop.

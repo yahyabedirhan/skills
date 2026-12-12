@@ -10,11 +10,11 @@ Open a new agent session in a `herdr` tab and send it its starting prompt. The c
 
 - **Worktree:** the path the new session works in.
 - **Branch:** the worktree's branch, when the work has a branch of its own.
-- **Role or task:** the role for an orchestrator or a coordinator; otherwise the new session's task, in a few words, such as `reliability` or `#28: typescript foundation`.
-- **Model:** the model or harness the new session runs, in short form, such as `opus`, `sonnet`, `codex` or `grok`.
+- **Role or task:** the role for an orchestrator or a coordinator; otherwise the new session's task, in a few words. Example: `reliability`.
+- **Model:** the model or harness the new session runs, in short form. Example: `opus`.
 - **Starting prompt:** the one-line prompt, or a brief.
 
-Name the tab in lowercase from these inputs: the role alone, such as `orchestrator`, or `<model> · <task>`, such as `opus · reliability`. A short lowercase name stays readable in the tab bar and in `herdr pane list`.
+Name the tab in lowercase from these inputs: the role alone, or `<model> · <task>`. Example: `orchestrator`, or `opus · reliability`. A short lowercase name stays readable in the tab bar and in `herdr pane list`.
 
 Run this skill from inside a `herdr` pane or from outside one, such as a desktop-app session. Keep the user's focus unchanged with `--no-focus` wherever supported. Use explicit live IDs for mutations; use caller-aware inspection to discover them.
 
@@ -51,7 +51,7 @@ When `/settle-session` calls this skill, read `settle-commands.md` instead of th
    - **When the repository has no workspace:** create one first with `herdr workspace create --cwd <main checkout> --label <repo> --no-focus`. A plain workspace on the main checkout works as the source.
    - **When the user's instructions lay out `herdr`,** such as their own tab names or a tab for shells in each workspace: follow them where they differ from this step.
 3. Name the tab's root pane the same as the tab with `herdr pane rename <pane_id> "<tab name>"`, so `herdr pane list` shows what runs where.
-4. Start `<agent>` in the tab's root pane as an agent named after the tab: drop the `·` and other punctuation, and join the lowercase words with hyphens, such as `opus-reliability` or `codex-28-typescript-foundation`. When `herdr agent list` already has that name, put the branch first, such as `auth-orchestrator`:
+4. Start `<agent>` in the tab's root pane under a short lowercase name made from the tab name, one that `herdr agent list` doesn't show yet. Example: `opus-reliability` for the tab `opus · reliability`.
 
    ```bash
    herdr agent start <name> --kind <kind> --pane <pane_id> -- <agent flags>
