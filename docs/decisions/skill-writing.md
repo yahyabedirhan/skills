@@ -292,3 +292,14 @@ Entries follow the shape in [index.md](index.md).
 - **Options:** None considered.
 - **Choice and why:** Use topic headings and concise rules, without changing their meaning. A fallback states what to do when a role has no tool, and omits the explanation of the tool or risk.
 - **Consequences:** None.
+
+## 2026-12-12: label a sample value with "Example:"
+
+- **Status:** accepted
+- **Context:** A value in backticks inside a sentence, such as "the role, such as `orchestrator`", reads as either a literal the agent must use or one sample of many.
+  The reader cannot tell which.
+- **Options:** Keep samples inline with "such as". Rejected: it is the ambiguity itself.
+- **Choice and why:** Put a sample value after an explicit `Example:` label, at the end of the sentence that states the rule, such as "Name the tab in lowercase. Example: `opus · reliability`."
+  A literal the agent must use stays in the sentence, without the label.
+  "Such as" stays for a kind of case in prose, such as "a piece that needs its own branch, such as an effort", where no value can be taken for a keyword.
+- **Consequences:** Older skills still write samples inline; they change when a later edit touches them.
