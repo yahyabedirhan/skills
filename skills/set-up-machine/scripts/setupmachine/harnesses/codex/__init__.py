@@ -146,7 +146,7 @@ def check_skills(ctx) -> Cell:
 
 
 def check_config(ctx, env=None) -> Cell:
-    """Every other key the declared Codex config sets, such as `model`, has the same value in `config.toml`."""
+    """Every other key the declared Codex config sets, except its model keys, has the same value in `config.toml`."""
     return _declared_cell(ctx, sandbox=False, env=env)
 
 

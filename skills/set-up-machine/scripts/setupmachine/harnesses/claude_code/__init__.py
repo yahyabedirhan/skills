@@ -107,7 +107,7 @@ def check_skills(ctx) -> Cell:
 
 
 def check_config(ctx, env=None) -> Cell:
-    """Each key the declared Claude Code config sets, such as `model`, has its value in `settings.json`."""
+    """Each key the declared Claude Code config sets, except its model keys, has its value in `settings.json`."""
     return json_config_cell(ctx, ID, LABEL, ctx.home / FOLDER / "settings.json", env=env)
 
 
