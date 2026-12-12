@@ -1931,3 +1931,18 @@ The spec is "Spec: every harness and project is set up and audited from the skil
   - The CLI's declared config is TOML, merged into `~/.grok/config.toml` leaf key by leaf key, since Grok groups unrelated keys in one table.
   - Grok always merges `~/.claude/settings.json` permissions and imports Claude Code's plugins, whatever `[compat]` says; the references name both.
   - The cloud page keeps its Cursor-era facts, since the docs don't confirm the cloud product's rename: a `gap`.
+
+## 2026-12-13: a declared model is a default, applied once per declared value
+
+- **Status:** accepted
+- **Context:** The user tries other models on a machine through each harness's own model picker.
+  The verifier failed every such trial as drift from the declared config, and machine setup asked to reset it, though the user's default had not changed.
+- **Options:** Report a differing model as a note and never write it again. Rejected: a changed default in the source would then never reach a machine where the user once tried another model.
+  Let the owner mark default keys in `setup/harnesses.json`. Rejected: which keys pick a model is a fact about each harness, not a preference.
+- **Choice and why:** `checks.DEFAULT_KEYS` names each harness's model and reasoning-effort keys.
+  Setup applies a declared default and records the hash of its value in `machine.json` > `defaults`.
+  While the record matches the declared value, the machine's own value is the user's, so the verifier passes and setup proposes nothing.
+  When the declared value changes, the hash no longer matches, and setup applies the new default.
+  The hash keeps the personal value out of the record.
+- **Consequences:** Every other declared key, such as Codex's sandbox and approval keys or Claude Code's `autoMode`, still has to hold its value.
+  A machine with no record yet gets its defaults applied and recorded once; setup records a default the machine already holds without asking.

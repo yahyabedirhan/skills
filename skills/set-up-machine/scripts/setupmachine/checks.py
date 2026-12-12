@@ -11,6 +11,7 @@ The helpers below read a file the same way for every harness: JSON, TOML, a link
 """
 from __future__ import annotations
 
+import hashlib
 import json
 import os
 import re
@@ -35,6 +36,17 @@ LOCK = Path(".agents/.skill-lock.json")
 INSTALLED_SKILLS = (".agents/skills", ".claude/skills")
 # Which native list a personal permission's entries go to, by the row's level.
 LISTS = {"deny": "deny", "ask": "ask", "allow-and-report": "allow", "allow": "allow"}
+# The declared config keys that only pick a harness's model and its reasoning effort, by harness id; Grok
+# Build's are dotted leaf keys. A declared value for one of them is a default: set-up-machine applies it
+# when `machine.json` > `defaults` doesn't record it as applied, so the user can try another model on the
+# machine without the check reporting it. Every other declared key must hold its value.
+DEFAULT_KEYS = {
+    "claude-code": ("model", "effortLevel"),
+    "codex": ("model", "model_reasoning_effort"),
+    "grok-build": ("models.default", "models.default_reasoning_effort"),
+    "opencode": ("model",),
+    "pi": ("defaultProvider", "defaultModel", "defaultThinkingLevel"),
+}
 
 
 @dataclass
@@ -210,17 +222,74 @@ def any_wired_problem(ctx: Context, where: Path, commands: list, harness: str):
     return problems[0] if problems else ("FAIL", f"{ctx.show(where)} has no pre-tool hook for every tool")
 
 
-def declared_problems(ctx: Context, source: Path, declared, target: Path, actual, keys=None) -> list:
+def default_hash(value) -> str:
+    """What `machine.json` > `defaults` records for an applied default: the SHA-256 of the declared value as
+    compact JSON with sorted keys, so the record holds no personal value and a changed declaration shows."""
+    return hashlib.sha256(json.dumps(value, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
+
+
+def default_problem(ctx: Context, harness: str, key: str, value, have, target: Path):
+    """None when the default key `key` needs nothing; else the FAIL that says what setup must do.
+
+    The default is settled when `machine.json` records the declared value as applied: the machine's own
+    value is then the user's, such as a model they are trying. Without that record, the machine must hold
+    the declared value, and setup then records it, which needs no approval."""
+    applied = ctx.setup.machine.get("defaults", {})
+    applied = applied.get(harness, {}) if isinstance(applied, dict) else {}
+    if isinstance(applied, dict) and applied.get(key) == default_hash(value):
+        return None
+    if have == value:
+        return ("FAIL", f"the default {key} isn't recorded as applied in ~/.config/agents/machine.json; record it")
+    return ("FAIL", f"the declared default {key} isn't applied to {ctx.show(target)} yet; apply it and record it")
+
+
+def declared_problems(ctx: Context, source: Path, declared, target: Path, actual, keys=None, harness=None) -> list:
     """A FAIL per key the declared config sets that `target` doesn't hold with the same value.
 
-    `declared` and `actual` are the two files as read_json or read_toml read them: a dict, or None when the file is malformed. A key's value is compared whole, so a nested object must match as a whole; keys the declared file doesn't name are left alone. `keys`, when given, limits the check to those names. The values are never printed: they are personal.
+    `declared` and `actual` are the two files as read_json or read_toml read them: a dict, or None when the file is malformed. A key's value is compared whole, so a nested object must match as a whole; keys the declared file doesn't name are left alone. `keys`, when given, limits the check to those names. A key in `harness`'s DEFAULT_KEYS is checked by default_problem instead. The values are never printed: they are personal.
     """
     if declared is None:
         return [("FAIL", f"{ctx.show(source)} isn't a valid config object")]
     if actual is None:
         return [("FAIL", f"{ctx.show(target)} isn't a valid config object")]
-    return [("FAIL", f"{key} in {ctx.show(target)} differs from the declared {source.name}")
-            for key, value in declared.items() if (keys is None or key in keys) and actual.get(key) != value]
+    problems = []
+    for key, value in declared.items():
+        if keys is not None and key not in keys:
+            continue
+        if key in DEFAULT_KEYS.get(harness, ()):
+            problem = default_problem(ctx, harness, key, value, actual.get(key), target)
+            problems += [problem] if problem else []
+        elif actual.get(key) != value:
+            problems.append(("FAIL", f"{key} in {ctx.show(target)} differs from the declared {source.name}"))
+    return problems
+
+
+def leaf_keys(table: dict, prefix: str = "") -> dict:
+    """{dotted name: value} for every leaf key of a nested table, as Grok Build's config compares them."""
+    found = {}
+    for key, value in table.items():
+        if isinstance(value, dict):
+            found.update(leaf_keys(value, f"{prefix}{key}."))
+        else:
+            found[f"{prefix}{key}"] = value
+    return found
+
+
+def defaults_record(ctx: Context) -> dict:
+    """`machine.json` > `defaults` as setup writes it once every declared default is applied: {harness:
+    {key: default_hash(declared value)}}, for each harness whose declared config sets a default key."""
+    record = {}
+    for harness, names in DEFAULT_KEYS.items():
+        entry = ctx.setup.harness_files.get(harness, {})
+        paths = [entry.get("config")] + [e.get("config") for e in entry.get("environments", {}).values()]
+        for path in filter(None, paths):
+            declared = read_toml(path) if path.suffix == ".toml" else read_json(path)
+            if not isinstance(declared, dict):
+                continue
+            flat = leaf_keys(declared) if harness == "grok-build" else declared
+            record.setdefault(harness, {}).update(
+                {key: default_hash(flat[key]) for key in names if key in flat})
+    return record
 
 
 def json_config_cell(ctx: Context, harness: str, label: str, target: Path, read=read_json, env=None) -> Cell:
@@ -228,7 +297,7 @@ def json_config_cell(ctx: Context, harness: str, label: str, target: Path, read=
     source = ctx.setup.file(harness, "config", env)
     if source is None:
         return na(f"setup/harnesses.json names no {label} config")
-    return cell(declared_problems(ctx, source, read_json(source), target, read(target)))
+    return cell(declared_problems(ctx, source, read_json(source), target, read(target), harness=harness))
 
 
 def skill_problems(ctx: Context, folders: list) -> list:

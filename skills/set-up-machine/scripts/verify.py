@@ -3,6 +3,7 @@
 
 usage: `verify.py` [--home DIR] [--rules FILE] [--harness ID [--env ENV]]
        `verify.py` --codex-trust-hash COMMAND
+       `verify.py` --defaults-record
 
 It reads the machine and writes nothing. The steps:
 
@@ -43,6 +44,7 @@ if sys.version_info < (3, 11):
     sys.exit(f"verify.py needs Python 3.11 or later, for tomllib; this is Python {sys.version.split()[0]}")
 
 import argparse  # noqa: E402
+import json  # noqa: E402
 from pathlib import Path  # noqa: E402
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -64,6 +66,8 @@ def main() -> int:
                         help="print the rule table and personal permissions as Grok Bot Auto-review rules")
     parser.add_argument("--harness", help="only this harness's rows, such as grok-build")
     parser.add_argument("--env", help="with --harness, only this environment, such as cli, desktop or cloud")
+    parser.add_argument("--defaults-record", action="store_true",
+                        help="print machine.json's `defaults` for the declared defaults, to record them as applied")
     parser.add_argument("--codex-trust-hash", metavar="COMMAND", help="print Codex's trusted_hash for this hook command")
     args = parser.parse_args()
     if args.codex_trust_hash is not None:
@@ -83,6 +87,9 @@ def main() -> int:
     ctx = checks.Context(home, setup, table + setup.rows, codex.config_home(home), pi.agent_dir(home))
     if args.grok_bot_rules:
         print(grok_bot.review_rules(ctx.rows), end="")
+        return 0
+    if args.defaults_record:
+        print(json.dumps(checks.defaults_record(ctx), indent=2, sort_keys=True))
         return 0
 
     failed = global_line("setup", *setup_line(ctx), home)

@@ -162,7 +162,7 @@ def _declared_cell(ctx, sandbox: bool, env=None) -> Cell:
     keys = [key for key in declared if (key in SANDBOX_KEYS) == sandbox]
     if not keys:
         return na(f"the declared Codex config sets no {'sandbox' if sandbox else 'other'} key")
-    return cell(declared_problems(ctx, source, declared, ctx.codex_home / "config.toml", config, keys))
+    return cell(declared_problems(ctx, source, declared, ctx.codex_home / "config.toml", config, keys, ID))
 
 
 def _toml(ctx, path: Path) -> tuple:

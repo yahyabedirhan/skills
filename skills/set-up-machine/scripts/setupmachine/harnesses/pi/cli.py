@@ -121,7 +121,7 @@ def check_config(ctx) -> Cell:
     problems = [("gap", f"{source.name} declares packages; move Pi extensions into installs.json plugins")
                 ] if isinstance(declared, dict) and "packages" in declared else []
     keys = [key for key in declared if key != "packages"] if isinstance(declared, dict) else None
-    return cell(problems + declared_problems(ctx, source, declared, target, read_json(target), keys))
+    return cell(problems + declared_problems(ctx, source, declared, target, read_json(target), keys, ID))
 
 
 def _unversioned(source) -> str:

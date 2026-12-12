@@ -106,6 +106,7 @@ skills/set-up-machine/
 - **Declared config:** `checks.declared_problems` compares a declared config with the harness's file for every harness, key by key, each value as a whole.
   - Codex reads both sides as TOML, and the other harnesses as JSON.
   - Codex's declared `sandbox_mode`, `approval_policy` and `approvals_reviewer` are checked in its sandbox column, and its other keys in config, so one wrong value is one `FAIL`.
+  - `checks.DEFAULT_KEYS` names the keys that only pick a model and its reasoning effort. `checks.default_problem` checks them against `machine.json` > `defaults`, the hash of each declared value setup applied, so a model the user tries on the machine is no `FAIL`. `verify.py --defaults-record` prints that record.
 - **Codex trust hash:** `verify.py --codex-trust-hash COMMAND` prints the hash Codex needs to trust the hook, since `references/codex/index.md` gives it to the user.
 
 ## Implementation (traced)

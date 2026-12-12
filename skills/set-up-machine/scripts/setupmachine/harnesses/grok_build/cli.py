@@ -108,8 +108,15 @@ def check_config(ctx) -> Cell:
     config, bad = _config(ctx)
     if bad:
         return cell([bad])
-    return cell([("FAIL", f"{key} in {ctx.show(ctx.home / CONFIG)} differs from the declared {source.name}")
-                 for key in _differing(declared, config)])
+    flat, have = checks.leaf_keys(declared), checks.leaf_keys(config)
+    problems = []
+    for key in _differing(declared, config) + [k for k in checks.DEFAULT_KEYS[ID] if k in flat]:
+        if key in checks.DEFAULT_KEYS[ID]:
+            problem = checks.default_problem(ctx, ID, key, flat[key], have.get(key), ctx.home / CONFIG)
+            problems += [problem] if problem and problem not in problems else []
+        else:
+            problems.append(("FAIL", f"{key} in {ctx.show(ctx.home / CONFIG)} differs from the declared {source.name}"))
+    return cell(problems)
 
 
 def _differing(declared: dict, actual, prefix: str = "") -> list:
