@@ -124,7 +124,7 @@ Recheck them against the installed CLI, since a later release can change them. E
 
 #### Propose and apply
 
-Compare each declared sandbox and approval preference with its top-level persisted value in `config.toml`. Mark matches `present, personal` and show the exact current and proposed entries for each safe difference, marked `personal`. Mark a stricter replacement `tightened` only when its ordering is established; report drift as a failed audit. Omitted keys remain user-managed. Put preference edits in the same diff as the memory and hook trust edits. When the config home is outside the user's home, include an explicit destination under the backup folder in the diff and preserve that config home's relative paths there, so the backup does not escape its folder or collide with another file.
+Compare each declared preference with its top-level persisted value in `config.toml`. Mark matches `present, personal` and show the exact current and proposed entries for each safe difference, marked `personal`. Mark a stricter replacement `tightened` only when its ordering is established; report drift as a failed audit. Omitted keys remain user-managed. Put preference edits in the same diff as the memory and hook trust edits. When the config home is outside the user's home, include an explicit destination under the backup folder in the diff and preserve that config home's relative paths there, so the backup does not escape its folder or collide with another file.
 
 Preserve unrelated keys, comments, profiles, hooks, rules and TOML sections. Keep an existing stricter sandbox restriction or enforced constraint and report `stricter` or `gap`; do not infer that every difference between approval policies can be ordered. Report policy conflicts whose effect cannot be established. Leave unfamiliar or uneditable TOML syntax unchanged and name the gap instead of rewriting the whole file.
 
@@ -190,7 +190,7 @@ Codex reads user skills from `~/.agents/skills`, where `npx skills add … -a co
 
 ### Config
 
-The declared Codex config's `model` and `model_reasoning_effort`, which `../setup-source.md` > 'Declared config' describes, are top-level keys of `config.toml`. They are defaults, as `../setup-source.md` > 'Declared config' says: write each only where `config.toml` has none, after 'Installed support' confirms the CLI offers it. The verifier doesn't compare them.
+The declared Codex config's `model` and `model_reasoning_effort`, which `../setup-source.md` > 'Declared config' describes, are top-level keys of `config.toml`. Check, propose and write them as 'Sandbox' says: 'Installed support', 'Propose and apply', and 'Overrides and activation', where a profile or a trusted project's `model` can win. The verifier's `config` cell checks them.
 
 ### Hook wiring
 
