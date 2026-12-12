@@ -13,7 +13,6 @@
       "source": "./skills",
       "description": "Take a feature from an idea to a merged pull request: a thinking session writes the spec and tickets, a fresh orchestrator builds them through sub-agents and opens the pull request, and settling merges it and frees the worktree.",
       "skills": [
-        "./init-effort",
         "./orchestrating",
         "./orchestrate-effort",
         "./orchestrate-with-handoff",

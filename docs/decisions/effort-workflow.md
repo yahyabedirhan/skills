@@ -1352,3 +1352,22 @@ Older entries keep the skill names of their time, such as `close-effort` and `in
   `/orchestrating` keeps 'Talking to the user' and 'Commit alone', which fit an orchestrator only.
 - **Consequences:** `/coordinating` and `/orchestrating` name `/delegating`, and `/orchestrate-effort` delegates pieces of one or more tickets, one commit per ticket.
 
+
+## 2026-12-12: init-effort is retired, and an effort starts in any session
+
+- **Status:** accepted
+- **Context:** `init-effort` made the worktree before the thinking and started a separate thinking session.
+  With a coordinator, the thinking runs where the maintainer plans, and the maintainer had stopped using `init-effort`.
+  `/handover` already makes the worktree and branch when the work has none, and moves the work's uncommitted files into it.
+- **Options:** Keep `init-effort` for sessions without a coordinator. Rejected: a plain session thinks and then runs `/handover`, which covers the same steps.
+- **Choice and why:** Retire `init-effort`. An effort has four phases, thinking, handover, build and settle, and the thinking runs in any session.
+  Its new-project part moves to `/set-up-project`, the only part no other skill covered.
+- **Consequences:** `/handover-to-herdr` loses its `thinking` role, and the effort workflow diagram loses its start stage.
+
+## 2026-12-12: handover works with or without a coordinator
+
+- **Status:** accepted
+- **Context:** The coordinator workflow hands spin-off branches to orchestrators through `/handover`, but many sessions that hand over have no coordinator.
+- **Options:** Write the coordinator's reporting into `/handover`. Rejected: it would make every caller act like a coordinator.
+- **Choice and why:** `/handover` stays a general skill. It asks for a report back only when the calling session wants one, and the handoff then names that session's address. `/handover-to-herdr` names tabs and panes in lowercase, as the role or `<model> · <task>`, labels a new sub-workspace with its branch, starts an agent from a brief as well as a handoff, and follows the user's own `herdr` layout where it differs.
+- **Consequences:** The coordinator's own routine stays in `/coordinating`.

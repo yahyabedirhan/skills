@@ -16,38 +16,32 @@ As the **orchestrator**, you get an effort built without building it yourself: r
 
 This is how one **effort**, such as a feature, a new app, a refactor or a re-architecture, travels from an idea to a merged pull request. The thinking runs on `/grilling`, `/prototype`, `/to-spec`, `/to-tickets` and `/handover`. The building runs on the orchestrate skills, whose delegates use `/implement`, `/tdd` and `/code-review`. Run routine upkeep, such as data edits and small fixes, in the current checkout without any of this.
 
-An effort passes through five phases in one worktree on one branch:
+An effort passes through four phases. The thinking can run in any session, and from the handover on the effort runs in one worktree on one branch:
 
 ```text
-START      decide the worktree once; everything after follows it
-THINKING   decide what to build; leave a spec, tickets, and a handoff
-HANDOVER   the session commits everything and starts a fresh orchestrator
+THINKING   decide what to build, in any session; leave a spec and tickets
+HANDOVER   make the effort's worktree and branch, commit everything, and start a fresh orchestrator
 BUILD      orchestrate the tickets through delegates; open the pull request
 SETTLE     the agent merges, asking the user first when the base waits; it follows up and cleans up
 ```
 
-`<session-host>` decides which of two paths an effort takes. When `<session-host>` is `herdr`, take the host path: `/handover-to-herdr` automates every step between phases. Otherwise take the plain path, which runs anywhere: this session carries on, or the user pastes each starting prompt.
+`<session-host>` decides which of two paths an effort takes. When `<session-host>` is `herdr`, take the host path: `/handover-to-herdr` starts the orchestrator. Otherwise take the plain path, which runs anywhere: this session carries on, or the user pastes the starting prompt.
 
 ```text
-                START                          HANDOVER                        BUILD
-Host path       init-effort                    handover                        orchestrate-with-handoff
-                worktree tool;                 → handover-to-herdr:            → orchestrate-effort
-                  → handover-to-herdr:           new "Orchestrator" tab,
-                  "Thinking" tab,                agent started, prompted
+                HANDOVER                                BUILD
+Host path       handover                                orchestrate-with-handoff
+                worktree tool;                          → orchestrate-effort
+                → handover-to-herdr: "orchestrator"
+                  tab in the branch's sub-workspace,
                   agent started, prompted
 
-Plain path      init-effort                    handover                        orchestrate-with-handoff
-                worktree tool,                 runs the prompt here,           → orchestrate-effort
-                or git worktree;               or prints it; the user
-                thinks here, or prints         pastes it into a new
-                the starting prompt            session
+Plain path      handover                                orchestrate-with-handoff
+                worktree tool, or git worktree;         → orchestrate-effort
+                runs the prompt here, or prints it;
+                the user pastes it into a new session
 ```
 
-### Start
-
-`/init-effort` names the effort and creates its branch and worktree. The worktree is decided here, before any thinking, so the spec, tickets, and handoff are written on the effort's branch rather than on the default branch. The build later runs in the same worktree.
-
-For a brand-new project it first creates the repository, and the project's first effort then starts like any other. It writes the idea into a handoff in the worktree and starts the thinking session on it.
+For a brand-new project, `/set-up-project` creates its repo first, and its first effort then runs like any other.
 
 ### Thinking
 
@@ -59,7 +53,7 @@ to-tickets   tracer-bullet tickets, each naming what blocks it
 handover     hand over to an orchestrator
 ```
 
-The starting prompt names these skills and the agent loads each one itself: the user types no slash command. Run it in one unbroken context window, so the spec and tickets build on the same reasoning. [folder-standard.md](folder-standard.md) says where the spec and tickets land.
+The thinking runs in whichever session holds the idea, such as a coordinator planning with the user, or a session the user starts on it. Run it in one unbroken context window, so the spec and tickets build on the same reasoning. [folder-standard.md](folder-standard.md) says where the spec and tickets land. When the thinking ran on the default branch, `/handover` moves its uncommitted files, such as a local tracker's spec and tickets, into the effort's worktree.
 
 ### Handover
 
