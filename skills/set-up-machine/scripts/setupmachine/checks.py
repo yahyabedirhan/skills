@@ -275,21 +275,26 @@ def leaf_keys(table: dict, prefix: str = "") -> dict:
     return found
 
 
-def defaults_record(ctx: Context) -> dict:
-    """`machine.json` > `defaults` as setup writes it once every declared default is applied: {harness:
-    {key: default_hash(declared value)}}, for each harness whose declared config sets a default key."""
-    record = {}
-    for harness, names in DEFAULT_KEYS.items():
-        entry = ctx.setup.harness_files.get(harness, {})
-        paths = [entry.get("config")] + [e.get("config") for e in entry.get("environments", {}).values()]
-        for path in filter(None, paths):
-            declared = read_toml(path) if path.suffix == ".toml" else read_json(path)
-            if not isinstance(declared, dict):
-                continue
-            flat = leaf_keys(declared) if harness == "grok-build" else declared
-            record.setdefault(harness, {}).update(
-                {key: default_hash(flat[key]) for key in names if key in flat})
-    return record
+def defaults_record(ctx: Context, environments: list) -> tuple:
+    """(record, conflicts): `machine.json` > `defaults` as setup writes it once every declared default is
+    applied, {harness: {key: default_hash(declared value)}}, and a sentence per default key that two of
+    this machine's environments declare differently. `environments` holds (harness id, environment or
+    None) for each environment found on this machine, so the record hashes the file each check reads."""
+    record, conflicts = {}, []
+    for harness, env in environments:
+        path = ctx.setup.file(harness, "config", env)
+        if harness not in DEFAULT_KEYS or path is None:
+            continue
+        declared = read_toml(path) if path.suffix == ".toml" else read_json(path)
+        if not isinstance(declared, dict):
+            continue
+        flat = leaf_keys(declared) if harness == "grok-build" else declared
+        for key in (k for k in DEFAULT_KEYS[harness] if k in flat):
+            entry, value = record.setdefault(harness, {}), default_hash(flat[key])
+            if entry.get(key, value) != value:
+                conflicts.append(f"{harness} environments declare different values for {key}; declare it once")
+            entry[key] = value
+    return record, conflicts
 
 
 def json_config_cell(ctx: Context, harness: str, label: str, target: Path, read=read_json, env=None) -> Cell:

@@ -219,6 +219,7 @@ def load(home: Path, table: list, harness_ids) -> Setup:
     setup.installs = combined_installs(setup, harness_ids, setup.errors)
     setup.groups = {g["name"]: g for g in setup.installs.get("groups", [])}
     setup.answers = _answers(setup.machine, home / MACHINE, setup.errors)
+    _check_defaults(setup.machine, home / MACHINE, setup.errors)
     for layer, path in setup.paths("harnesses.json"):  # in list order, so a later source's file wins
         _merge_files(setup.harness_files, _harness_files(layer, path, dict(harness_ids), setup.errors))
     return setup
@@ -591,6 +592,19 @@ def _machine(path: Path, errors: list) -> tuple:
                                 INSTALLS, "set `target` to local or remote, after asking the user which this machine is"))
         target = None
     return data, target
+
+
+def _check_defaults(data: dict, path: Path, errors: list) -> None:
+    """An error when `machine.json` > `defaults`, the declared defaults setup applied, isn't {harness:
+    {key: hash}}. A malformed record would otherwise read as nothing applied, and setup would overwrite
+    a model the user is trying."""
+    defaults = data.get("defaults", {})
+    if isinstance(defaults, dict) and all(
+            isinstance(keys, dict) and all(isinstance(h, str) for h in keys.values()) for keys in defaults.values()):
+        return
+    errors.append(SourceError("bad-field", "machine", str(path), "`defaults`", "it isn't a harness-to-key-to-hash mapping",
+                            "`defaults` mapping each harness id to {key: hash}", f"{HARNESSES} > Declared config",
+                            "write it again from `verify.py --defaults-record`, keeping only the keys setup applied"))
 
 
 def _answers(data: dict, path: Path, errors: list) -> dict:

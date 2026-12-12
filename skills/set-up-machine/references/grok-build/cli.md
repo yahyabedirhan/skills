@@ -133,8 +133,7 @@ When `setup/harnesses.json` names a `grok-build` `cli` config, as `../setup-sour
 Merge each leaf key it sets, such as `[models] default` and `[models] default_reasoning_effort`, into `~/.grok/config.toml`, and keep every other key.
 Mark each key `present, personal` or `updated, personal`.
 
-- **Drift:** Grok rewrites `[models]` when the user picks another model in it, so the `config` cell then fails.
-  Ask the user whether to change the declared file or the machine; don't overwrite the choice silently.
+- **Drift:** Grok rewrites `[models]` when the user picks another model in it. Both `[models]` keys are defaults, so a picked model passes while `machine.json` records the declared value as applied, as `../setup-source.md` > 'Declared config' describes.
 - **Activation:** a new `grok` session reads it.
 
 ### Hook wiring

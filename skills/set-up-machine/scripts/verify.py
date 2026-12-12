@@ -89,8 +89,12 @@ def main() -> int:
         print(grok_bot.review_rules(ctx.rows), end="")
         return 0
     if args.defaults_record:
-        print(json.dumps(checks.defaults_record(ctx), indent=2, sort_keys=True))
-        return 0
+        found = [(h.ID, env_of(h)) for h in ALL if h.present(home)]
+        record, conflicts = checks.defaults_record(ctx, found)
+        print(json.dumps(record, indent=2, sort_keys=True))
+        for line in conflicts:
+            print(f"FAIL  {line}", file=sys.stderr)
+        return 1 if conflicts else 0
 
     failed = global_line("setup", *setup_line(ctx), home)
     failed |= global_line("rules", *rules_line(ctx, len(table)), home)

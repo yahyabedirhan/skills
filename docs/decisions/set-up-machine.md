@@ -1946,3 +1946,4 @@ The spec is "Spec: every harness and project is set up and audited from the skil
   The hash keeps the personal value out of the record.
 - **Consequences:** Every other declared key, such as Codex's sandbox and approval keys or Claude Code's `autoMode`, still has to hold its value.
   A machine with no record yet gets its defaults applied and recorded once; setup records a default the machine already holds without asking.
+  opencode's reasoning effort sits in `agent` > `build` > `variant`, nested beside other agent settings, so it is no default key and stays enforced; its picker stores the variant in its state file, not the config.
