@@ -195,5 +195,5 @@ The spec is "Spec: every harness and project is set up and audited from the skil
 - **Status:** accepted
 - **Context:** `init-effort` is retired, and it was the only skill that created a new project's repo, through its `project-creation.md`.
 - **Options:** A `new-project` skill of its own. Rejected: it would only create the repo and then run this skill.
-- **Choice and why:** `project-creation.md` moves to `references/` here. With no repo yet, this skill reads it first: it names the project, asks for the licence and visibility, creates the folder, runs steps 1 to 4 inside it, makes the first commit and the GitHub repo, then audits.
+- **Choice and why:** `project-creation.md` moves to `references/` here. With no repo yet, this skill reads it first: it names the project, asks for the licence and visibility, creates the folder, sets it up and audits it, then makes the first commit and the GitHub repo.
 - **Consequences:** Starting a new project is "set up a project" with no repo yet, not a slash command of its own.

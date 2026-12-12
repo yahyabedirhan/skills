@@ -12,7 +12,7 @@ Open a new agent session in a `herdr` tab and send it its starting prompt. The c
 - **Branch:** the worktree's branch, when the work has a branch of its own.
 - **Role or task:** the role for an orchestrator or a coordinator; otherwise the new session's task, in a few words, such as `reliability` or `#28: typescript foundation`.
 - **Model:** the model or harness the new session runs, in short form, such as `opus`, `sonnet`, `codex` or `grok`.
-- **Starting prompt:** the one-line prompt, or a brief, which step 5 sends as a file.
+- **Starting prompt:** the one-line prompt, or a brief.
 
 Name the tab in lowercase from these inputs: the role alone, such as `orchestrator`, or `<model> · <task>`, such as `opus · reliability`. A short lowercase name stays readable in the tab bar and in `herdr pane list`.
 
