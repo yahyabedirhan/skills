@@ -42,7 +42,7 @@ MODEL_KEYS = {
     "claude-code": ("model", "effortLevel"),
     "codex": ("model", "model_reasoning_effort"),
     "grok-build": ("models.default", "models.default_reasoning_effort"),
-    "opencode": ("model", "provider", "agent"),  # its effort sits in `provider` options or `agent` > build > variant
+    "opencode": ("model",),
     "pi": ("defaultProvider", "defaultModel", "defaultThinkingLevel"),
 }
 

@@ -119,7 +119,7 @@ The plugins setup area, from `plugins` in `setup/installs.json`, as the section 
 
 The optional Pi `config` that a source's `setup/harnesses.json` names declares Pi settings, as `../setup-source.md` > 'Declared config' describes. Compare each key it declares with `<agent-dir>/settings.json`:
 
-- `present, personal` when the values are equal; otherwise `updated, personal`, showing the current and the declared value. `defaultProvider`, `defaultModel` and `defaultThinkingLevel` are defaults: write them only where they are missing.
+- `present, personal` when the values are equal; otherwise `updated, personal`, showing the current and the declared value.
 - Write only the declared keys, and keep every other key as it is. Pi writes runtime state into the same file, such as `lastChangelogVersion` and `deviceId`, and other tools add their own keys.
 - A `settings.json` that is a symlink is written at its target. A file that isn't valid JSON stops the change until the user fixes it.
 - Back up the file as the item `SKILL.md` > 'Steps' > **Back up** says: `.pi/agent/settings.json` under the backup folder for the default folder. For an agent folder outside the home folder, name the destination in the diff, `pi/settings.json` under the backup folder.

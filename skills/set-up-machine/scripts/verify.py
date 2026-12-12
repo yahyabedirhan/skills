@@ -23,8 +23,8 @@ It reads the machine and writes nothing. The steps:
      answer from the hook's decision.
 3. Print one table: a row per harness environment found, where its folder exists or its CLI is on PATH, and a --home
    copy counts only its folders; a column per setup area, instructions, guardrails, sandbox,
-   plugins and skills; and a last one, config, for the keys `setup/harnesses.json` declares, except
-   the model keys. Each cell is ok, FAIL, gap or `n/a`.
+   plugins and skills; and a last one, config, for the keys `setup/harnesses.json` declares, such as
+   a default model. Each cell is ok, FAIL, gap or `n/a`.
 4. Print one detail line per FAIL and gap cell.
 5. Exit 1 when any line or cell is FAIL.
 

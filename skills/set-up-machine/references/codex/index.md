@@ -95,7 +95,7 @@ A forbidden rule: `` exec_command failed: … `/bin/zsh -lc 'rm -fr x'` rejected
 
 ### Sandbox
 
-When a source's `setup/harnesses.json` names a Codex `config` for the selected environment, load it, as `../setup-source.md` > 'Declared config' specifies. Validate the entire file before proposing preference writes. This section covers every key it declares: the sandbox and approval keys here, and the model keys of 'Config', which the verifier doesn't compare. The verifier compares `sandbox_mode`, `approval_policy` and `approvals_reviewer` with `config.toml` in its `sandbox` cell, and the other declared keys in its `config` cell. It reads TOML with Python 3.11's `tomllib`; on an older Python both cells are a `gap`.
+When a source's `setup/harnesses.json` names a Codex `config` for the selected environment, load it, as `../setup-source.md` > 'Declared config' specifies. Validate the entire file before proposing preference writes. This section covers every key it declares: the sandbox and approval keys here, and the model keys of 'Config'. The verifier compares `sandbox_mode`, `approval_policy` and `approvals_reviewer` with `config.toml` in its `sandbox` cell, and the other declared keys in its `config` cell. It reads TOML with Python 3.11's `tomllib`; on an older Python both cells are a `gap`.
 
 #### Installed support
 
@@ -233,7 +233,7 @@ The verifier's Codex local rows, from `scripts/setupmachine/harnesses/codex/__in
 - **sandbox:** each of `sandbox_mode`, `approval_policy` and `approvals_reviewer` the declared Codex config sets has the same value in `config.toml`. `n/a` without a declared config, or when it sets none of them.
 - **plugins:** as 'Plugins' says.
 - **skills:** each listed skill is in `~/.agents/skills` or `skills/` in the config home.
-- **config:** each other key the declared Codex config sets, except the model keys, has the same value in `config.toml`. `n/a` without a declared config, or when it sets no such key.
+- **config:** each other key the declared Codex config sets, such as `model`, has the same value in `config.toml`. `n/a` without a declared config, or when it sets only sandbox keys.
 
 The TOML checks need Python 3.11+; on an older Python they are `gap`. The verifier doesn't run `codex execpolicy`. In the report, distinguish persisted defaults from effective overrides, and state how a later session picks the change up. To check Codex itself:
 
