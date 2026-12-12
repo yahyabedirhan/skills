@@ -1931,3 +1931,12 @@ The spec is "Spec: every harness and project is set up and audited from the skil
   - The CLI's declared config is TOML, merged into `~/.grok/config.toml` leaf key by leaf key, since Grok groups unrelated keys in one table.
   - Grok always merges `~/.claude/settings.json` permissions and imports Claude Code's plugins, whatever `[compat]` says; the references name both.
   - The cloud page keeps its Cursor-era facts, since the docs don't confirm the cloud product's rename: a `gap`.
+
+## 2026-12-13: setup writes a declared model back without asking
+
+- **Status:** accepted
+- **Context:** A harness's model picker saves the model the user picks for one session into the harness's config file.
+  The verifier then failed, and setup asked the user whether to change the declared default or the machine, though the user's default had not changed.
+- **Options:** Stop checking the model keys and write them only where missing. Rejected: the machine's config would then keep the last picked model, and new sessions, the agents' included, would start on it instead of the default.
+- **Choice and why:** The declared file holds the user's default. Setup writes a declared model and reasoning effort back without asking, as it applies an install from the user's own list.
+- **Consequences:** A model picked for one session stays the machine's default until the next setup run.
