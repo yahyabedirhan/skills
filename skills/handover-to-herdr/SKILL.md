@@ -1,12 +1,20 @@
 ---
 name: handover-to-herdr
-description: Start a new agent session in its own `herdr` workspace and tab, send it its starting prompt and confirm it's working. Use when a handover, a new effort or a session's settle runs through `herdr`.
-argument-hint: "Worktree path, topic, role, and the starting prompt"
+description: Start a new agent session in its own `herdr` tab, send it its starting prompt or brief and confirm it's working. Use when a handover, a new agent session or a session's settle runs through `herdr`.
+argument-hint: "Worktree path, branch, role or task, model, and the starting prompt"
 ---
 
 # Handover To Herdr
 
-Open a new agent session in a `herdr` tab and send it its starting prompt. The calling skill, `/handover` or `/init-effort`, requires a written handoff document and the prompt and decides what the new session does. It hands over four inputs: the worktree path; the topic, which is the effort's name or what the work is; the new session's role, such as `orchestrator`, `thinking` or another one-word role; and the starting prompt.
+Open a new agent session in a `herdr` tab and send it its starting prompt. The caller decides what the new session does: `/handover` with a handoff, or any session that starts an agent with a brief. It hands over these inputs:
+
+- **Worktree:** the path the new session works in.
+- **Branch:** the worktree's branch, when the work has a branch of its own.
+- **Role or task:** the role for an orchestrator or a coordinator; otherwise the new session's task, in a few words. Example: `reliability`.
+- **Model:** the model or harness the new session runs, in short form. Example: `opus`.
+- **Starting prompt:** the one-line prompt, or a brief.
+
+Name the tab in lowercase from these inputs: the role alone, or `<model> · <task>`. Example: `orchestrator`, or `opus · reliability`. A short lowercase name stays readable in the tab bar and in `herdr pane list`.
 
 Run this skill from inside a `herdr` pane or from outside one, such as a desktop-app session. Keep the user's focus unchanged with `--no-focus` wherever supported. Use explicit live IDs for mutations; use caller-aware inspection to discover them.
 
@@ -32,24 +40,25 @@ When `/settle-session` calls this skill, read `settle-commands.md` instead of th
    - **Pane move:** after any authorized pane move, use the returned current IDs and inspect them again.
 
    Then open the tab:
-   - **When a workspace's `checkout_path` is the worktree:** add a tab to it with `herdr tab create --workspace <workspace_id> --cwd <worktree> --no-focus`. It returns the tab and its root pane.
-   - **Otherwise:** open the worktree from the repository's own workspace, the one whose `repo_root` is the repository and whose `is_linked_worktree` is false:
+   - **When a workspace's `checkout_path` is the worktree:** add a tab to it with `herdr tab create --workspace <workspace_id> --cwd <worktree> --label "<tab name>" --no-focus`. It returns the tab and its root pane.
+   - **Otherwise:** open the worktree as a sub-workspace of the repository's own workspace, the one whose `repo_root` is the repository and whose `is_linked_worktree` is false. Label it with the branch, or with the task when the worktree has no branch of its own, so each sub-workspace shows which branch it holds:
 
      ```bash
-     herdr worktree open --workspace <repo workspace_id> --path <worktree> --label <topic> --no-focus
+     herdr worktree open --workspace <repo workspace_id> --path <worktree> --label <branch> --no-focus
      ```
 
-     It returns the workspace, its first tab and its root pane. Always pass `--workspace`, because without it a call from outside a pane can fail with `linked_worktree_source`.
+     It returns the workspace, its first tab and its root pane. Always pass `--workspace`, because without it a call from outside a pane can fail with `linked_worktree_source`. Rename its first tab to the tab name with `herdr tab rename <tab_id> "<tab name>"`.
    - **When the repository has no workspace:** create one first with `herdr workspace create --cwd <main checkout> --label <repo> --no-focus`. A plain workspace on the main checkout works as the source.
-3. Label the tab `<harness> · <role> · <topic>` with `herdr tab rename <tab_id> "<harness> · <role> · <topic>"`, so the maintainer can tell what runs in it. Write the harness in short form: `CC` for Claude Code, `Codex`, `OpenCode`, `Grok`, or the harness's own name.
-4. Start `<agent>` in the tab's root pane as an agent named `<topic>-<role>` in lowercase:
+   - **When the user's instructions lay out `herdr`,** such as their own tab names or a tab for shells in each workspace: follow them where they differ from this step.
+3. Name the tab's root pane the same as the tab with `herdr pane rename <pane_id> "<tab name>"`, so `herdr pane list` shows what runs where.
+4. Start `<agent>` in the tab's root pane under a short lowercase name made from the tab name, one that `herdr agent list` doesn't show yet. Example: `opus-reliability` for the tab `opus · reliability`.
 
    ```bash
    herdr agent start <name> --kind <kind> --pane <pane_id> -- <agent flags>
    ```
 
    - **When a startup screen blocks it,** which `agent_not_ready` reports: read the screen with `herdr agent read <name> --source visible`, show it to the maintainer and let them decide. A new worktree path usually shows the harness's "trust this folder?" prompt, which is a security decision, so ask the maintainer to accept it in the tab. Then run `herdr agent wait <name> --until idle`.
-5. Resolve the new agent with `herdr agent get <name>` and confirm it still occupies the created terminal and the verified live hierarchy before sending input. Send the starting prompt exactly as the calling skill wrote it, and confirm the new agent is working. Send it on one line, since `herdr agent prompt` sends it as a paste. A multi-line paste doesn't start a skill. Put it in single quotes, so the shell doesn't expand a Codex `$skill` reference, and write each `'` inside it as `'\''`, so an apostrophe doesn't end the string:
+5. Resolve the new agent with `herdr agent get <name>` and confirm it still occupies the created terminal and the verified live hierarchy before sending input. Send the starting prompt exactly as the caller wrote it, and confirm the new agent is working. Send a prompt that starts a skill on one line, since `herdr agent prompt` sends it as a paste, and a multi-line paste doesn't start a skill. Send a brief of several lines the same way: write it to a file, such as in the handoff folder, and send one line, `Read your brief at <path>.` Put the prompt in single quotes, so the shell doesn't expand a Codex `$skill` reference, and write each `'` inside it as `'\''`, so an apostrophe doesn't end the string:
 
    ```bash
    herdr agent prompt <name> '<starting prompt>'
@@ -59,7 +68,7 @@ When `/settle-session` calls this skill, read `settle-commands.md` instead of th
    Leave `--wait` off the prompt: it waits until the agent goes idle again, and a long run times out before that.
    - **If the wait times out:** check the agent before you resend anything. `herdr agent get <name>` shows its state, and `herdr agent read <name> --source visible` shows its screen; leave `--lines` off, because it fails while the agent works. The prompt may have arrived anyway, so resend it only when the screen shows it didn't.
 6. Once this session's own work is done, read `settle-commands.md` and mark its live tab settled as `settle-commands.md` > 'Settled marker' says. Keep the caller session, its occupied worktree and all Herdr topology open.
-7. Give the calling skill the workspace and tab where the new agent runs, so it can tell the maintainer.
+7. Give the caller the workspace, tab and pane where the new agent runs, so it can tell the maintainer and send the agent messages.
 
 
 ## References

@@ -40,6 +40,7 @@ skills/set-up-project/
 ├── triage-labels.md, domain.md # seeds
 ├── releasing.md                # the release page seed: what ships, the release order, the roles
 └── references/
+    ├── project-creation.md     # a brand-new project: its name, licence, visibility, repo and first commit
     └── project-files.md        # what each harness lets a project file do to a global rule
 ```
 
@@ -47,6 +48,7 @@ skills/set-up-project/
 
 ```text
 set-up-project
+  0 create    only with no repo yet: name, licence, visibility, folder; runs 1-4 inside it, then the first commit and the GitHub repo
   1 check     verify.py exits 0, or run set-up-machine first
   2 explore   remote, AGENTS.md, CLAUDE.md, glossary, docs/agents/, triage, monorepo signals, release signals, shared release rules
   3 ask       sections A to F, one answer each; E, merge approval, always runs and comes before F, the release lifecycle

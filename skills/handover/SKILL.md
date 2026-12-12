@@ -8,7 +8,7 @@ argument-hint: "What the new session does (optional)"
 
 A **handover** starts another session, usually outside this one, to carry on the work: an orchestrator that builds an effort, or a fresh session that continues the thinking. Hand over at any point, from any session. The new session knows only what the repository holds, and it takes its starting prompt as the maintainer's go-ahead, so settle in the handoff every decision this session can. Once the new session has started, don't check on it: its deliverable, such as an orchestrator's pull request, is how the maintainer hears back.
 
-The session that holds the context should put it to use before handing over. A thinking session writes its spec and tickets with `/to-spec` and `/to-tickets` before handover, otherwise handing over raw thinking leaves the next session to rebuild it. Hand an active session's work to a fresh one only when the maintainer asks for it.
+The session that holds the context should put it to use before handing over. When it has settled an effort, it writes the spec and tickets with `/to-spec` and `/to-tickets` before handover, otherwise handing over raw thinking leaves the next session to rebuild it. Hand an active session's work to a fresh one only when the maintainer asks for it.
 
 ## Parameters
 
@@ -23,6 +23,7 @@ The session that holds the context should put it to use before handing over. A t
 2. **Collect every input only the maintainer has** for the handoff while they are here: answers, accounts, choices. Keep secrets out of chat and files, and have the handoff say where they live.
 3. **Write the handoff** with `/handoff`, and have it name the worktree and branch, the spec and tickets, and whether the new session can reach this one.
    - **When the work isn't an effort, so there is no spec or tickets:** have the handoff say what to do next instead.
+   - **When this session wants a report back,** such as when it runs other work that builds on the result: have the handoff say where to send the report, as this session's `<session-host>` address, such as its tab name and pane id, and what to report, such as the pull request once it opens and any blocker.
    - **When the new session can't reach this one:** this session can't receive messages when it runs in a desktop app, or anywhere else `<session-host>` can't prompt it. Have the handoff tell the new session to decide open questions itself and list them in the pull request.
 4. **Make sure the issue tracker holds the spec and tickets** the handoff names: issues on a hosted tracker, or files in the effort's folder on a local one. Skip this when the work isn't an effort.
 5. **Commit and push everything** in the worktree, until it is clean and its branch matches its remote. Run each commit and each push as its own call, because a deny rule that matches anything else in a chain blocks the whole chain.
@@ -36,5 +37,5 @@ The session that holds the context should put it to use before handing over. A t
    | Work that isn't an effort | `Continue from the handoff at <path to the handoff>: <what to do, in one sentence>.` The sentence gives the new session something to start on. |
 
    - **When `<agent>` is Codex:** write `$orchestrate-with-handoff`, since Codex starts skills with `$`.
-7. **Start `<agent>` in `<session-host>`**, passing the worktree, the topic, the new session's role, and the starting prompt.
+7. **Start `<agent>` in `<session-host>`**, passing the worktree, its branch, the new session's role or its task, the model it runs, and the starting prompt.
 8. **Confirm it is working on the prompt**: `<session-host>` reports it working, the maintainer says it started, or this session runs it here. Tell the maintainer where it runs, and stop.

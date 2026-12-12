@@ -130,13 +130,11 @@ svg{{display:block;min-width:{W}px}}
 
 SH = "the session host, this session, or paste"
 build("effort-workflow", "The effort workflow",
-      "A coordinator above the efforts, then five stages, from start to settle, with the skill that runs each stage and what it leaves.", [
+      "A coordinator above the efforts, then four stages, from thinking to settle, with the skill that runs each stage and what it leaves.", [
     dict(tag="PROJECT", name="coordinating", note="plans with you on the default branch; hands each effort to an orchestrator",
          rows=[("delegating", "tasks on the default branch go to delegates")]),
-    dict(tag="START", name="init-effort", note="worktree and branch (or a new repo), decided once", arrow_in=True,
-         rows=[(SH, "starts the thinking session")]),
-    dict(tag="THINKING", name="grilling, to-spec, to-tickets", note="leaves a spec, tickets and a handoff", arrow_in=True),
-    dict(tag="HANDOVER", name="handover", note="ready, prompt, mechanism, started", arrow_in=True,
+    dict(tag="THINKING", name="grilling, to-spec, to-tickets", note="in any session; leaves a spec and tickets", arrow_in=True),
+    dict(tag="HANDOVER", name="handover", note="worktree and branch, ready, prompt, started", arrow_in=True,
          rows=[("handoff", "writes the handoff in the repo"), (SH, "starts a fresh orchestrator")]),
     dict(tag="BUILD", name="orchestrate-with-handoff → orchestrate-effort", focal=True, arrow_in=True,
          rows=[("orchestrating", "the orchestrator's discipline"), ("delegating", "pieces to delegate agents or subagents; review depth by what a mistake costs"),

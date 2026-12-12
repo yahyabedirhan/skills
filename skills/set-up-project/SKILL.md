@@ -1,6 +1,6 @@
 ---
 name: set-up-project
-description: Set up or audit a project for coding agents - the machine checked first with set-up-machine, `AGENTS.md` as the project-level instructions with `CLAUDE.md` pointing at it, the issue tracker, triage labels, domain docs, release lifecycle and merge approval, the folder standard's `.gitignore`, and project harness files kept allow-only. Use for a new or existing project, to audit a project's agent setup, or when a skill finds no issue tracker configured.
+description: Set up or audit a project for coding agents - the machine checked first with set-up-machine, `AGENTS.md` as the project-level instructions with `CLAUDE.md` pointing at it, the issue tracker, triage labels, domain docs, release lifecycle and merge approval, the folder standard's `.gitignore`, and project harness files kept allow-only, with the repo itself created first for a brand-new project. Use for a new or existing project, to start a new project in its own repo, to audit a project's agent setup, or when a skill finds no issue tracker configured.
 ---
 
 # Set up project
@@ -19,6 +19,8 @@ Scaffold and audit the per-repo configuration the skills assume:
 You explore, present what you found, confirm with the user, then write. Running it again is the **audit**.
 
 ## Steps
+
+- **When the project has no repo yet,** such as a new idea: read [references/project-creation.md](references/project-creation.md) first. It creates the repo and runs these steps inside it.
 
 ### 1. Check the machine
 
@@ -153,4 +155,9 @@ The audit passes with no `weakens`. Done when it passes, or the user has chosen 
 
 ### 6. Done
 
-Tell the user the setup is complete, what the audit found, and which skills will now read from these files. Mention they can edit `AGENTS.md` and `docs/agents/*.md` directly later; re-running this skill audits the project again, updates the release page when the shared release rules change, and switches issue trackers when they want to. Leave the commit to the user or the skill that called this one.
+Tell the user the setup is complete, what the audit found, and which skills will now read from these files. Mention they can edit `AGENTS.md` and `docs/agents/*.md` directly later; re-running this skill audits the project again, updates the release page when the shared release rules change, and switches issue trackers when they want to. Leave the commit to the user or the skill that called this one, except for a new project, whose first commit `project-creation.md` makes.
+
+## References
+
+- [references/project-creation.md](references/project-creation.md): creating a brand-new project's repo, its first commit and its GitHub repo, around this skill's steps.
+- [references/project-files.md](references/project-files.md): what each harness lets a project file do to a global rule, and how to judge an entry.

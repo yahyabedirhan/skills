@@ -12,7 +12,7 @@ Hand out the work with `/delegating`.
 
 1. **Plan with the maintainer.** Settle what to build and the trade-offs of how, and split the work into pieces that one worker can finish.
 2. **Pick a worker for each piece,** by where its work happens:
-   - **When the piece needs its own branch, such as an effort:** hand it to an orchestrator with `/handover`.
+   - **When the piece needs its own branch, such as an effort:** hand it to an orchestrator with `/handover`, and ask in the handoff for a report back to you, so its results reach your digest.
    - **When the piece is a task on the default branch:** hand it to a delegate, and ask the maintainer about a delegate agent's harness and model when the task doesn't settle them.
    - **When the piece would change files that a running delegate is changing:** hand it to an orchestrator with `/handover` instead, since in the shared checkout one agent's commit of those files would take in the other's unfinished changes.
 3. **Brief each delegate.** It knows only its brief and the repository, so the brief gives:
