@@ -94,6 +94,7 @@ Changes:
 - A local tracker keeps issues in `.efforts/<effort>/` instead of `.scratch/`, and says how a ticket is picked up and marked done when the project has no spec or triage labels.
 - The GitHub template adds effort labels and names issues by title.
 - It proposes a `git mv` of an old `CONTEXT.md` or `CONTEXT-MAP.md` to its `GLOSSARY` name.
+- It creates a brand-new project's repo first, when there is none.
 - For a project that releases, it writes a short release page, `docs/agents/releasing.md`, from its seed and any shared release rules. The page holds only what the project does, and leaves the rest to the shared rules.
 - It writes a `### Merges` line that names the branches whose merges wait for the maintainer, and audits for it.
 - It audits each harness's project files against set-up-machine's rule table.
