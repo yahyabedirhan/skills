@@ -117,7 +117,7 @@ FAIL  Grok Build / desktop instructions: ~/.cursor/rules/global-instructions.mdc
   - `sandbox`: the harness's sandbox and approval settings: the Grok Build CLI's permission mode and sandbox profile, and the sandbox and approval keys of the declared Codex config;
   - `plugins`: each `setup/installs.json` plugin for this harness is installed and enabled;
   - `skills`: each skill `setup/installs.json` lists is in a folder this harness reads skills from;
-  - `config`: each key the harness's declared config sets has the same value in the harness's config file; `n/a` without a declared config. It isn't a setup area: a default model is none of the five.
+  - `config`: each key the harness's declared config sets, except the model keys, has the same value in the harness's config file; `n/a` without a declared config. A model is a default the user may change, as `references/setup-source.md` > 'Declared config' says. It isn't a setup area: a default model is none of the five.
 
 The run passes when no line or cell is `FAIL`; the verifier then exits 0. Report each `gap` line. Each harness reference's 'Verification' section says what its row checks.
 

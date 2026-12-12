@@ -109,7 +109,7 @@ def check_config(ctx) -> Cell:
     if bad:
         return cell([bad])
     return cell([("FAIL", f"{key} in {ctx.show(ctx.home / CONFIG)} differs from the declared {source.name}")
-                 for key in _differing(declared, config)])
+                 for key in _differing(declared, config) if key not in checks.MODEL_KEYS[ID]])
 
 
 def _differing(declared: dict, actual, prefix: str = "") -> list:

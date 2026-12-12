@@ -35,6 +35,16 @@ LOCK = Path(".agents/.skill-lock.json")
 INSTALLED_SKILLS = (".agents/skills", ".claude/skills")
 # Which native list a personal permission's entries go to, by the row's level.
 LISTS = {"deny": "deny", "ask": "ask", "allow-and-report": "allow", "allow": "allow"}
+# The declared config keys that pick a harness's model and its reasoning effort, by harness id; Grok Build's
+# are dotted leaf keys. They are defaults for a harness that has none, so the user can try other models:
+# setup writes one only where it is missing, and the config cell never compares them.
+MODEL_KEYS = {
+    "claude-code": ("model", "effortLevel"),
+    "codex": ("model", "model_reasoning_effort"),
+    "grok-build": ("models.default", "models.default_reasoning_effort"),
+    "opencode": ("model",),
+    "pi": ("defaultProvider", "defaultModel", "defaultThinkingLevel"),
+}
 
 
 @dataclass
@@ -210,17 +220,18 @@ def any_wired_problem(ctx: Context, where: Path, commands: list, harness: str):
     return problems[0] if problems else ("FAIL", f"{ctx.show(where)} has no pre-tool hook for every tool")
 
 
-def declared_problems(ctx: Context, source: Path, declared, target: Path, actual, keys=None) -> list:
+def declared_problems(ctx: Context, source: Path, declared, target: Path, actual, keys=None, harness=None) -> list:
     """A FAIL per key the declared config sets that `target` doesn't hold with the same value.
 
-    `declared` and `actual` are the two files as read_json or read_toml read them: a dict, or None when the file is malformed. A key's value is compared whole, so a nested object must match as a whole; keys the declared file doesn't name are left alone. `keys`, when given, limits the check to those names. The values are never printed: they are personal.
+    `declared` and `actual` are the two files as read_json or read_toml read them: a dict, or None when the file is malformed. A key's value is compared whole, so a nested object must match as a whole; keys the declared file doesn't name are left alone. `keys`, when given, limits the check to those names, and `harness`'s MODEL_KEYS are never compared. The values are never printed: they are personal.
     """
     if declared is None:
         return [("FAIL", f"{ctx.show(source)} isn't a valid config object")]
     if actual is None:
         return [("FAIL", f"{ctx.show(target)} isn't a valid config object")]
     return [("FAIL", f"{key} in {ctx.show(target)} differs from the declared {source.name}")
-            for key, value in declared.items() if (keys is None or key in keys) and actual.get(key) != value]
+            for key, value in declared.items() if (keys is None or key in keys)
+            and key not in MODEL_KEYS.get(harness, ()) and actual.get(key) != value]
 
 
 def json_config_cell(ctx: Context, harness: str, label: str, target: Path, read=read_json, env=None) -> Cell:
@@ -228,7 +239,7 @@ def json_config_cell(ctx: Context, harness: str, label: str, target: Path, read=
     source = ctx.setup.file(harness, "config", env)
     if source is None:
         return na(f"setup/harnesses.json names no {label} config")
-    return cell(declared_problems(ctx, source, read_json(source), target, read(target)))
+    return cell(declared_problems(ctx, source, read_json(source), target, read(target), harness=harness))
 
 
 def skill_problems(ctx: Context, folders: list) -> list:

@@ -130,11 +130,10 @@ With `[compat.claude] skills` and `[compat.cursor] skills` false, `~/.claude/ski
 ### Config
 
 When `setup/harnesses.json` names a `grok-build` `cli` config, as `../setup-source.md` > 'Declared config' describes, it is a TOML file.
-Merge each leaf key it sets, such as `[models] default` and `[models] default_reasoning_effort`, into `~/.grok/config.toml`, and keep every other key.
+Merge each leaf key it sets into `~/.grok/config.toml`, and keep every other key. Write `[models] default` and `[models] default_reasoning_effort` only where they are missing, since they are defaults.
 Mark each key `present, personal` or `updated, personal`.
 
-- **Drift:** Grok rewrites `[models]` when the user picks another model in it, so the `config` cell then fails.
-  Ask the user whether to change the declared file or the machine; don't overwrite the choice silently.
+- **Model:** Grok rewrites `[models]` when the user picks another model in it. That is the user's choice: leave it, and don't report it.
 - **Activation:** a new `grok` session reads it.
 
 ### Hook wiring

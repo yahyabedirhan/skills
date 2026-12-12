@@ -1931,3 +1931,12 @@ The spec is "Spec: every harness and project is set up and audited from the skil
   - The CLI's declared config is TOML, merged into `~/.grok/config.toml` leaf key by leaf key, since Grok groups unrelated keys in one table.
   - Grok always merges `~/.claude/settings.json` permissions and imports Claude Code's plugins, whatever `[compat]` says; the references name both.
   - The cloud page keeps its Cursor-era facts, since the docs don't confirm the cloud product's rename: a `gap`.
+
+## 2026-12-13: a declared model is a default, and nothing checks it
+
+- **Status:** accepted
+- **Context:** The user tries other models through each harness's own picker.
+  The verifier failed each trial, the live check failed a session on another model, and the Codex and Grok Build pages told the agent to report the drift or ask the user.
+- **Options:** Record each applied default and re-apply it only when its declaration changes. Rejected: a hashed record in `machine.json` for one preference is more machinery than it is worth.
+- **Choice and why:** `checks.MODEL_KEYS` names each harness's model and reasoning-effort keys. Setup writes one only where the harness has none, and no check compares it.
+- **Consequences:** A changed default reaches a new machine, or one where the user picks it in the harness. Every other declared key still has to hold its value.

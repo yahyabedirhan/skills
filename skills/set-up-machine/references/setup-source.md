@@ -288,12 +288,13 @@ The file a harness's `config` names. It holds the keys the owner chose for that 
 - **Each key is optional.** An omitted key declares no preference. Removing a declaration leaves its persisted value in place for the user to remove.
 - **A key's value is the whole value.** A nested object is written and compared as a whole. Keys the declared file doesn't name are never written or compared. Grok Build is the exception: its config groups unrelated keys in tables such as `[ui]`, so each leaf key is written and compared on its own.
 - **Declare only preferences.** Leave out credentials, trust decisions, runtime state the harness writes itself, and anything another part of set-up-machine owns: permissions, hooks, memory and plugins.
+- **A model is a default.** The keys that pick a model and its reasoning effort, `MODEL_KEYS` in `scripts/setupmachine/checks.py`, fill a harness that has none. Write one only where the harness's file lacks it, and never report or ask about a different value, since the user tries other models in the harness itself.
 - **Writing it:** mark each declared key `present, personal` when the value matches and `updated, personal` when it differs, showing the current and the declared value. Back up the file, write through a symlink at its target, keep every other key, and stop on a file that isn't valid JSON or TOML. Keep chosen values out of public reports, issues, pull requests and fixtures.
 - **Activation:** a new session reads the change. Project config and CLI flags such as `--model` can override it: name that in the report.
 - **Codex:** use only the top-level keys `model`, `model_reasoning_effort`, `sandbox_mode`, `approval_policy` and `approvals_reviewer`. Reject unknown keys, nested tables and unsupported values with a `gap`. `verify.py` checks the three sandbox and approval keys in Codex's `sandbox` cell and the others in its `config` cell. Read `codex/index.md` for version support and override checks.
 - **Pi:** top-level keys from Pi's settings reference, such as `defaultProvider`, `defaultModel` and `defaultThinkingLevel`. Pi extensions go in `plugins` in `setup/installs.json`; a `packages` key here is a `gap`. Read `pi/cli.md` for the merge.
 
-`verify.py` checks each declared key in the harness's `config` column, `n/a` with no `config` entry, and never prints the values.
+`verify.py` checks each declared key except the model keys in the harness's `config` column, `n/a` with no `config` entry, and never prints the values.
 
 ### `setup/releasing.md`
 
