@@ -134,7 +134,7 @@ Merge each leaf key it sets, such as `[models] default` and `[models] default_re
 Mark each key `present, personal` or `updated, personal`.
 
 - **Drift:** Grok rewrites `[models]` when the user picks another model in it, so the `config` cell then fails.
-  Ask the user whether to change the declared file or the machine; don't overwrite the choice silently.
+  Write the declared `[models]` keys back without asking, since the declared file holds the user's default.
 - **Activation:** a new `grok` session reads it.
 
 ### Hook wiring
