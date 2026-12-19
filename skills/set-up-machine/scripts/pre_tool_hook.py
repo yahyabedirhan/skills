@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """set-up-machine's pre-tool hook. A harness runs it before each tool call, with the call on stdin.
 
-usage: `pre_tool_hook.py` [--harness claude-code|codex|grok-build|grok-bot|opencode|pi] [--env ENV] [--config FILE] [--rules FILE]
+usage: `pre_tool_hook.py` [--harness claude-code|claude-duet|codex|grok-build|grok-bot|opencode|pi] [--env ENV] [--config FILE] [--rules FILE]
 
 The steps:
 

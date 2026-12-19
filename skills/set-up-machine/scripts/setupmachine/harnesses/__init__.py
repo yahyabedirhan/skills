@@ -10,11 +10,12 @@ from .claude_code import cli as claude_code_cli, cloud as claude_code_cloud, des
 from . import grok_build
 from .grok_build import cli, cloud, desktop  # noqa: F401  (loads grok_build.cli, grok_build.cloud, grok_build.desktop)
 from .grok_bot import desktop as grok_bot_desktop
+from .claude_duet import cloud as claude_duet_cloud
 from .opencode import cli as opencode_cli
 from .pi import cli as pi_cli
 
 ALL = (claude_code_cli, claude_code_desktop, claude_code_cloud, codex_cli, codex_desktop, grok_build.cli, grok_build.desktop, grok_build.cloud,
-       grok_bot_desktop, opencode_cli, pi_cli)
+       grok_bot_desktop, claude_duet_cloud, opencode_cli, pi_cli)
 # The hook takes a harness's first environment, unless its wiring names one with --env: Grok Build's
 # environments speak two hook formats, as grok_build/__init__.py describes.
 BY_ID = {}

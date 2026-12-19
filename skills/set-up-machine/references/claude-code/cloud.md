@@ -10,7 +10,7 @@ One Anthropic-managed Ubuntu VM per session, with a fresh clone of the repo. It 
 
 ### Cloud session detection
 
-Present when `CLAUDE_CODE_REMOTE=true`, which a cloud VM sets and the local machine or a remote machine never does. A `--home` fixture on the VM is still detected. On the VM the CLI row is not detected, even though `claude` is on `PATH`.
+Present when `CLAUDE_CODE_REMOTE=true`, which a cloud VM sets and the local machine or a remote machine never does. A `--home` fixture on the VM is still detected. On the VM the CLI row is not detected, even though `claude` is on `PATH`. A Claude Duet thread sets `CLAUDE_CODE_REMOTE=true` too: once its setup writes `~/.local/share/agents/claude-duet.json`, it is the `Claude Duet / cloud` row instead, as `../claude-duet/cloud.md` > 'Presence detection' describes.
 
 ### VM inputs
 
