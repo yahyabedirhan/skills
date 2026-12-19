@@ -1940,3 +1940,21 @@ The spec is "Spec: every harness and project is set up and audited from the skil
 - **Options:** Stop checking the model keys and write them only where missing. Rejected: the machine's config would then keep the last picked model, and new sessions, the agents' included, would start on it instead of the default.
 - **Choice and why:** The declared file holds the user's default. Setup writes a declared model and reasoning effort back without asking, as it applies an install from the user's own list.
 - **Consequences:** A model picked for one session stays the machine's default until the next setup run.
+
+## 2026-12-19: Claude Duet is a harness with one environment, `cloud`
+
+- **Status:** accepted
+- **Context:** Claude Duet is a Claude app where Claude starts a thread for each longer task.
+  Each thread is a Claude Code session in its own container, which the app starts with no setup script, user settings or hook from the user.
+  It sets `CLAUDE_CODE_REMOTE=true`, so the verifier saw it as a Claude Code cloud session.
+  In a test thread, a `PreToolUse` hook written to `~/.claude/settings.json`, and one in a registered repo's local settings, never ran, and a skill installed during the thread was not a slash command.
+- **Options:**
+  - A fourth Claude Code environment. Rejected: the app, not the user, starts the session and owns its instructions, connectors and scheduled tasks, as Grok Bot's app does, and its checks differ in every area.
+  - The Claude Code cloud row as it is. Rejected: it checks a repo's `SessionStart` hook and a setup script, and a thread has neither.
+- **Choice and why:** Add `claude-duet` with environment `cloud`, its own reference and module.
+  The agent sets the thread up itself and writes a marker first, which tells the thread from a Claude Code cloud session.
+  The hook reads Claude Code's payload, since a thread runs Claude Code, and the agent runs it by hand, so every ask row is refused.
+- **Consequences:**
+  - A thread passes the verifier with gaps: no hook runs, and the files it writes load only when the agent reads them.
+  - The Claude Code cloud row checks the marker, and the CLI row checks `CLAUDE_CODE_REMOTE` itself.
+  - Whether an app setting can start threads in a cloud environment with a setup script is not known; decide when the app shows one.
