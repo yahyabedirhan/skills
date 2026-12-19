@@ -28,7 +28,7 @@ DUET_RULES = FOLDER / "rules/duet-instructions.md"
 HOOK_SCRIPTS = (FOLDER / "skills/set-up-machine/scripts/pre_tool_hook.py",
                 Path(".agents/skills/set-up-machine/scripts/pre_tool_hook.py"))
 # The keys a declared Claude Duet config may set, as `references/claude-duet/cloud.md` > 'Config' lists them.
-KEYS = ("connectors", "routines", "channels")
+KEYS = ("connectors", "channels")
 
 
 def present(home: Path) -> bool:
@@ -98,8 +98,7 @@ def check_skills(ctx) -> Cell:
 
 
 def check_config(ctx) -> Cell:
-    """The declared config's connectors are checked in the plugins column; its scheduled tasks and
-    channels live in the app."""
+    """The declared config's connectors are checked in the plugins column; its channels live in the app."""
     source = ctx.setup.file(ID, "config", ENV)
     if source is None:
         return na("setup/harnesses.json names no Claude Duet config")
@@ -108,9 +107,8 @@ def check_config(ctx) -> Cell:
         return Cell("FAIL", [f"{ctx.show(source)} isn't a JSON object"])
     problems = [("gap", f"{source.name}: `{key}` has no Claude Duet setting; it is set in the app")
                 for key in declared if key not in KEYS]
-    for key, what in (("routines", "scheduled tasks"), ("channels", "channels")):
-        if declared.get(key):
-            problems.append(("gap", f"{len(declared[key])} {what}: check each in the app; no file shows them"))
+    if declared.get("channels"):
+        problems.append(("gap", f"{len(declared['channels'])} channels: check each in the app; no file shows them"))
     return cell(problems)
 
 

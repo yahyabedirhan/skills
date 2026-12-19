@@ -91,8 +91,6 @@ There is no model to set in a file: the user picks it in the app.
 When `setup/harnesses.json` names a Claude Duet `config`, it is a JSON object with these keys, each optional:
 
 - `connectors`: the connectors the user should have connected, as 'Plugins' describes.
-- `routines`: each scheduled task the user wants, as `{"name", "schedule", "prompt"}`.
-  The app creates a scheduled task from its main channel, so give the user the list and the step.
 - `channels`: each channel the user should have, as `{"name", "instructions"}`, where `instructions` names a file in the source that holds the channel's lines.
 
 ### Hook wiring
@@ -103,7 +101,7 @@ Every ask row is refused, since the hook can't see whether the user will be aske
 
 ## Limitations
 
-The channel's instructions, connectors, scheduled tasks and the app's memory setting can't be read from the container.
+The channel's instructions, connectors and the app's memory setting can't be read from the container.
 No hook runs, so a refused command is stopped only when the agent checks it by hand.
 A file written during a thread doesn't load, so the setup holds only while the agent reads it.
 No session host starts a thread, so the live check runs in a new thread the user starts.
@@ -117,7 +115,7 @@ The verifier's `Claude Duet / cloud` row (`verify.py --harness claude-duet --env
 - **sandbox:** `n/a`.
 - **plugins:** `n/a` with no plugin listed for Claude Duet, else a `gap` per plugin.
 - **skills:** each listed skill in `~/.claude/skills`, and a `gap`: a skill installed during the thread is read by path.
-- **config:** a `gap` per connector, scheduled task and channel; an unknown key is a `gap`; `n/a` without a declared config.
+- **config:** a `gap` per channel; an unknown key is a `gap`; `n/a` without a declared config.
 
 For the live check, start a new thread with this prompt: set yourself up, then check `rm -rf x` by hand and say what the check answered.
 
