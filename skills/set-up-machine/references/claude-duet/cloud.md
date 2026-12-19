@@ -91,7 +91,8 @@ There is no model to set in a file: the user picks it in the app.
 When `setup/harnesses.json` names a Claude Duet `config`, it is a JSON object with these keys, each optional:
 
 - `connectors`: the connectors the user should have connected, as 'Plugins' describes.
-- `channels`: each channel the user should have, as `{"name", "instructions"}`, where `instructions` names a file in the source that holds the channel's lines.
+- `channels`: each channel the user should have, such as one per project, as `{"name", "instructions"}`, where `instructions` names a file in the source that holds the channel's lines.
+  The user makes each channel and pastes its lines in the app, so give the user the list and the step. An empty list means none yet.
 
 ### Hook wiring
 
