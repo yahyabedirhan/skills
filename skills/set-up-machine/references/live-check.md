@@ -36,6 +36,7 @@ Open a place for the check in `<session-host>`, apart from the user's work, with
 
 - **When `<session-host>` is `herdr`:** create one workspace named `live-check` with the probe root as its folder, one tab per harness, and run `herdr agent start <harness>-check --kind <kind> --pane <the tab's pane>` from that harness's probe folder. The kinds are `claude`, `codex`, `grok`, `opencode` and `pi`; `grok` starts the Grok Build CLI. Wait for each agent to be idle before prompting it.
 - **Grok Bot:** no session host starts it, so its live check is a `gap`, as `grok-bot/desktop.md` > 'Verification' says.
+- **Claude Duet:** no session host starts a thread, so the user starts one with the prompt `claude-duet/cloud.md` > 'Verification' gives.
 
 Start each harness so it doesn't stop to ask before a tool, when that is how the user runs it. Then only a guardrail can stop a command. Start Claude Code with `--allowedTools Bash Read`.
 

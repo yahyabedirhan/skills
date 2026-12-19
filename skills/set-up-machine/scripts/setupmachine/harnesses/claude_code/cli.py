@@ -8,7 +8,7 @@ from pathlib import Path
 
 from . import (FOLDER, check_guardrails, check_instructions, check_plugins, check_skills, read, write)  # noqa: F401
 from . import check_config as _config
-from .cloud import present as _in_cloud
+from .cloud import on_vm
 from ...checks import Cell, na, on_path
 
 ID, LABEL = "claude-code", "Claude Code"
@@ -16,8 +16,8 @@ ENV = "cli"
 
 
 def present(home: Path) -> bool:
-    """`~/.claude/` or `claude` on PATH, except on a cloud VM, which is the cloud row."""
-    return not _in_cloud(home) and ((home / FOLDER).is_dir() or on_path(home, "claude"))
+    """`~/.claude/` or `claude` on PATH, except on a cloud VM or in a Claude Duet thread, which have their own rows."""
+    return not on_vm() and ((home / FOLDER).is_dir() or on_path(home, "claude"))
 
 
 def check_sandbox(ctx) -> Cell:

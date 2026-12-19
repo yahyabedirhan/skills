@@ -269,6 +269,7 @@ The file a harness's `instructions` names. It holds instructions for that harnes
   - **Claude Code:** `~/.claude/rules/harness-instructions.md` on every environment. A Claude Code cloud session reads its lines through the repo `CLAUDE.md` cloud section, as `claude-code/cloud.md` > 'Instructions' describes.
   - **Codex, opencode and Pi:** they read the shared file through a link, so they have no place for it: an `instructions` entry for one of them is a `gap` line.
   - **Grok Bot:** its lines go into its memory, as `grok-bot/desktop.md` describes.
+  - **Claude Duet:** `~/.claude/rules/duet-instructions.md`, beside Claude Code's own file, which the agent reads during the thread, as `claude-duet/cloud.md` > 'Setup' describes.
 - Never put a rule every harness needs here; it belongs in `setup/instructions.toml`.
 
 `verify.py` checks this file in the harness's `instructions` cell: `ok` when the generated file matches its source; `FAIL` when it is missing or differs, or when a generated file outlived its source; `gap` for a harness with no place for it, or a file of the same name set-up-machine didn't write.
