@@ -36,6 +36,7 @@ A file written after the thread started doesn't load: the agent reads each one i
 1. **Marker:** write `~/.local/share/agents/claude-duet.json` as `{"harness": "claude-duet", "env": "cloud", "date": "<YYYY-MM-DD>"}`.
 2. **Sources:** attach and clone each source with `add_repo`, read access unless the thread will push to it.
    Write `~/.config/agents/sources.toml` with each source's clone path as `add_repo` gave it, the setup repo last, in the format `references/setup-source.md` > 'Source list' gives.
+   Record `"target": "remote"` in `~/.config/agents/machine.json` without asking, as on any cloud session.
 3. **Skills:** install the skills every source's `setup/installs.json` lists into `~/.claude/skills`, as on any machine.
    The app's own rules may have the agent ask the user before it installs what a source lists: ask once per thread, naming the sources.
 4. **Instructions:** write the shared file from `compose.py instructions` to `~/.config/agents/AGENTS.md`, and link `~/.claude/CLAUDE.md` to it.
