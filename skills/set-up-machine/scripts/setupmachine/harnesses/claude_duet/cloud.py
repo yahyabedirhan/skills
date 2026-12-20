@@ -13,7 +13,7 @@ import os
 from pathlib import Path
 
 from .. import claude_code
-from ...checks import Cell, cell, harness_instructions_problem, link_problem, na, read_json, skill_problems
+from ...checks import Cell, cell, harness_instructions_problem, link_problem, na, read_json
 from ...hook import ToolCall
 
 ID, LABEL = "claude-duet", "Claude Duet"
@@ -24,9 +24,9 @@ FOLDER = claude_code.FOLDER
 MARKER = Path(".local/share/agents/claude-duet.json")
 # What only Claude Duet needs, beside Claude Code's own file, since a thread runs Claude Code.
 DUET_RULES = FOLDER / "rules/duet-instructions.md"
-# Where the installed hook script can be, as SKILL.md > 'Hook wiring' names the installed skill's folders.
-HOOK_SCRIPTS = (FOLDER / "skills/set-up-machine/scripts/pre_tool_hook.py",
-                Path(".agents/skills/set-up-machine/scripts/pre_tool_hook.py"))
+# The by-hand check runs the hook script in the skills clone, beside this verifier: a thread installs no
+# skill, since the app has the agent ask the user before it installs what a source lists.
+HOOK_SCRIPT = Path(__file__).resolve().parents[3] / "pre_tool_hook.py"
 # The keys a declared Claude Duet config may set, as `references/claude-duet/cloud.md` > 'Config' lists them.
 KEYS = ("connectors", "channels")
 
@@ -68,11 +68,11 @@ def check_instructions(ctx) -> Cell:
 
 
 def check_guardrails(ctx) -> Cell:
-    """No hook runs in a thread. The by-hand check needs the installed hook script."""
-    if not any((ctx.home / path).is_file() for path in HOOK_SCRIPTS):
-        return Cell("FAIL", ["no installed pre_tool_hook.py for the by-hand check; install the set-up-machine skill"])
-    return Cell("gap", ["no hook runs in a thread: check a command by hand with --harness claude-duet; "
-                        "auto mode and the app's own approvals decide each call"])
+    """No hook runs in a thread. The by-hand check runs the hook script in the skills clone."""
+    if not HOOK_SCRIPT.is_file():
+        return Cell("FAIL", [f"no pre_tool_hook.py at {HOOK_SCRIPT} for the by-hand check; clone the skills repo"])
+    return Cell("gap", [f"no hook runs in a thread: check a command by hand with {HOOK_SCRIPT.name} "
+                        "--harness claude-duet; auto mode and the app's own approvals decide each call"])
 
 
 def check_sandbox(ctx) -> Cell:
@@ -91,10 +91,11 @@ def check_plugins(ctx) -> Cell:
 
 
 def check_skills(ctx) -> Cell:
-    """Each listed skill is in `~/.claude/skills`. One installed during the thread is read by path."""
-    problems = skill_problems(ctx, [ctx.home / FOLDER / "skills"])
-    problems.append(("gap", "a skill installed during the thread isn't a slash command; the agent reads its SKILL.md"))
-    return cell(problems)
+    """A thread installs no skill: the app has the agent ask the user before it installs what a source lists,
+    and a skill installed during the thread isn't a slash command anyway. The agent reads each listed skill's
+    `SKILL.md` in its source repo's clone."""
+    return Cell("gap", ["skills aren't installed in a thread; the agent reads each listed skill's SKILL.md "
+                        "in its source repo's clone"])
 
 
 def check_config(ctx) -> Cell:

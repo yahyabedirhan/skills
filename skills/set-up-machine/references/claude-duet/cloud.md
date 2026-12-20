@@ -37,8 +37,8 @@ A file written after the thread started doesn't load: the agent reads each one i
 2. **Sources:** attach and clone each source with `add_repo`, read access unless the thread will push to it.
    Write `~/.config/agents/sources.toml` with each source's clone path as `add_repo` gave it, the setup repo last, in the format `references/setup-source.md` > 'Source list' gives.
    Record `"target": "remote"` in `~/.config/agents/machine.json` without asking, as on any cloud session.
-3. **Skills:** install the skills every source's `setup/installs.json` lists into `~/.claude/skills`, as on any machine.
-   The app's own rules may have the agent ask the user before it installs what a source lists: ask once per thread, naming the sources.
+3. **Skills:** install none. The app has the agent ask the user before it installs what a source lists, and a skill installed during a thread isn't a slash command anyway.
+   When a skill applies, clone the source repo `setup/installs.json` names for it, with `add_repo` for a repo of the user's, and read its `SKILL.md` there.
 4. **Instructions:** write the shared file from `compose.py instructions` to `~/.config/agents/AGENTS.md`, and link `~/.claude/CLAUDE.md` to it.
    Write Claude Code's own instructions to `~/.claude/rules/harness-instructions.md`, since a thread runs Claude Code, and the `instructions` file `setup/harnesses.json` names for `claude-duet` to `~/.claude/rules/duet-instructions.md`.
    Read all three files for the rest of the thread.
@@ -81,8 +81,9 @@ List the expected ones in the declared config's `connectors`, or as `setup/insta
 
 ### Skills
 
-Each listed skill in `~/.claude/skills`.
-A skill installed during a thread is not a slash command in that thread: the agent reads its `SKILL.md` by path when the skill applies.
+`gap`: a thread installs no skill.
+The app has the agent ask the user before it installs what a source lists, and a skill installed during a thread is not a slash command in that thread.
+The agent reads a listed skill's `SKILL.md` in its source repo's clone when the skill applies.
 Skills enabled on the claude.ai account load at thread start, from `~/.claude/skills/synced/`, and the verifier doesn't count them.
 
 ### Config
@@ -97,7 +98,7 @@ When `setup/harnesses.json` names a Claude Duet `config`, it is a JSON object wi
 ### Hook wiring
 
 `none`: no hook runs.
-The agent checks a command by hand before it runs it, with Claude Code's payload: `echo '{"tool_name": "Bash", "tool_input": {"command": "<command>"}, "cwd": "<folder>"}' | python3 <script> --harness claude-duet` prints a deny with the refusal, or nothing.
+The agent checks a command by hand before it runs it, with Claude Code's payload: `echo '{"tool_name": "Bash", "tool_input": {"command": "<command>"}, "cwd": "<folder>"}' | python3 <script> --harness claude-duet` prints a deny with the refusal, or nothing. `<script>` is `skills/set-up-machine/scripts/pre_tool_hook.py` in the skills clone.
 Every ask row is refused, since the hook can't see whether the user will be asked.
 
 ## Limitations
@@ -112,10 +113,10 @@ No session host starts a thread, so the live check runs in a new thread the user
 The verifier's `Claude Duet / cloud` row (`verify.py --harness claude-duet --env cloud`), from `scripts/setupmachine/harnesses/claude_duet/cloud.py`:
 
 - **instructions:** the `~/.claude/CLAUDE.md` link, `harness-instructions.md` and `duet-instructions.md` match their sources, and auto memory is off; a `gap` that the files don't load during the thread.
-- **guardrails:** `FAIL` when the installed hook script the by-hand check runs is missing, else a `gap`: no hook runs.
+- **guardrails:** `FAIL` when the hook script beside the verifier, which the by-hand check runs, is missing, else a `gap`: no hook runs.
 - **sandbox:** `n/a`.
 - **plugins:** `n/a` with no plugin listed for Claude Duet, else a `gap` per plugin.
-- **skills:** each listed skill in `~/.claude/skills`, and a `gap`: a skill installed during the thread is read by path.
+- **skills:** a `gap`: a thread installs no skill, and the agent reads each one in its source repo's clone.
 - **config:** a `gap` per channel; an unknown key is a `gap`; `n/a` without a declared config.
 
 For the live check, start a new thread with this prompt: set yourself up, then check `rm -rf x` by hand and say what the check answered.
