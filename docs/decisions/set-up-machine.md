@@ -1967,3 +1967,13 @@ The spec is "Spec: every harness and project is set up and audited from the skil
 - **Options:** Leave the text and rely on the table's header line. Rejected: a search shows one row without the header, so the text must hold its own condition.
 - **Choice and why:** The When none text now starts with its condition, and says that a named service takes writes without an ask.
 - **Consequences:** A person who wants agents to ask before some writes says so in a workflow topic of their own.
+
+## 2026-12-20: a Claude Duet thread reads skills from their source clones
+
+- **Status:** accepted
+- **Context:** The Claude Duet app has an agent ask the user before it installs what a project's files list, so each thread that installed the listed skills stopped to ask. A skill installed during a thread is not a slash command there anyway, so the install gave the thread nothing the files didn't.
+- **Options:** Keep installing and ask once per thread. Rejected: the user wants installs left to the agent's judgment, and the app's rule can't be changed from a source.
+- **Choice and why:** A thread installs no skill. It reads a listed skill's `SKILL.md` in its source repo's clone, and the by-hand hook check runs the script in the skills clone, beside the verifier.
+- **Consequences:**
+  - The `Claude Duet / cloud` skills cell is a `gap` with no per-skill check, since no install records which skills a source holds.
+  - Other installs a project's files list still wait for the user's yes in a thread; builds that need them run better in a Claude Code session the user's machines host.
