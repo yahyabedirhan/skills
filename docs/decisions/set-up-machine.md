@@ -1958,3 +1958,12 @@ The spec is "Spec: every harness and project is set up and audited from the skil
   - A thread passes the verifier with gaps: no hook runs, and the files it writes load only when the agent reads them.
   - The Claude Code cloud row checks the marker, and the CLI row checks `CLAUDE_CODE_REMOTE` itself.
   - Whether an app setting can start threads in a cloud environment with a setup script is not known; decide when the app shows one.
+
+## 2026-12-20: the `object-storage` row says when its ask applies
+
+- **Status:** accepted
+- **Context:** A session searched its global instructions for the storage rule and found the `object-storage` row out of its table.
+  The row named a service, but the session read its When none text, "Ask the user before storing files in any service.", as a rule for every write, and stopped to ask before a test upload.
+- **Options:** Leave the text and rely on the table's header line. Rejected: a search shows one row without the header, so the text must hold its own condition.
+- **Choice and why:** The When none text now starts with its condition, and says that a named service takes writes without an ask.
+- **Consequences:** A person who wants agents to ask before some writes says so in a workflow topic of their own.

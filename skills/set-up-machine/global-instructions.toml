@@ -69,7 +69,7 @@ when-none = "Use `.handoff/` in the repository and keep it out of git."
 [[role]]
 name = "object-storage"
 what = "where files are stored as objects, such as backups and large assets"
-when-none = "Ask the user before storing files in any service."
+when-none = "Only when this row is `none`: ask the user before storing files in any service. With a tool named, store files there without asking."
 
 # The What it is and When none columns of each source's two rows, with `{name}` replaced by the source's name.
 # A source's purpose is its owner's to define, in an instruction topic, so these texts name no kind of source.
