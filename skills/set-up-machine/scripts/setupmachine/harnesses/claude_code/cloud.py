@@ -24,10 +24,19 @@ PROJECT_SETTINGS = Path(".claude/settings.json")
 # Left by a cloud environment's setup script once it set the session up, as `references/claude-code/cloud.md` > 'Environment setup' describes.
 ENVIRONMENT_MARKER = Path(".local/share/agents/environment-setup.json")
 CLOUD_RULES = FOLDER / "rules/cloud-instructions.md"
+# Written by a Claude Duet thread's setup, as `references/claude-duet/cloud.md` > 'Presence detection' describes.
+DUET_MARKER = Path(".local/share/agents/claude-duet.json")
 
 
 def present(home: Path) -> bool:
-    """A cloud VM sets CLAUDE_CODE_REMOTE=true, and a machine never does. A `--home` fixture on the VM is still the cloud, the same way a CLI on PATH is seen from the real machine."""
+    """A cloud VM sets CLAUDE_CODE_REMOTE=true, and a machine never does. A `--home` fixture on the VM is still the cloud, the same way a CLI on PATH is seen from the real machine.
+
+    A Claude Duet thread sets it too: the Claude Duet marker, which its setup writes first, makes the thread that row instead."""
+    return on_vm() and not (home / DUET_MARKER).is_file()
+
+
+def on_vm() -> bool:
+    """Whether this runs on a cloud VM or a Claude Duet thread's container, where the CLI row is never detected."""
     return os.environ.get("CLAUDE_CODE_REMOTE") == "true"
 
 
